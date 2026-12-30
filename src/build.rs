@@ -45,6 +45,10 @@ pub struct Item {
     pub base: String,
     pub unique: bool,
     pub mods: Vec<String>,
+    /// What isn't an ordinary mod, for each of `mods`: "rune", "implicit" and so on. Empty for the rest.
+    pub kinds: Vec<&'static str>,
+    /// Everything else that decides what can be done to it: rarity, item level, quality, sockets, open affixes.
+    pub facts: Vec<String>,
 }
 
 impl Item {
@@ -195,11 +199,43 @@ fn parse_item(text: &str) -> Option<Item> {
     // Mods come after the "Implicits:" line; everything before it describes the item.
     let from = rest.iter().position(|l| l.starts_with("Implicits:")).map_or(0, |i| i + 1);
     let marked = from > 0;
-    for l in &rest[from..] {
+    let implicits: usize = if marked { rest[from - 1]["Implicits:".len()..].trim().parse().unwrap_or(0) } else { 0 };
+    for (n, l) in rest[from..].iter().enumerate() {
         if !marked && is_property(l) { continue; }
-        if let Some(m) = item_mod(l) { item.mods.push(m); }
+        if let Some(m) = item_mod(l) { item.mods.push(m); item.kinds.push(kind(l, n < implicits)); }
     }
+    item.facts = facts(&rarity, &rest, from);
     Some(item)
+}
+
+fn tags(l: &str) -> impl Iterator<Item = &str> { l.split('{').skip(1).filter_map(|t| t.split_once('}')).map(|t| t.0) }
+
+fn kind(l: &str, implicit: bool) -> &'static str {
+    for k in ["rune", "enchant", "fractured", "desecrated", "crafted"] { if tags(l).any(|t| t == k) { return k; } }
+    if implicit { "implicit" } else { "" }
+}
+
+fn facts(rarity: &str, rest: &[&str], from: usize) -> Vec<String> {
+    let mut o = vec![rarity.to_lowercase()];
+    let value = |k: &str| rest.iter().find_map(|l| l.strip_prefix(k)).map(str::trim).filter(|v| !v.is_empty() && *v != "0");
+    for (k, name) in [("Item Level:", "item level"), ("Quality:", "quality"), ("Catalyst:", "catalyst"), ("CatalystQuality:", "catalyst quality"), ("Evasion:", "evasion"), ("Armour:", "armour"), ("Energy Shield:", "energy shield")] {
+        if let Some(v) = value(k) { o.push(format!("{name} {v}")); }
+    }
+    if let Some(s) = value("Sockets:") {
+        let runes: Vec<&str> = rest.iter().filter_map(|l| l.strip_prefix("Rune:")).map(str::trim).filter(|r| *r != "None").collect();
+        o.push(format!("{} rune sockets, holding {}", s.split_whitespace().count(), if runes.is_empty() { "unknown runes or none".into() } else { runes.join(" and ") }));
+    }
+    for (l, name) in [("Corrupted", "corrupted"), ("Mirrored", "mirrored"), ("Sanctified", "sanctified")] { if rest.contains(&l) { o.push(format!("{name}, so it can't be crafted on")); } }
+    if rarity == "RARE" {
+        // Path of Building lists the affixes themselves only for some items, and marks the lines it couldn't place
+        let count = |k: &str| rest[..from].iter().filter_map(|l| l.strip_prefix(k)).filter(|v| !v.trim().ends_with("None")).count();
+        let (p, s) = (count("Prefix:"), count("Suffix:"));
+        let unsure = p + s == 0 || rest[from..].iter().any(|l| tags(l).any(|t| t == "custom"));
+        o.push(if p >= 3 && s >= 3 { "all 3 prefixes and 3 suffixes used, no open slot".into() }
+            else if unsure { "open affix slots NOT KNOWN".into() }
+            else { format!("{p} prefixes and {s} suffixes used") });
+    }
+    o
 }
 
 fn is_property(l: &str) -> bool {
@@ -298,7 +334,7 @@ fn parse_game_file(text: &str) -> Result<Build, String> {
         let Some(name) = unique.or_else(|| lines.next()) else { continue };
         let slot = game_slot(s["inventory_id"].as_str().unwrap_or("Other"), s["slot_x"].as_u64().unwrap_or(0));
         // A guide can list several stages for one slot; the last is the final one
-        gear.slots.insert(slot, Item { base: String::new(), name, unique: is_unique, mods: lines.collect() });
+        gear.slots.insert(slot, Item { base: String::new(), name, unique: is_unique, mods: lines.collect(), ..Default::default() });
     }
     b.gear.push(gear);
     if b.trees[0].nodes.is_empty() && b.skills[0].skills.is_empty() { return Err("That build file has no passives or skills in it.".into()); }

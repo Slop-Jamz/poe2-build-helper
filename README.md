@@ -7,6 +7,7 @@ A small window over Path of Exile 2 where you ask Claude about your own characte
 1. Run `poe2-build-helper.exe` (Windows 10 or 11) and put the game in Windowed Fullscreen.
 2. The chat uses [Claude Code](https://code.claude.com/docs/en/setup) with your own Claude plan, so there is no API key. If it isn't installed, **Setup** shows how.
 3. In **Setup**, paste the address of your character's page on poe.ninja, and write any notes Claude should always know.
+4. Under **Setup, Build guide**, paste the web page of the build you follow. Guides that show one version at a time need each version copied in: choose it, press Ctrl+A and Ctrl+C, then press **Add copied page**.
 
 ## Using it
 
@@ -18,6 +19,8 @@ A small window over Path of Exile 2 where you ask Claude about your own characte
 
 - **Ask:** type a question or press one of the quick ones. Claude is told your gear, skills, totals and what changed since the last read, passives, currency, notes and guide progress. It can search the web and nothing else on your computer.
 - **Guides:** the endgame trees come with it. Paste your own, or press **Save as guide** under an answer.
+- **Pages used:** under each answer, what Claude read for it. **This is wrong** makes it check those pages again, and any rule it learns can be added to your notes. Setup has the whole log.
+- **Rates:** what each currency is worth, from [poe2scout.com](https://poe2scout.com), and a converter. Fetched at most once an hour while you use the program.
 - **Build:** optional. Load a build from a Path of Building code, a `.build` file, or a Maxroll, pobb.in or pob.codes link to see what separates your character from it.
 
 The keys can be changed in **Setup**.

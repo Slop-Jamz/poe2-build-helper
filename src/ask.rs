@@ -1,9 +1,10 @@
 //! The chat with Claude, and the guides.
-use crate::app::{App, DIM, GOLD, GOOD, TEXT, Tab, WARN, card, heading};
-use crate::chat::{self, Chat, Event, Message, Running};
+use crate::app::{App, DIM, GOLD, GOOD, TEXT, Tab, WARN, card, heading, now};
+use crate::chat::{self, Chat, Event, Message, Page, Running};
 use crate::guides::{self, Guide, Part};
 use crate::keys;
-use crate::settings::Settings;
+use crate::rates;
+use crate::settings::{self, Settings};
 use eframe::egui::{self, Color32, Key, RichText, Ui};
 use egui_commonmark::{CommonMarkCache, CommonMarkViewer};
 
@@ -24,6 +25,10 @@ pub struct Ask {
     draft: String,
     shots: Vec<Vec<u8>>,
     running: Option<Running>,
+    /// What Claude has looked up for the answer so far.
+    pages: Vec<Page>,
+    /// The next message says what was wrong with the last answer.
+    wrong: bool,
     /// The answer so far, and what Claude is doing.
     answer: String,
     doing: &'static str,
@@ -31,7 +36,18 @@ pub struct Ask {
 }
 
 impl Ask {
-    pub fn new() -> Ask { Ask { chat: Chat::load(), draft: String::new(), shots: vec![], running: None, answer: String::new(), doing: "", md: CommonMarkCache::default() } }
+    pub fn new() -> Ask { Ask { chat: Chat::load(), draft: String::new(), shots: vec![], running: None, pages: vec![], wrong: false, answer: String::new(), doing: "", md: CommonMarkCache::default() } }
+}
+
+/// The rule an answer ends with, if it does.
+pub fn rule_in(text: &str) -> Option<&str> {
+    text.lines().rev().find_map(|l| l.trim().trim_matches('*').strip_prefix("RULE:")).map(|t| t.trim().trim_matches('*').trim()).filter(|t| !t.is_empty() && t.len() < 300)
+}
+
+/// One answer in the log.
+fn record(when: &str, asked: &str, pages: &[Page], answer: &str) -> String {
+    let pages: String = pages.iter().map(|p| format!("  {}\r\n", p.line())).collect();
+    format!("==== {when}\r\nASKED: {asked}\r\nPAGES:\r\n{}ANSWER:\r\n{}\r\n\r\n", if pages.is_empty() { "  none\r\n" } else { &pages }, answer.replace('\n', "\r\n"))
 }
 
 /// The guides, and which one is open.
@@ -65,11 +81,19 @@ impl App {
                 Event::Session(id) => self.ask.chat.set_session(id),
                 Event::Text(t) => { self.ask.answer.push_str(&t); self.ask.doing = ""; }
                 Event::Working(w) => self.ask.doing = w,
+                Event::Looked(p) => self.ask.pages.push(p),
+                Event::Failed(id) => if let Some(p) = self.ask.pages.iter_mut().find(|p| p.id == id) { p.failed = true; },
                 Event::Done(r) => {
                     self.ask.running = None;
                     let so_far = std::mem::take(&mut self.ask.answer);
+                    let pages = std::mem::take(&mut self.ask.pages);
                     match r {
-                        Ok(t) => self.ask.chat.messages.push(Message { mine: false, text: if t.trim().is_empty() { so_far } else { t }, shots: 0 }),
+                        Ok(t) => {
+                            let text = if t.trim().is_empty() { so_far } else { t };
+                            let asked = self.ask.chat.messages.last().map_or("", |m| &m.text);
+                            settings::log(&record(&now(), asked, &pages, &text));
+                            self.ask.chat.messages.push(Message { mine: false, text, shots: 0, pages });
+                        }
                         Err(e) => {
                             // Put the question back, so nothing has to be typed again
                             if let Some(m) = self.ask.chat.messages.pop() { if self.ask.draft.is_empty() { self.ask.draft = m.text; } }
@@ -100,14 +124,20 @@ impl App {
             "" => COMPARE.to_string(),
             t => t.to_string(),
         };
-        let state = self.state();
+        let aside = match self.ask.chat.messages.iter().rev().find(|m| !m.mine) {
+            Some(m) if self.ask.wrong => format!("\n\n(This is about your last answer, which was wrong. For it you used:\n{})", if m.pages.is_empty() { "nothing, so it came from memory or the game state".into() } else { m.pages.iter().map(Page::line).collect::<Vec<_>>().join("\n") }),
+            _ => String::new(),
+        };
+        let about = [("game_state", self.state()), ("build_guide", self.written.describe(&self.s.guide_url)), ("exchange_rates", self.rates.rates.describe())];
         let wake = { let ctx = ctx.clone(); move || ctx.request_repaint() };
-        match self.ask.chat.ask(&text, &state, &self.ask.shots, &self.s.model, wake) {
+        match self.ask.chat.ask(&text, &aside, &about, &self.ask.shots, &self.s.model, wake) {
             Ok(r) => {
                 self.ask.running = Some(r);
                 self.ask.draft.clear();
                 self.ask.shots.clear();
                 self.ask.answer.clear();
+                self.ask.pages.clear();
+                self.ask.wrong = false;
                 self.ask.doing = "Thinking…";
                 self.say("");
             }
@@ -127,6 +157,11 @@ impl App {
                 ui.label(RichText::new("Currency").color(DIM));
                 if ui.add(egui::TextEdit::singleline(&mut self.s.currency).desired_width(f32::INFINITY).hint_text("For example 1 div, 139 chaos, 212 ex")).lost_focus() { self.save(); }
             });
+            self.rates.freshen(&self.s.profile, { let ctx = ctx.clone(); move || ctx.request_repaint() });
+            if let Some(h) = self.rates.rates.headline() {
+                let mine = self.rates.rates.total(&self.s.currency).map(|(ex, unknown)| format!("You have about {}{}. ", self.rates.rates.worth(ex), if unknown.is_empty() { String::new() } else { format!(", without {}", unknown.join(", ")) })).unwrap_or_default();
+                if ui.add(egui::Label::new(RichText::new(format!("{mine}{h}")).color(DIM).small()).sense(egui::Sense::click())).on_hover_text("Show all rates").clicked() { self.tab = Tab::Rates; }
+            }
             if !self.ask.shots.is_empty() {
                 ui.horizontal(|ui| {
                     let n = self.ask.shots.len();
@@ -136,7 +171,7 @@ impl App {
                 });
             }
             let enter = ui.input(|i| i.key_pressed(Key::Enter) && !i.modifiers.shift);
-            let hint = "Ask anything. Enter sends.";
+            let hint = if self.ask.wrong { "What was wrong with it? Enter sends." } else { "Ask anything. Enter sends." };
             let edit = ui.add(egui::TextEdit::multiline(&mut self.ask.draft).desired_rows(2).desired_width(f32::INFINITY).hint_text(hint)
                 .return_key(egui::KeyboardShortcut::new(egui::Modifiers::SHIFT, Key::Enter)));
             if enter && edit.has_focus() { let t = std::mem::take(&mut self.ask.draft); self.send(&ctx, t); }
@@ -145,18 +180,20 @@ impl App {
                     if ui.button("Stop").clicked() {
                         self.ask.running = None;
                         let t = std::mem::take(&mut self.ask.answer);
-                        self.ask.chat.messages.push(Message { mine: false, text: format!("{}\n\n*Stopped.*", t.trim()), shots: 0 });
+                        self.ask.chat.messages.push(Message { mine: false, text: format!("{}\n\n*Stopped.*", t.trim()), shots: 0, pages: std::mem::take(&mut self.ask.pages) });
                         self.ask.chat.failed();
                     }
                 } else if ui.button("Send").clicked() { let t = std::mem::take(&mut self.ask.draft); self.send(&ctx, t); }
                 if ui.button("Add screenshot").on_hover_text(format!("Copy one with Win+Shift+S first. {} does the same.", self.s.shot_key)).clicked() { let s = keys::picture(); self.add_shot(s); }
                 if ui.add_enabled(!busy && !self.ask.chat.messages.is_empty(), egui::Button::new("New chat")).clicked() {
                     self.ask.chat = Chat::default();
+                    self.ask.wrong = false;
                     if let Err(e) = self.ask.chat.save() { self.fail(e); }
                 }
             });
         });
-        let mut keep = None;
+        let (mut keep, mut wrong, mut rule) = (None, false, None);
+        let last = self.ask.chat.messages.len().saturating_sub(1);
         egui::ScrollArea::vertical().auto_shrink(false).stick_to_bottom(true).show(ui, |ui| {
             if self.ask.chat.messages.is_empty() && !busy {
                 heading(ui, "Ask about your character");
@@ -174,7 +211,17 @@ impl App {
                 } else {
                     ui.push_id(i, |ui| {
                         CommonMarkViewer::new().show(ui, &mut self.ask.md, &m.text);
-                        if ui.small_button("Save as guide").on_hover_text("Keeps this answer under Guides").clicked() { keep = Some(m.text.clone()); }
+                        ui.horizontal_wrapped(|ui| {
+                            if ui.small_button("Save as guide").on_hover_text("Keeps this answer under Guides").clicked() { keep = Some(m.text.clone()); }
+                            if i == last && !busy && ui.small_button("This is wrong").on_hover_text("Say what's wrong, and Claude checks its pages again").clicked() { wrong = true; }
+                            if let Some(t) = rule_in(&m.text).filter(|t| !self.s.notes.contains(t)) && ui.small_button("Remember the rule").on_hover_text(format!("Adds to the notes Claude always sees:\n{t}")).clicked() { rule = Some(t.to_string()); }
+                        });
+                        if !m.pages.is_empty() {
+                            egui::CollapsingHeader::new(RichText::new(format!("Pages used ({})", m.pages.len())).color(DIM).small()).id_salt("pages").show(ui, |ui| for p in &m.pages {
+                                if p.search { ui.label(RichText::new(p.line()).color(DIM)); }
+                                else if ui.link(p.line()).clicked() && settings::valid_page(&p.what) { keys::open_page(&p.what); }
+                            });
+                        }
                     });
                 }
                 ui.add_space(6.0);
@@ -185,6 +232,74 @@ impl App {
             }
         });
         if let Some(t) = keep { self.keep(&t); }
+        if wrong { self.ask.wrong = true; self.say("Type what was wrong below. Claude will check the pages it used again."); }
+        if let Some(t) = rule {
+            if !self.s.notes.is_empty() && !self.s.notes.ends_with('\n') { self.s.notes.push('\n'); }
+            self.s.notes += &format!("- {t}");
+            self.say("Added to your notes. You can change them in Setup.");
+            self.save();
+        }
+    }
+
+    pub fn rates_ui(&mut self, ui: &mut Ui) {
+        self.rates.freshen(&self.s.profile, { let ctx = ui.ctx().clone(); move || ctx.request_repaint() });
+        let r = &self.rates.rates;
+        if !self.rates.error.is_empty() { ui.label(RichText::new(&self.rates.error).color(WARN)); }
+        if r.prices.is_empty() { if self.rates.busy() { ui.horizontal(|ui| { ui.spinner(); ui.label("Getting prices…"); }); } return; }
+        ui.label(RichText::new(r.headline().unwrap_or_default()).color(GOLD).strong());
+        ui.horizontal(|ui| {
+            ui.label("Worth of");
+            ui.add(egui::TextEdit::singleline(&mut self.convert).desired_width(f32::INFINITY).hint_text("For example 33 chaos, 115 ex"));
+        });
+        if let Some((ex, unknown)) = r.total(&self.convert) {
+            let each = [("divine", "Divine"), ("chaos", "Chaos"), ("exalted", "Exalted")].iter().filter_map(|(id, n)| Some(format!("{} {n}", rates::num(ex / r.ex(id)?)))).collect::<Vec<_>>().join(" = ");
+            ui.label(RichText::new(each).color(GOOD));
+            if !unknown.is_empty() { ui.label(RichText::new(format!("No price for {}", unknown.join(", "))).color(WARN)); }
+        }
+        ui.separator();
+        egui::TopBottomPanel::bottom("source").frame(egui::Frame::new()).show_separator_line(false).show_inside(ui, |ui| {
+            ui.label(RichText::new(format!("{}, {} minutes ago, from poe2scout.com", r.league, r.minutes_old())).color(DIM).small());
+        });
+        egui::ScrollArea::vertical().auto_shrink(false).show(ui, |ui| {
+            egui::Grid::new("rates").num_columns(3).striped(true).spacing([14.0, 5.0]).show(ui, |ui| {
+                for h in ["Currency", "Worth", "In Exalted"] { ui.label(RichText::new(h).color(DIM)); }
+                ui.end_row();
+                for p in &r.prices {
+                    ui.label(&p.name);
+                    ui.label(r.worth(p.ex));
+                    ui.label(rates::num(p.ex));
+                    ui.end_row();
+                }
+            });
+        });
+    }
+
+    pub fn setup_guide(&mut self, ui: &mut Ui) {
+        heading(ui, "Build guide");
+        ui.label(RichText::new("The web page of the build you follow. Claude uses it for gear, gem and passive advice.").color(DIM));
+        ui.horizontal(|ui| {
+            let open = settings::valid_page(&self.s.guide_url);
+            let w = ui.available_width() - 70.0;
+            if ui.add(egui::TextEdit::singleline(&mut self.s.guide_url).desired_width(w).hint_text("https://mobalytics.gg/poe-2/builds/…")).lost_focus() {
+                self.s.guide_url = self.s.guide_url.trim().to_string();
+                if self.s.guide_url.is_empty() || settings::valid_page(&self.s.guide_url) { self.save(); } else { self.fail("That isn't a web address."); }
+            }
+            if ui.add_enabled(open, egui::Button::new("Open")).clicked() { keys::open_page(&self.s.guide_url); }
+        });
+        ui.label("Claude can't click through a guide's versions, so copy them in. On the page choose a version, press Ctrl+A and Ctrl+C, then press Add. Repeat for each version you need.");
+        ui.horizontal(|ui| {
+            if ui.button("Add copied page").clicked() {
+                match keys::text().ok_or_else(|| "There's no text on the clipboard.".to_string()).and_then(|t| self.written.add(&t)) {
+                    Ok(n) => self.say(format!("Added {n} words of the guide.")),
+                    Err(e) => self.fail(e),
+                }
+            }
+            if !self.written.parts.is_empty() {
+                ui.label(RichText::new(format!("{} added", self.written.parts.len())).color(GOOD));
+                if ui.button("Clear").clicked() && let Err(e) = self.written.clear() { self.fail(e); }
+            }
+        });
+        ui.add_space(8.0);
     }
 
     fn keep(&mut self, text: &str) {
@@ -273,7 +388,13 @@ impl App {
             });
             if before != self.s.model { self.save(); }
         });
-        ui.label("Notes Claude should always know");
+        ui.horizontal(|ui| {
+            ui.label("Notes Claude should always know");
+            if ui.small_button("Open log").on_hover_text("Every answer, with the pages it used").clicked() {
+                let p = settings::dir().join("log.txt");
+                if !p.is_file() { self.fail("There's nothing in the log yet."); } else if !keys::open_page(&p.to_string_lossy()) { self.fail("Couldn't open the log."); }
+            }
+        });
         egui::ScrollArea::vertical().max_height(110.0).id_salt("notes").show(ui, |ui| {
             if ui.add(egui::TextEdit::multiline(&mut self.s.notes).desired_rows(4).desired_width(f32::INFINITY).hint_text("Your goals, items to keep, what you're saving for…")).lost_focus() { self.save(); }
         });

@@ -7,9 +7,11 @@ mod compare;
 mod data;
 mod guides;
 mod keys;
+mod rates;
 mod settings;
 #[cfg(test)]
 mod tests;
+mod written;
 
 use eframe::egui;
 

@@ -16,6 +16,9 @@ pub enum Event {
     Taken(String),
 }
 
+/// The text on the clipboard.
+pub fn text() -> Option<String> { arboard::Clipboard::new().ok()?.get_text().ok() }
+
 /// The picture on the clipboard, ready to send.
 pub fn picture() -> Option<Vec<u8>> {
     let i = arboard::Clipboard::new().ok()?.get_image().ok()?;

@@ -162,7 +162,7 @@ mod chatting {
         let ended = chat::follow(stream.as_bytes(), &tx, &|| {});
         drop(tx);
         let (mut seen, mut done) = (vec![], None);
-        for e in rx { match e { Event::Session(s) => seen.push(format!("s:{s}")), Event::Text(t) => seen.push(t), Event::Working(w) => seen.push(format!("w:{w}")), Event::Done(d) => done = Some(d) } }
+        for e in rx { match e { Event::Session(s) => seen.push(format!("s:{s}")), Event::Text(t) => seen.push(t), Event::Working(w) => seen.push(format!("w:{w}")), Event::Looked(p) => seen.push(p.line()), Event::Failed(id) => seen.push(format!("failed:{id}")), Event::Done(d) => done = Some(d) } }
         (seen, done, ended)
     }
 
@@ -178,6 +178,16 @@ mod chatting {
         assert_eq!(done, Some(Ok("Buy it.".into())));
         assert!(ended);
         assert!(!run("").2);
+    }
+
+    #[test]
+    fn lists_the_pages_behind_an_answer() {
+        let (seen, ..) = run(concat!(
+            r#"{"type":"assistant","message":{"content":[{"type":"text","text":"x"},{"type":"tool_use","id":"t1","name":"WebFetch","input":{"url":"https://example.com/a","prompt":"p"}},{"type":"tool_use","id":"t2","name":"WebSearch","input":{"query":"bow"}}]}}"#, "\n",
+            r#"{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"t1","is_error":true},{"type":"tool_result","tool_use_id":"t2"}]}}"#, "\n"));
+        assert_eq!(seen, ["Read: https://example.com/a", "Searched: bow", "failed:t1"]);
+        assert_eq!(crate::ask::rule_in("Fixed.\n\n**RULE: Check slots first.**"), Some("Check slots first."));
+        assert_eq!(crate::ask::rule_in("No rule."), None);
     }
 
     #[test]
@@ -216,7 +226,7 @@ mod chatting {
         let me = crate::build::parse(&super::xml(79, &super::ranger(40), &[], "", "<Item id=\"1\">Rarity: RARE\nGale Branch\nObliterator Bow\nImplicits: 0\n+3 to Level</Item><ItemSet id=\"2\"><Slot name=\"Weapon 1\" itemId=\"1\"/></ItemSet>")).unwrap();
         let s = crate::settings::Settings { currency: "9 div".into(), notes: "Keep Lavianga's Spirits".into(), ..Default::default() };
         let t = chat::state(Some(&me), None, &s, "Atlas: 3\n");
-        for want in ["Level 79 Deadeye", "Gale Branch, Obliterator Bow [+3 to Level]", "CURRENCY: 9 div", "Lavianga", "Atlas: 3"] { assert!(t.contains(want), "{want} missing in {t}"); }
+        for want in ["Level 79 Deadeye", "Gale Branch, Obliterator Bow (rare, open affix slots NOT KNOWN) [+3 to Level]", "CURRENCY: 9 div", "Lavianga", "Atlas: 3"] { assert!(t.contains(want), "{want} missing in {t}"); }
         assert!(!t.contains("Totals"), "{t}");
     }
 
@@ -230,4 +240,36 @@ mod chatting {
         assert!(t.contains("differs): Life 2035, Evasion 16115, Chaos resistance % 0\n"), "{t}");
         assert!(t.contains("Totals before that, read 19:02: Life 1605, Evasion 16115, Chaos resistance % 5\n"), "{t}");
     }
+}
+
+/// As Path of Building writes an imported rare: two affixes on one line, and one on two.
+#[test]
+fn full_items_are_known_to_be_full() {
+    let gear = |affixes: &str, mods: &str| {
+        let b = build::parse(&xml(79, &ranger(5), &[], "", &format!("<Item id=\"1\">Rarity: RARE\nHate Shroud\nCorsair Coat\nEvasion: 1290\n{affixes}Item Level: 80\nQuality: 20\nSockets: S S\nRune: Greater Storm Rune\nRune: Greater Storm Rune\nImplicits: 1\n{{enchant}}{{rune}}+36% to Lightning Resistance\n{mods}</Item><ItemSet id=\"2\"><Slot name=\"Body Armour\" itemId=\"1\"/></ItemSet>"))).unwrap();
+        crate::chat::state(Some(&b), None, &Default::default(), "")
+    };
+    let six = "Prefix: {range:0.5}A\nPrefix: B\nPrefix: C\nSuffix: D\nSuffix: {crafted}E\nSuffix: F\n";
+    let t = gear(six, "+115 to maximum Life\n{desecrated}+38% to Lightning Resistance");
+    assert!(t.contains("Hate Shroud, Corsair Coat (rare, item level 80, quality 20, evasion 1290, 2 rune sockets, holding Greater Storm Rune and Greater Storm Rune, all 3 prefixes and 3 suffixes used, no open slot)"), "{t}");
+    assert!(t.contains("+36% to Lightning Resistance (rune); +115 to maximum Life; +38% to Lightning Resistance (desecrated)"), "{t}");
+    assert!(gear("Prefix: A\nPrefix: None\nPrefix: None\nSuffix: B\n", "+1 to Level").contains("1 prefixes and 1 suffixes used"));
+    assert!(gear("Prefix: A\nPrefix: None\n", "{custom}+1 to Level").contains("NOT KNOWN"));
+    assert!(gear("", "+1 to Level\nCorrupted").contains("corrupted, so it can't be crafted on, open affix slots NOT KNOWN"));
+}
+
+#[test]
+fn currency_adds_up() {
+    use crate::rates::{self, Rates};
+    let leagues = r#"[{"Value":"HC New League","IsCurrent":true},{"Value":"New League","IsCurrent":true},{"Value":"Standard","IsCurrent":false}]"#;
+    assert_eq!(rates::league(leagues, "").as_deref(), Some("New League"));
+    assert_eq!(rates::league(leagues, "https://poe.ninja/poe2/profile/A-1/hcnewleague/character/B").as_deref(), Some("HC New League"));
+    let prices = rates::prices(r#"{"Items":[{"ApiId":"chaos","Text":"Chaos Orb","CurrentPrice":20.0},{"ApiId":"divine","Text":"Divine Orb","CurrentPrice":400.0},{"ApiId":"gcp","Text":"Gemcutter's Prism","CurrentPrice":4.5},{"ApiId":"x","Text":"No price","CurrentPrice":null}]}"#);
+    let r = Rates { prices, ..Default::default() };
+    assert_eq!(r.headline().unwrap(), "1 Divine = 20 Chaos = 400 Exalted");
+    assert_eq!(r.total("1 div, 139 chaos and 212 ex"), Some((400.0 + 2780.0 + 212.0, vec![])));
+    assert_eq!(r.total("1,000 Exalted Orbs, 2 gemcutter's prisms, 3 wombgifts"), Some((1009.0, vec!["wombgifts".into()])));
+    assert_eq!(r.total("nothing"), None);
+    assert_eq!((r.worth(3392.0), r.worth(50.0), r.worth(3.0)), ("8.48 Divine".into(), "2.5 Chaos".into(), "3 Exalted".into()));
+    assert_eq!(rates::num(1367731.2), "1,367,731");
 }

@@ -5,7 +5,9 @@ use crate::chat;
 use crate::compare::{self, Advice, GearTip, GemTip, Step};
 use crate::data::{Kind, tree};
 use crate::keys::{self, Event, Keys};
+use crate::rates::Keeper;
 use crate::settings::{self, Settings};
+use crate::written::Written;
 use eframe::egui::{self, Color32, RichText, Ui};
 use std::sync::mpsc::{Receiver, channel};
 
@@ -18,7 +20,7 @@ const BACK: Color32 = Color32::from_rgba_premultiplied(18, 16, 14, 238);
 pub const CARD: Color32 = Color32::from_rgb(33, 30, 26);
 
 #[derive(PartialEq, Clone, Copy)]
-pub enum Tab { Ask, Guides, Build, Setup }
+pub enum Tab { Ask, Guides, Rates, Build, Setup }
 
 #[derive(PartialEq, Clone, Copy)]
 enum Page { Next, Passives, Gems, Gear }
@@ -32,6 +34,10 @@ pub struct App {
     page: Page,
     pub ask: Ask,
     pub shelf: Shelf,
+    pub rates: Keeper,
+    /// What to convert under Rates.
+    pub convert: String,
+    pub written: Written,
     keys: Keys,
     /// The last thing that happened, and whether it went wrong.
     status: (String, bool),
@@ -49,7 +55,7 @@ impl App {
         let keys = Keys::start(handle(cc), [&s.refresh_key, &s.hide_key, &s.shot_key], move || ctx.request_repaint());
         let read = |t: &str| (!t.is_empty()).then(|| build::parse(t).ok()).flatten();
         let mut app = App {
-            goal: read(&s.goal), me: read(&s.me), s, advice: None, tab: Tab::Ask, page: Page::Next, ask: Ask::new(), shelf: Shelf::new(), keys, status: Default::default(),
+            goal: read(&s.goal), me: read(&s.me), s, advice: None, tab: Tab::Ask, page: Page::Next, ask: Ask::new(), shelf: Shelf::new(), rates: Keeper::new(), convert: String::new(), written: Written::load(), keys, status: Default::default(),
             paste: String::new(), waiting: false, download: None,
         };
         app.update_advice();
@@ -140,7 +146,7 @@ impl App {
 }
 
 /// The computer's own date and time, for "read on".
-fn now() -> String {
+pub fn now() -> String {
     #[cfg(windows)]
     {
         let t = unsafe { windows::Win32::System::SystemInformation::GetLocalTime() };
@@ -207,6 +213,7 @@ impl eframe::App for App {
             match self.tab {
                 Tab::Ask => self.ask_ui(ui),
                 Tab::Guides => self.guides_ui(ui),
+                Tab::Rates => self.rates_ui(ui),
                 Tab::Build => self.build_ui(ui),
                 Tab::Setup => { egui::ScrollArea::vertical().auto_shrink(false).show(ui, |ui| self.setup(ui)); }
             }
@@ -242,7 +249,7 @@ impl App {
         free.set_right(free.right() - 150.0);
         if ui.interact(free, ui.id().with("move"), egui::Sense::drag()).drag_started() { ui.ctx().send_viewport_cmd(egui::ViewportCommand::StartDrag); }
         ui.horizontal(|ui| {
-            for (t, name) in [(Tab::Ask, "Ask"), (Tab::Guides, "Guides"), (Tab::Build, "Build"), (Tab::Setup, "Setup")] {
+            for (t, name) in [(Tab::Ask, "Ask"), (Tab::Guides, "Guides"), (Tab::Rates, "Rates"), (Tab::Build, "Build"), (Tab::Setup, "Setup")] {
                 ui.selectable_value(&mut self.tab, t, name);
             }
         });
@@ -266,7 +273,8 @@ impl App {
 
     fn setup(&mut self, ui: &mut Ui) {
         self.setup_claude(ui);
-        heading(ui, "Build to follow (optional)");
+        self.setup_guide(ui);
+        heading(ui, "Compare with a build (optional)");
         if self.goal.is_some() { ui.label(RichText::new(format!("Following: {}", self.s.goal_name)).color(GOOD)); }
         ui.label(RichText::new("Paste a Path of Building code, the contents of a Build Planner (.build) file, or a Maxroll, pobb.in or pob.codes link.").color(DIM));
         ui.add(egui::TextEdit::multiline(&mut self.paste).desired_rows(2).desired_width(f32::INFINITY).hint_text("Paste here"));

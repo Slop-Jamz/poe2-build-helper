@@ -24,6 +24,8 @@ pub struct Settings {
     pub me_when: String,
     /// What the player has to spend, in their own words.
     pub currency: String,
+    /// The web page of the build they follow.
+    pub guide_url: String,
     /// What Claude should always know.
     pub notes: String,
     /// Empty is Claude Code's own choice.
@@ -34,7 +36,7 @@ pub struct Settings {
 
 impl Default for Settings {
     fn default() -> Self {
-        Settings { profile: String::new(), goal: String::new(), goal_name: String::new(), pick: (0, 0, 0), me: String::new(), before: String::new(), before_when: String::new(), refresh_key: "F7".into(), hide_key: "F8".into(), shot_key: "F9".into(), me_when: String::new(), currency: String::new(), notes: String::new(), model: String::new(), ticked: BTreeSet::new() }
+        Settings { profile: String::new(), goal: String::new(), goal_name: String::new(), pick: (0, 0, 0), me: String::new(), before: String::new(), before_when: String::new(), refresh_key: "F7".into(), hide_key: "F8".into(), shot_key: "F9".into(), me_when: String::new(), currency: String::new(), guide_url: String::new(), notes: String::new(), model: String::new(), ticked: BTreeSet::new() }
     }
 }
 
@@ -60,6 +62,19 @@ pub fn write(name: &str, data: &[u8]) -> std::io::Result<()> {
     let tmp = dir().join(format!("{name}.new"));
     std::fs::write(&tmp, data)?;
     std::fs::rename(tmp, dir().join(name))
+}
+
+/// Adds to the record of questions, answers and the pages behind them. Starts over at a megabyte.
+pub fn log(text: &str) {
+    use std::io::Write;
+    let p = dir().join("log.txt");
+    let big = std::fs::metadata(&p).is_ok_and(|m| m.len() > 1 << 20);
+    if let Ok(mut f) = std::fs::OpenOptions::new().create(true).write(true).append(!big).truncate(big).open(p) { let _ = f.write_all(text.as_bytes()); }
+}
+
+/// A web address that is safe to open and to pass on.
+pub fn valid_page(url: &str) -> bool {
+    (url.starts_with("https://") || url.starts_with("http://")) && url.len() < 500 && !url.contains(|c: char| c.is_whitespace() || c.is_control() || "\"<>".contains(c))
 }
 
 /// Only a poe.ninja character page may be opened.
