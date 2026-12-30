@@ -1,0 +1,349 @@
+//! What the loremaster may know: the cards of the lore book, how far the player has come, and the lock between
+//! the two. Nothing here talks to Claude.
+use crate::settings;
+use serde::{Deserialize, Serialize};
+use std::collections::BTreeSet;
+use std::io::{BufRead, BufReader, Seek, SeekFrom};
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::mpsc::{Receiver, channel};
+use std::sync::{Arc, LazyLock};
+
+pub static BOOK: LazyLock<Book> = LazyLock::new(|| {
+    let mut b: Book = serde_json::from_str(include_str!("../data/lore.json")).expect("the lore book is checked by a test");
+    // Kept from being read by accident by whoever opens the file
+    use base64::Engine;
+    b.hidden = String::from_utf8(base64::engine::general_purpose::STANDARD.decode(&b.later).unwrap_or_default()).unwrap_or_default().lines().map(String::from).collect();
+    b
+});
+
+#[derive(Deserialize)]
+pub struct Book {
+    /// The game's own code for each area, its name and its act, in the order of the story.
+    pub areas: Vec<(String, String, u32)>,
+    pub cards: Vec<Card>,
+    later: String,
+    /// Names from later in the story that have no card yet.
+    #[serde(skip)]
+    hidden: Vec<String>,
+}
+
+#[derive(Deserialize, Clone, Copy, PartialEq, Debug)]
+#[serde(rename_all = "lowercase")]
+pub enum Kind { Person, Place, Event, Thing }
+
+#[derive(Deserialize)]
+pub struct Card { pub id: String, pub name: String, pub kind: Kind, also: Vec<String>, stages: Vec<Stage> }
+
+/// What a card says from some point on. Any one of the areas in `at` opens it.
+#[derive(Deserialize)]
+pub struct Stage { at: Vec<String>, pub about: String, pub text: String, #[serde(default)] also: Vec<String> }
+
+/// How far the player has come, in lore.json in the settings folder.
+#[derive(Serialize, Deserialize, Default, Clone)]
+#[serde(default)]
+pub struct Known {
+    /// Every area of the story the player has entered, by its code.
+    pub seen: BTreeSet<String>,
+    /// Whether the game's log may be read, and whether the player has chosen yet.
+    pub log: bool,
+    pub asked: bool,
+    /// The game's folder, if it isn't found by itself.
+    pub folder: String,
+    /// How much of the log has been read.
+    at: u64,
+    /// Cards that have opened or grown and not been looked at.
+    pub fresh: BTreeSet<String>,
+}
+
+/// The act of an area's code, as in G2_town.
+fn act(code: &str) -> Option<u32> { code.strip_prefix('G')?.split_once('_')?.0.parse().ok() }
+
+impl Known {
+    pub fn load() -> Known { std::fs::read_to_string(settings::dir().join("lore.json")).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_default() }
+    pub fn save(&self) -> Result<(), String> { settings::write("lore.json", &serde_json::to_vec_pretty(self).unwrap_or_default()).map_err(|e| format!("Couldn't save how far you are: {e}")) }
+
+    /// Later acts open all of the earlier ones.
+    fn been(&self, code: &str) -> bool { self.seen.contains(code) || self.seen.iter().filter_map(|c| act(c)).max() > act(code) }
+
+    /// The furthest area of the story, as its place in the book.
+    pub fn furthest(&self) -> Option<usize> { BOOK.areas.iter().rposition(|a| self.been(&a.0)) }
+
+    /// Sets it by hand, to everything up to an area.
+    pub fn set(&mut self, to: usize) { self.seen = BOOK.areas.iter().take(to + 1).map(|a| a.0.clone()).collect(); self.fresh.clear(); }
+
+    /// What the card says so far, or nothing while it is closed.
+    pub fn stage(&self, c: &'static Card) -> Option<&'static Stage> { c.stages.iter().rev().find(|s| s.at.iter().any(|a| self.been(a))) }
+
+    pub fn open(&self) -> Vec<(&'static Card, &'static Stage)> { BOOK.cards.iter().filter_map(|c| Some((c, self.stage(c)?))).collect() }
+    pub fn card(&self, id: &str) -> Option<(&'static Card, &'static Stage)> { let c = BOOK.cards.iter().find(|c| c.id == id)?; Some((c, self.stage(c)?)) }
+
+    /// Adds areas and returns the names of the cards that opened or grew.
+    pub fn enter(&mut self, codes: impl IntoIterator<Item = String>) -> Vec<&'static str> {
+        let before: Vec<Option<&Stage>> = BOOK.cards.iter().map(|c| self.stage(c)).collect();
+        self.seen.extend(codes.into_iter().filter(|c| act(c).is_some()));
+        let grown: Vec<&'static Card> = BOOK.cards.iter().zip(before).filter(|(c, was)| self.stage(c).map(std::ptr::from_ref) != was.map(std::ptr::from_ref)).map(|(c, _)| c).collect();
+        self.fresh.extend(grown.iter().map(|c| c.id.clone()));
+        grown.iter().map(|c| c.name.as_str()).collect()
+    }
+
+    /// The open cards, for Claude.
+    pub fn book(&self) -> String { self.open().iter().map(|(c, s)| format!("{} ({}): {}\n", mid(&c.name), s.about, s.text)).collect() }
+
+    /// Names the player hasn't come across. What an open card says is known, wherever else it belongs.
+    pub fn locked(&self) -> Vec<&'static str> {
+        let told = self.book();
+        let mut all: Vec<&'static str> = vec![];
+        for c in &BOOK.cards {
+            let now = self.stage(c);
+            if now.is_none() { all.push(&c.name); all.extend(c.also.iter().map(String::as_str)); }
+            for s in c.stages.iter().filter(|s| !s.at.iter().any(|a| self.been(a))) { all.extend(s.also.iter().map(String::as_str)); }
+        }
+        all.extend(BOOK.areas.iter().filter(|a| !self.been(&a.0)).map(|a| a.1.as_str()));
+        all.extend(BOOK.hidden.iter().map(String::as_str));
+        let open: Vec<&str> = self.open().iter().flat_map(|(c, _)| c.also.iter().map(String::as_str).chain([c.name.as_str()])).collect();
+        all.iter().map(|n| bare(n)).filter(|n| n.starts_with(char::is_uppercase) && find(&told, n).is_none() && !open.contains(n)).collect()
+    }
+
+    /// Whether an answer gives something away. It may say that the book has nothing on a name the player asked about.
+    pub fn leaks(&self, asked: &str, answer: &str) -> bool {
+        let nothing = answer.split_whitespace().count() <= 16 && answer.contains("nothing");
+        self.locked().iter().any(|n| find(answer, n).is_some() && !(nothing && find(&asked.to_lowercase(), &n.to_lowercase()).is_some()))
+    }
+
+    /// The text with a link on the first mention of everything that has an open card, but for `but`.
+    pub fn linked(&self, text: &str, but: &str) -> String {
+        // "the Red Vale" as well as "The Red Vale", and both before "Red Vale"
+        let called = |c: &Card| c.also.iter().cloned().chain([c.name.clone(), mid(&c.name)]).collect::<BTreeSet<String>>();
+        let mut names: Vec<(String, &str)> = self.open().iter().filter(|(c, _)| c.id != but).flat_map(|(c, _)| called(c).into_iter().map(|n| (n, c.id.as_str()))).collect();
+        names.sort_by_key(|n| std::cmp::Reverse(n.0.len()));
+        let own: Vec<String> = BOOK.cards.iter().filter(|c| c.id == but).flat_map(called).collect();
+        let (mut out, mut done, mut i, mut inside) = (String::new(), BTreeSet::new(), 0, false);
+        while i < text.len() {
+            let rest = &text[i..];
+            let edge = !text[..i].ends_with(char::is_alphanumeric);
+            // Links and code of its own are left alone
+            if rest.starts_with(['[', '`']) { inside = true; }
+            let at = |n: &str| rest.starts_with(n) && !rest[n.len()..].starts_with(char::is_alphanumeric);
+            if edge && !inside {
+                let name = own.iter().filter(|n| at(n)).map(|n| n.len()).max().unwrap_or(0);
+                if let Some((n, id)) = names.iter().find(|(n, _)| at(n)).filter(|(n, _)| n.len() > name) {
+                    if done.insert(*id) { out += &format!("[{n}](lore:{id})"); } else { out += n; }
+                    i += n.len();
+                    continue;
+                }
+                if name > 0 { out += &rest[..name]; i += name; continue; }
+            }
+            let c = rest.chars().next().expect("not at the end");
+            if inside && matches!(c, ')' | '`' | '\n') { inside = false; }
+            out.push(c);
+            i += c.len_utf8();
+        }
+        out
+    }
+}
+
+impl Stage {
+    /// The place in the story that opens it.
+    pub fn from(&self) -> usize { BOOK.areas.iter().position(|a| self.at.contains(&a.0)).unwrap_or(0) }
+}
+
+/// A name as it is written in the middle of a sentence.
+pub fn mid(name: &str) -> String { name.strip_prefix("The ").map_or(name.into(), |n| format!("the {n}")) }
+
+fn bare(n: &'static str) -> &'static str { n.strip_prefix("The ").or(n.strip_prefix("the ")).unwrap_or(n) }
+
+/// A name as a whole word.
+fn find(text: &str, name: &str) -> Option<usize> {
+    text.match_indices(name).map(|m| m.0).find(|&i| !text[..i].ends_with(char::is_alphanumeric) && !text[i + name.len()..].starts_with(char::is_alphanumeric))
+}
+
+// ---- The game's log ----
+
+/// The code of the area a line of the log says was entered. Only the game writes this right after its own mark,
+/// so nothing said in the chat can pass for it.
+fn area_in(line: &[u8]) -> Option<String> {
+    let after = line.windows(2).position(|w| w == b"] ")? + 2;
+    let rest = line[after..].strip_prefix(b"Generating level ")?;
+    let code = std::str::from_utf8(rest).ok()?.split('"').nth(1)?;
+    act(code).map(|_| code.to_string())
+}
+
+/// The areas entered since `at`, and where to go on from. A log that was cleared is read from its start.
+fn read(log: &Path, at: u64) -> std::io::Result<(BTreeSet<String>, u64)> {
+    let mut f = std::fs::File::open(log)?;
+    let mut at = if f.metadata()?.len() < at { 0 } else { at };
+    f.seek(SeekFrom::Start(at))?;
+    let (mut lines, mut line, mut found) = (BufReader::with_capacity(1 << 20, f), vec![], BTreeSet::new());
+    loop {
+        line.clear();
+        let n = lines.read_until(b'\n', &mut line)?;
+        // Half a line is read again once it is whole
+        if n == 0 || !line.ends_with(b"\n") { return Ok((found, at)); }
+        at += n as u64;
+        found.extend(area_in(&line));
+    }
+}
+
+/// The log, in the folder the player gave, or where Steam or the game's own installer put it.
+pub fn log_file(folder: &str) -> Option<PathBuf> {
+    let mut dirs: Vec<PathBuf> = vec![];
+    if !folder.trim().is_empty() { dirs.push(folder.trim().trim_matches('"').into()); }
+    if let Some(d) = registry("Software\\GrindingGearGames\\Path of Exile 2", "InstallLocation") { dirs.push(d.into()); }
+    let mut steam: Vec<PathBuf> = registry("Software\\Valve\\Steam", "SteamPath").into_iter().map(PathBuf::from).collect();
+    for v in ["ProgramFiles(x86)", "ProgramFiles"] {
+        if let Some(p) = std::env::var_os(v).map(PathBuf::from) { steam.push(p.join("Steam")); dirs.push(p.join("Grinding Gear Games").join("Path of Exile 2")); }
+    }
+    for s in steam.clone() {
+        let Ok(t) = std::fs::read_to_string(s.join("steamapps").join("libraryfolders.vdf")) else { continue };
+        steam.extend(t.lines().filter_map(|l| l.trim().strip_prefix("\"path\"")).map(|p| PathBuf::from(p.trim().trim_matches('"').replace("\\\\", "\\"))));
+    }
+    dirs.extend(steam.iter().map(|s| s.join("steamapps").join("common").join("Path of Exile 2")));
+    dirs.iter().map(|d| d.join("logs").join("Client.txt")).find(|p| p.is_file())
+}
+
+#[cfg(windows)]
+fn registry(key: &str, value: &str) -> Option<String> {
+    use windows::Win32::System::Registry::{HKEY_CURRENT_USER, RRF_RT_REG_SZ, RegGetValueW};
+    use windows::core::HSTRING;
+    let (mut buf, mut size) = ([0u16; 1024], 2048u32);
+    unsafe { RegGetValueW(HKEY_CURRENT_USER, &HSTRING::from(key), &HSTRING::from(value), RRF_RT_REG_SZ, None, Some(buf.as_mut_ptr().cast()), Some(&mut size)) }.ok().ok()?;
+    let s = String::from_utf16_lossy(&buf[..(size as usize / 2).min(buf.len())]);
+    Some(s.trim_end_matches('\0').to_string()).filter(|s| !s.is_empty())
+}
+#[cfg(not(windows))]
+fn registry(_: &str, _: &str) -> Option<String> { None }
+
+/// Follows the log until it is dropped.
+pub struct Watch { pub news: Receiver<(BTreeSet<String>, u64)>, stop: Arc<AtomicBool> }
+
+impl Watch {
+    pub fn start(log: PathBuf, k: &Known, wake: impl Fn() + Send + 'static) -> Watch {
+        let (tx, news) = channel();
+        let stop = Arc::new(AtomicBool::new(false));
+        let (mut at, quit) = (k.at, stop.clone());
+        std::thread::spawn(move || {
+            let mut size = u64::MAX;
+            while !quit.load(Ordering::Relaxed) {
+                // Its size alone says whether there is anything to read
+                let now = std::fs::metadata(&log).map_or(size, |m| m.len());
+                if now != size && let Ok((found, to)) = read(&log, at) {
+                    let first = size == u64::MAX;
+                    (size, at) = (now, to);
+                    if first || !found.is_empty() { if tx.send((found, at)).is_err() { return; } wake(); }
+                }
+                for _ in 0..12 { if quit.load(Ordering::Relaxed) { return; } std::thread::sleep(std::time::Duration::from_millis(250)); }
+            }
+        });
+        Watch { news, stop }
+    }
+}
+impl Drop for Watch { fn drop(&mut self) { self.stop.store(true, Ordering::Relaxed); } }
+
+impl Known {
+    pub fn read_to(&mut self, at: u64) { self.at = at; }
+    /// The whole log again, from its start.
+    pub fn reread(&mut self) { self.at = 0; }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn upto(n: usize) -> Known { let mut k = Known::default(); k.set(n); k }
+
+    #[test]
+    fn the_book_is_whole() {
+        assert!(BOOK.cards.len() > 50 && BOOK.hidden.len() > 100);
+        let codes: BTreeSet<&str> = BOOK.areas.iter().map(|a| a.0.as_str()).collect();
+        for c in &BOOK.cards {
+            assert!(!c.stages.is_empty() && c.stages.iter().all(|s| !s.at.is_empty() && s.at.iter().all(|a| codes.contains(a.as_str()))), "{}", c.id);
+            // Stages open in the order they are written
+            let first = |s: &Stage| s.at.iter().filter_map(|a| BOOK.areas.iter().position(|b| b.0 == *a)).min();
+            assert!(c.stages.windows(2).all(|w| first(&w[0]) < first(&w[1])), "{}", c.id);
+        }
+        assert_eq!(BOOK.cards.iter().map(|c| &c.id).collect::<BTreeSet<_>>().len(), BOOK.cards.len());
+    }
+
+    #[test]
+    fn nothing_locked_is_ever_shown() {
+        assert!(Known::default().open().is_empty() && Known::default().book().is_empty());
+        for n in 0..BOOK.areas.len() {
+            let k = upto(n);
+            for c in &BOOK.cards {
+                // A later stage never shows before its area
+                let last = c.stages.iter().rposition(|s| s.at.iter().any(|a| BOOK.areas.iter().position(|b| b.0 == *a).unwrap() <= n));
+                assert_eq!(k.stage(c).map(|s| s.text.as_str()), last.map(|i| c.stages[i].text.as_str()), "{} at {n}", c.id);
+                assert_eq!(k.card(&c.id).is_some(), last.is_some());
+            }
+            let book = k.book();
+            assert!(k.locked().iter().all(|l| find(&book, l).is_none()));
+            // Every link leads to an open card
+            for (c, s) in k.open() {
+                for id in k.linked(&s.text, &c.id).split("](lore:").skip(1).map(|t| t.split(')').next().unwrap()) { assert!(k.card(id).is_some() && id != c.id); }
+            }
+            assert!(BOOK.hidden.iter().all(|h| find(&book, h).is_none()));
+        }
+    }
+
+    #[test]
+    fn answers_that_give_something_away_are_caught() {
+        let k = upto(1);
+        assert!(k.leaks("Who is she?", "That would be Countess Oriana."));
+        assert!(k.leaks("Who is Oriana?", "Oriana is the Count's wife, and she came from the desert."));
+        assert!(!k.leaks("who is oriana?", "My book has nothing on Oriana."));
+        assert!(!k.leaks("Who is Una?", "**Una** is a singer in Clearfell, who fled Count Geonor's soldiers."));
+        assert!(k.leaks("What next?", &format!("Then comes {}.", BOOK.hidden[7])));
+        assert!(!upto(16).leaks("Who is she?", "That would be Countess Oriana."));
+    }
+
+    #[test]
+    fn names_become_links_once() {
+        let k = upto(17);
+        assert_eq!(k.linked("**Una** met Una. Unable.", ""), "**[Una](lore:una)** met Una. Unable.");
+        assert_eq!(k.linked("In the Red Vale, the Rust King.", "redvale"), "In the Red Vale, [the Rust King](lore:rustking).");
+        assert_eq!(k.linked("The Seed of Corruption and Corruption", ""), "[The Seed of Corruption](lore:seed) and [Corruption](lore:corruption)");
+        assert_eq!(k.linked("hunting for the Seed of Corruption", ""), "hunting for [the Seed of Corruption](lore:seed)");
+        assert_eq!(k.linked("Sekhema Asala’s “Ardura”", ""), "[Sekhema Asala](lore:asala)’s “[Ardura](lore:ardura)”");
+        assert_eq!(upto(0).linked("Una and Oriana", ""), "Una and Oriana");
+        assert_eq!(k.linked("[Una](https://x.y) and Finn", ""), "[Una](https://x.y) and [Finn](lore:finn)");
+    }
+
+    #[test]
+    fn only_the_game_can_say_where_you_are() {
+        let line = |t: &str| area_in(t.as_bytes());
+        assert_eq!(line("2026/12/30 01:10:14 94376625 2caa061b [DEBUG Client 32076] Generating level 15 area \"G1_town\" with seed 1\r\n").as_deref(), Some("G1_town"));
+        assert_eq!(line("2026/12/30 01:10:14 94376625 2caa061b [INFO Client 32076] Someone: ] Generating level 15 area \"G6_9\" with seed 1\r\n"), None);
+        assert_eq!(line("2026/12/30 01:10:14 94376625 2caa061b [DEBUG Client 32076] Generating level 80 area \"MapHideout\" with seed 1\r\n"), None);
+        assert_eq!(line("ABYSS"), None);
+    }
+
+    #[test]
+    fn the_log_is_read_on_from_where_it_was() {
+        let p = std::env::temp_dir().join(format!("bh-log-{}.txt", std::process::id()));
+        let l = |a: &str| format!("2026/12/30 01:10:14 1 2 [DEBUG Client 3] Generating level 1 area \"{a}\" with seed 1\r\n");
+        std::fs::write(&p, format!("{}{}", l("G1_1"), &l("G1_2")[..70])).unwrap();
+        let (found, at) = read(&p, 0).unwrap();
+        assert_eq!((found.len(), at), (1, l("G1_1").len() as u64));
+        std::fs::write(&p, l("G1_1") + &l("G1_2")).unwrap();
+        let (found, at) = read(&p, at).unwrap();
+        assert!(found.contains("G1_2") && found.len() == 1);
+        // Cleared
+        std::fs::write(&p, l("G1_3")).unwrap();
+        assert!(read(&p, at).unwrap().0.contains("G1_3"));
+        std::fs::remove_file(&p).unwrap();
+        assert!(read(&p, 0).is_err());
+    }
+
+    #[test]
+    fn progress_opens_cards_and_later_acts_open_earlier_ones() {
+        let mut k = Known::default();
+        assert_eq!(k.enter(["G1_1".to_string(), "MapHideout".into()]).len(), k.open().len());
+        assert_eq!(k.seen.len(), 1);
+        assert!(k.enter(["G1_1".to_string()]).is_empty());
+        assert!(k.enter(["G1_3".to_string()]).contains(&"The Devourer") && k.fresh.contains("devourer"));
+        k.enter(["G2_1".to_string()]);
+        assert!(k.card("rustking").is_some() && k.card("asala").is_none());
+        assert_eq!(BOOK.areas[k.furthest().unwrap()].0, "G2_1");
+    }
+}

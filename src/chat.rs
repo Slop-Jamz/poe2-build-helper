@@ -85,6 +85,11 @@ impl Page {
     pub fn line(&self) -> String { format!("{} {}{}", if self.search { "Searched:" } else { "Read:" }, self.what, if self.failed { " (failed)" } else { "" }) }
 }
 
+/// Who Claude is in a chat: what it is told, the file that goes in, where the chat is kept, and whether it may
+/// use the web.
+pub struct Voice { pub rules: &'static str, pub rules_file: &'static str, pub file: &'static str, pub web: bool }
+pub const ADVISER: Voice = Voice { rules: INSTRUCTIONS, rules_file: "instructions.txt", file: "chat.json", web: true };
+
 /// The conversation, kept between runs.
 #[derive(Default, Serialize, Deserialize)]
 #[serde(default)]
@@ -95,7 +100,7 @@ pub struct Chat {
     knows: BTreeMap<String, String>,
 }
 
-pub enum Event { Session(String), Text(String), Working(&'static str), Looked(Page), Failed(String), Done(Result<String, String>) }
+pub enum Event { Used(Tokens), Limits(Vec<Limit>), Session(String), Text(String), Working(&'static str), Looked(Page), Failed(String), Done(Result<String, String>) }
 
 pub struct Running { pub events: Receiver<Event>, child: Arc<Mutex<Child>> }
 
@@ -112,12 +117,13 @@ impl Running {
 impl Drop for Running { fn drop(&mut self) { self.stop(); } }
 
 impl Chat {
-    pub fn load() -> Chat { std::fs::read_to_string(settings::dir().join("chat.json")).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_default() }
-    pub fn save(&self) -> Result<(), String> { settings::write("chat.json", &serde_json::to_vec(self).unwrap_or_default()).map_err(|e| format!("Couldn't save the chat: {e}")) }
+    pub fn load(v: &Voice) -> Chat { std::fs::read_to_string(settings::dir().join(v.file)).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_default() }
+    pub fn save(&self, v: &Voice) -> Result<(), String> { settings::write(v.file, &serde_json::to_vec(self).unwrap_or_default()).map_err(|e| format!("Couldn't save the chat: {e}")) }
     pub fn set_session(&mut self, id: String) { self.session = Some(id); }
 
     /// `aside` goes to Claude with the question but isn't shown in the chat.
-    pub fn ask(&mut self, text: &str, aside: &str, about: &[(&str, String)], shots: &[Vec<u8>], model: &str, wake: impl Fn() + Send + 'static) -> Result<Running, String> {
+    #[allow(clippy::too_many_arguments)]
+    pub fn ask(&mut self, v: &Voice, text: &str, aside: &str, about: &[(&str, String)], shots: &[Vec<u8>], model: &str, wake: impl Fn() + Send + 'static) -> Result<Running, String> {
         let claude = find().ok_or("Claude Code isn't installed. Install it from Setup, then try again.")?;
         let mut full = String::new();
         for (tag, t) in about {
@@ -130,13 +136,14 @@ impl Chat {
         content.push(json!({"type": "text", "text": full}));
         let line = json!({"type": "user", "message": {"role": "user", "content": content}}).to_string();
 
-        settings::write("instructions.txt", INSTRUCTIONS.as_bytes()).map_err(|e| format!("Couldn't write to the settings folder: {e}"))?;
+        settings::write(v.rules_file, v.rules.as_bytes()).map_err(|e| format!("Couldn't write to the settings folder: {e}"))?;
         let mut cmd = Command::new(claude);
         cmd.args(["-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose", "--include-partial-messages",
-            "--system-prompt-file", "instructions.txt",
-            // Only the web: no files, no commands, and none of the user's own tools or settings
-            "--tools", "WebSearch,WebFetch", "--allowedTools", "WebSearch,WebFetch", "--permission-mode", "dontAsk",
+            "--system-prompt-file", v.rules_file,
+            "--permission-mode", "dontAsk",
             "--strict-mcp-config", "--setting-sources", "project", "--disable-slash-commands"]);
+        // At most the web: no files, no commands, and none of the user's own tools or settings
+        if v.web { cmd.args(["--tools", "WebSearch,WebFetch", "--allowedTools", "WebSearch,WebFetch"]); } else { cmd.args(["--tools", ""]); }
         if !model.is_empty() { cmd.args(["--model", model]); }
         if let Some(s) = &self.session { cmd.args(["--resume", s]); }
         // Always the user's Claude plan, never a key that happens to be set and bills separately
@@ -160,6 +167,35 @@ impl Chat {
 
     /// Whatever failed may not have reached Claude, so tell it everything next time.
     pub fn failed(&mut self) { self.knows.clear(); }
+}
+
+/// What one question took. Claude rereads the whole chat for each, so `read` is the larger by far.
+#[derive(Clone, Copy, Default, PartialEq, Debug)]
+pub struct Tokens { pub read: u64, pub wrote: u64 }
+
+/// How much of one of the plan's limits is used, by this program and everything else on the plan.
+#[derive(Clone, PartialEq, Debug)]
+pub struct Limit { pub name: &'static str, pub used: f32, pub resets: u64 }
+
+/// What has been used since the program was opened: by Ask, then by the loremaster.
+#[derive(Default)]
+pub struct Used { pub asked: [u32; 2], pub tokens: [Tokens; 2], pub limits: Vec<Limit> }
+
+impl Used {
+    pub fn add(&mut self, who: usize, t: Tokens) { self.tokens[who].read += t.read; self.tokens[who].wrote += t.wrote; }
+}
+
+/// `modelUsage` isn't used: in a continued chat it counts every earlier question again.
+fn tokens(v: &Value) -> Tokens {
+    let sum = |keys: &[&str]| keys.iter().filter_map(|k| v["usage"][*k].as_u64()).sum();
+    Tokens { read: sum(&["input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens"]), wrote: sum(&["output_tokens"]) }
+}
+
+fn limits(v: &Value) -> Vec<Limit> {
+    [("five_hour", "5-hour limit"), ("seven_day", "Weekly limit")].into_iter().filter_map(|(k, name)| {
+        let w = &v["rate_limit_info"]["unifiedWindows"][k];
+        Some(Limit { name, used: w["utilization"].as_f64()? as f32, resets: w["resetsAt"].as_u64()? })
+    }).collect()
 }
 
 /// Reads Claude Code's stream. False if it ended without a result.
@@ -198,7 +234,9 @@ pub fn follow(out: impl BufRead, tx: &Sender<Event>, wake: &impl Fn()) -> bool {
                 }
                 None
             }
+            Some("rate_limit_event") => Some(limits(&v)).filter(|l| !l.is_empty()).map(Event::Limits),
             Some("result") => {
+                tx.send(Event::Used(tokens(&v))).ok();
                 let text = v["result"].as_str().unwrap_or("").to_string();
                 let bad = v["is_error"] == true || v["subtype"] != "success";
                 tx.send(Event::Done(if bad { Err(explain(&text)) } else { Ok(text) })).ok();

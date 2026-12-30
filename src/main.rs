@@ -10,12 +10,14 @@ mod frost;
 mod guides;
 mod keys;
 mod light;
+mod lore;
 mod rates;
 mod settings;
 mod shadow;
 mod skin;
 #[cfg(test)]
 mod tests;
+mod tome;
 mod written;
 
 use eframe::{UserEvent, egui};

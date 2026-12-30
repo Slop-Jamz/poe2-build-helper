@@ -37,7 +37,7 @@ pub struct Ask {
 }
 
 impl Ask {
-    pub fn new() -> Ask { Ask { chat: Chat::load(), draft: String::new(), shots: vec![], running: None, pages: vec![], wrong: false, answer: String::new(), doing: "", md: CommonMarkCache::default() } }
+    pub fn new() -> Ask { Ask { chat: Chat::load(&chat::ADVISER), draft: String::new(), shots: vec![], running: None, pages: vec![], wrong: false, answer: String::new(), doing: "", md: CommonMarkCache::default() } }
 }
 
 /// The rule an answer ends with, if it does.
@@ -72,6 +72,23 @@ impl Shelf {
     }
 }
 
+/// 950, 12,400 or 1.3 million.
+fn short(n: u64) -> String {
+    match n { 0..=999 => n.to_string(), 1000..=999_949 => { let n = if n < 10_000 { n } else { (n + 50) / 100 * 100 }; format!("{},{:03}", n / 1000, n % 1000) } _ => format!("{:.1} million", n as f64 / 1e6) }
+}
+
+/// 45 min, 2 h 10 min or 5 days.
+fn wait(s: u64) -> String {
+    match s { 0..=3599 => format!("{} min", (s / 60).max(1)), 3600..=86399 => format!("{} h {} min", s / 3600, s % 3600 / 60), 86400..=172799 => format!("1 day {} h", s % 86400 / 3600), _ => format!("{} days", s / 86400) }
+}
+
+#[cfg(test)]
+#[test]
+fn usage_in_words() {
+    assert_eq!([950, 1448, 12_449, 999_949, 1_300_000].map(short), ["950", "1,448", "12,400", "999,900", "1.3 million"]);
+    assert_eq!([20, 2700, 7800, 90_000, 440_000].map(wait), ["1 min", "45 min", "2 h 10 min", "1 day 1 h", "5 days"]);
+}
+
 fn key(g: &Guide, section: &str, step: &str) -> String { format!("{} / {section} / {step}", g.title) }
 
 impl App {
@@ -80,6 +97,8 @@ impl App {
         while let Some(e) = self.ask.running.as_ref().and_then(|r| r.events.try_recv().ok()) {
             match e {
                 Event::Session(id) => self.ask.chat.set_session(id),
+                Event::Used(t) => { self.used.asked[0] += 1; self.used.add(0, t); }
+                Event::Limits(l) => self.used.limits = l,
                 Event::Text(t) => { self.ask.answer.push_str(&t); self.ask.doing = ""; }
                 Event::Working(w) => self.ask.doing = w,
                 Event::Looked(p) => self.ask.pages.push(p),
@@ -102,7 +121,7 @@ impl App {
                             self.fail(e);
                         }
                     }
-                    if let Err(e) = self.ask.chat.save() { self.fail(e); }
+                    if let Err(e) = self.ask.chat.save(&chat::ADVISER) { self.fail(e); }
                 }
             }
         }
@@ -132,7 +151,7 @@ impl App {
         let about = [("game_state", self.state()), ("build_guide", self.written.describe(&self.s.guide_url)), ("exchange_rates", self.rates.rates.describe())];
         // A few frames a second are plenty, and every one costs the game a little
         let wake = { let ctx = ctx.clone(); move || ctx.request_repaint_after(std::time::Duration::from_millis(200)) };
-        match self.ask.chat.ask(&text, &aside, &about, &self.ask.shots, &self.s.model, wake) {
+        match self.ask.chat.ask(&chat::ADVISER, &text, &aside, &about, &self.ask.shots, &self.s.model, wake) {
             Ok(r) => {
                 self.ask.running = Some(r);
                 self.ask.draft.clear();
@@ -190,7 +209,7 @@ impl App {
                 if ui.act_if(!busy && !self.ask.chat.messages.is_empty(), "New chat").clicked() {
                     self.ask.chat = Chat::default();
                     self.ask.wrong = false;
-                    if let Err(e) = self.ask.chat.save() { self.fail(e); }
+                    if let Err(e) = self.ask.chat.save(&chat::ADVISER) { self.fail(e); }
                 }
             });
         });
@@ -363,6 +382,35 @@ impl App {
         if changed { self.save(); }
     }
 
+    /// What the questions have taken since the program was opened.
+    fn usage(&self, ui: &mut Ui) {
+        let u = &self.used;
+        ui.add_space(4.0);
+        ui.label(RichText::new("Usage since you opened Build Helper").color(GOLD));
+        if u.asked == [0, 0] { ui.label(RichText::new("Nothing yet. Ask a question and it shows here.").color(DIM)); }
+        for (i, who) in ["Ask", "Loremaster"].into_iter().enumerate().filter(|(i, _)| u.asked[*i] > 0) {
+            let (n, t) = (u.asked[i], u.tokens[i]);
+            ui.label(format!("{who}: {n} {}, {} tokens", if n == 1 { "question" } else { "questions" }, short(t.read + t.wrote)))
+                .on_hover_text(format!("Claude read {} and wrote {}. It rereads the chat for every question, so a new chat uses less. Questions you stop aren't counted.", short(t.read), short(t.wrote)));
+        }
+        if u.limits.is_empty() { ui.add_space(4.0); return; }
+        ui.add_space(4.0);
+        ui.label(RichText::new("Your Claude plan, as of the last answer").color(GOLD)).on_hover_text("Everything on your plan counts here, not only this program");
+        let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs());
+        for l in &u.limits {
+            if l.resets <= now { ui.label(format!("{}: has reset since then", l.name)); continue; }
+            ui.label(format!("{}: {:.0}% used, resets in {}", l.name, l.used * 100.0, wait(l.resets - now)));
+            let (r, _) = ui.allocate_exact_size(egui::vec2(ui.available_width().min(260.0), 6.0), egui::Sense::hover());
+            ui.painter().rect_filled(r, 2, egui::Color32::from_black_alpha(140));
+            let mut full = r;
+            full.set_width(r.width() * l.used.clamp(0.0, 1.0));
+            ui.painter().rect_filled(full, 2, if l.used >= 0.8 { WARN } else { GOLD });
+            ui.painter().rect_stroke(r, 2, egui::Stroke::new(1.0_f32, GOLD.gamma_multiply(0.4)), egui::StrokeKind::Outside);
+            ui.add_space(3.0);
+        }
+        ui.add_space(4.0);
+    }
+
     pub fn setup_claude(&mut self, ui: &mut Ui) {
         heading(ui, "Claude");
         match chat::find() {
@@ -389,6 +437,7 @@ impl App {
             });
             if before != self.s.model { self.save(); }
         });
+        self.usage(ui);
         ui.horizontal_wrapped(|ui| {
             ui.label("Notes Claude should always know");
             if ui.act_small("Open log").on_hover_text("Every answer, with the pages it used").clicked() {

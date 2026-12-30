@@ -10,6 +10,7 @@ use crate::rates::Keeper;
 use crate::settings::{self, Settings};
 use crate::shadow;
 use crate::skin::{self, Skin, Worn};
+use crate::tome::Lore;
 use crate::written::Written;
 use eframe::egui::{self, Color32, RichText, Ui};
 use std::sync::mpsc::{Receiver, channel};
@@ -22,7 +23,7 @@ pub const WARN: Color32 = Color32::from_rgb(232, 142, 96);
 pub const CARD: Color32 = Color32::from_rgb(33, 30, 26);
 
 #[derive(PartialEq, Clone, Copy)]
-pub enum Tab { Ask, Guides, Rates, Build, Setup }
+pub enum Tab { Ask, Guides, Rates, Build, Lore, Setup }
 
 #[derive(PartialEq, Clone, Copy)]
 enum Page { Worn, Next, Passives, Gems, Gear }
@@ -35,6 +36,9 @@ pub struct App {
     pub tab: Tab,
     page: Page,
     pub ask: Ask,
+    pub lore: Lore,
+    pub used: crate::chat::Used,
+    pub ctx: egui::Context,
     pub shelf: Shelf,
     pub rates: Keeper,
     /// What to convert under Rates.
@@ -67,7 +71,7 @@ impl App {
         let keys = Keys::start(handle(cc), [&s.refresh_key, &s.hide_key, &s.shot_key], { let l = light.clone(); move || l.catch() }, move || ctx.request_repaint());
         let read = |t: &str| (!t.is_empty()).then(|| build::parse(t).ok()).flatten();
         let mut app = App {
-            goal: read(&s.goal), me: read(&s.me), s, advice: None, tab: Tab::Ask, page: Page::Worn, ask: Ask::new(), shelf: Shelf::new(), rates: Keeper::new(), convert: String::new(), written: Written::load(), keys, window: handle(cc), light, status: Default::default(),
+            goal: read(&s.goal), me: read(&s.me), s, advice: None, tab: Tab::Ask, page: Page::Worn, ask: Ask::new(), lore: Lore::new(&cc.egui_ctx), used: Default::default(), ctx: cc.egui_ctx.clone(), shelf: Shelf::new(), rates: Keeper::new(), convert: String::new(), written: Written::load(), keys, window: handle(cc), light, status: Default::default(),
             paste: String::new(), waiting: false, download: None,
         };
         app.update_advice();
@@ -205,6 +209,7 @@ impl eframe::App for App {
             }
         }
         self.hear();
+        self.hear_lore();
         if let Some((name, result)) = self.download.as_ref().and_then(|(n, rx)| Some((n.clone(), rx.try_recv().ok()?))) {
             self.download = None;
             match result { Ok(code) => self.set_goal(code, name), Err(e) => self.fail(e) }
@@ -222,6 +227,7 @@ impl eframe::App for App {
                 Tab::Guides => self.guides_ui(ui),
                 Tab::Rates => self.rates_ui(ui),
                 Tab::Build => self.build_ui(ui),
+                Tab::Lore => self.lore_ui(ui),
                 Tab::Setup => { egui::ScrollArea::vertical().auto_shrink(false).id_salt("setup").show(ui, |ui| self.setup(ui)); }
             }
         });
@@ -265,7 +271,7 @@ impl App {
             });
         });
         let tabs = ui.horizontal_wrapped(|ui| {
-            for (t, name) in [(Tab::Ask, "Ask"), (Tab::Guides, "Guides"), (Tab::Rates, "Rates"), (Tab::Build, "Build"), (Tab::Setup, "Setup")] {
+            for (t, name) in [(Tab::Ask, "Ask"), (Tab::Guides, "Guides"), (Tab::Rates, "Rates"), (Tab::Build, "Build"), (Tab::Lore, "Lore"), (Tab::Setup, "Setup")] {
                 buttons.push(ui.tab(&mut self.tab, t, name).rect);
             }
         });
@@ -446,6 +452,7 @@ impl App {
         ui.label(format!("Press {key} to open that page. Refresh your character there, copy its Path of Building code, and press {key} again."));
 
         ui.add_space(8.0);
+        self.setup_lore(ui);
         heading(ui, "Keys");
         let before = [self.s.refresh_key.clone(), self.s.hide_key.clone(), self.s.shot_key.clone()];
         for (what, key) in [("Refresh", &mut self.s.refresh_key), ("Show or hide", &mut self.s.hide_key), ("Add the copied screenshot", &mut self.s.shot_key)] {

@@ -162,7 +162,7 @@ mod chatting {
         let ended = chat::follow(stream.as_bytes(), &tx, &|| {});
         drop(tx);
         let (mut seen, mut done) = (vec![], None);
-        for e in rx { match e { Event::Session(s) => seen.push(format!("s:{s}")), Event::Text(t) => seen.push(t), Event::Working(w) => seen.push(format!("w:{w}")), Event::Looked(p) => seen.push(p.line()), Event::Failed(id) => seen.push(format!("failed:{id}")), Event::Done(d) => done = Some(d) } }
+        for e in rx { match e { Event::Session(s) => seen.push(format!("s:{s}")), Event::Text(t) => seen.push(t), Event::Working(w) => seen.push(format!("w:{w}")), Event::Looked(p) => seen.push(p.line()), Event::Failed(id) => seen.push(format!("failed:{id}")), Event::Used(t) => seen.push(format!("used:{}/{}", t.read, t.wrote)), Event::Limits(l) => seen.extend(l.iter().map(|l| format!("{} {}", l.name, l.used))), Event::Done(d) => done = Some(d) } }
         (seen, done, ended)
     }
 
@@ -174,10 +174,19 @@ mod chatting {
             r#"{"type":"stream_event","event":{"type":"content_block_start","content_block":{"type":"tool_use","name":"WebSearch"}}}"#, "\n",
             r#"{"type":"stream_event","event":{"type":"content_block_delta","delta":{"type":"text_delta","text":"Buy it."}}}"#, "\n",
             r#"{"type":"result","subtype":"success","is_error":false,"result":"Buy it."}"#, "\n"));
-        assert_eq!(seen, ["s:abc", "Let me look.", "w:Searching the web…", "\n\nBuy it."]);
+        assert_eq!(seen, ["s:abc", "Let me look.", "w:Searching the web…", "\n\nBuy it.", "used:0/0"]);
         assert_eq!(done, Some(Ok("Buy it.".into())));
         assert!(ended);
         assert!(!run("").2);
+    }
+
+    #[test]
+    fn counts_what_was_used() {
+        let limits = r#"{"type":"rate_limit_event","rate_limit_info":{"unifiedWindows":{"five_hour":{"utilization":0.5,"resetsAt":9},"seven_day":{"utilization":0.25,"resetsAt":9}}}}"#;
+        let result = r#"{"type":"result","subtype":"success","result":"x","usage":{"input_tokens":2,"cache_read_input_tokens":1470,"cache_creation_input_tokens":94,"output_tokens":45},"modelUsage":{"a":{"inputTokens":4,"cacheReadInputTokens":1470,"cacheCreationInputTokens":1565,"outputTokens":107}}}"#;
+        assert_eq!(run(&format!("{limits}\n{result}\n")).0, ["5-hour limit 0.5", "Weekly limit 0.25", "used:1566/45"]);
+        // Older Claude Code says less
+        assert_eq!(run("{\"type\":\"rate_limit_event\",\"rate_limit_info\":{}}\n{\"type\":\"result\",\"subtype\":\"success\",\"result\":\"x\",\"usage\":{\"input_tokens\":3,\"cache_read_input_tokens\":4,\"output_tokens\":2}}\n").0, ["used:7/2"]);
     }
 
     #[test]

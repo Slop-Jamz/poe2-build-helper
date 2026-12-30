@@ -375,19 +375,7 @@ impl Look {
         Shape::Vec(vec![Shape::mesh(mesh), light])
     }
 
-    /// Stone, tinted by where on it each point is. `rim` is how far in from the edge the edge's tint reaches.
-    fn slab(&self, r: Rect, rim: f32, tint: impl Fn(f32, f32) -> Color32) -> Mesh {
-        let mut m = Mesh::with_texture(self.stone.art.id());
-        let cuts = |len: f32| { let e = rim.min(len / 2.0) / len.max(1.0); [0.0, e, 1.0 - e, 1.0] };
-        for y in cuts(r.height()) {
-            for x in cuts(r.width()) {
-                let at = r.min + r.size() * vec2(x, y);
-                m.vertices.push(egui::epaint::Vertex { pos: at, uv: (at.to_vec2() / 512.0).to_pos2(), color: tint(x, y) });
-            }
-        }
-        for y in 0..3 { for x in 0..3 { let i = y * 4 + x; m.add_triangle(i, i + 1, i + 4); m.add_triangle(i + 1, i + 4, i + 5); } }
-        m
-    }
+    fn slab(&self, r: Rect, rim: f32, tint: impl Fn(f32, f32) -> Color32) -> Mesh { sheet(self.stone.art.id(), r, rim, tint) }
 
     fn plate(&self, r: Rect, tone: Tone) -> Shape {
         // Top, bottom, and how bright the metal is
@@ -408,6 +396,79 @@ impl Look {
         let fill = self.slab(r2, 6.0, |_, y| { let c = |i: usize| (a[i] as f32 + (b[i] as f32 - a[i] as f32) * y) as u8; Color32::from_rgb(c(0), c(1), c(2)) });
         Shape::Vec(vec![self.lit(fill, &self.stone, 0.70), self.lit(self.thin.around(r, Color32::from_gray(metal)), &self.thin.art, 1.3)])
     }
+}
+
+/// A picture that repeats, tinted by where on it each point is. `rim` is how far in from the edge the edge's tint reaches.
+fn sheet(of: egui::TextureId, r: Rect, rim: f32, tint: impl Fn(f32, f32) -> Color32) -> Mesh {
+    let mut m = Mesh::with_texture(of);
+    let cuts = |len: f32| { let e = rim.min(len / 2.0) / len.max(1.0); [0.0, e, 1.0 - e, 1.0] };
+    for y in cuts(r.height()) {
+        for x in cuts(r.width()) {
+            let at = r.min + r.size() * vec2(x, y);
+            m.vertices.push(egui::epaint::Vertex { pos: at, uv: (at.to_vec2() / 512.0).to_pos2(), color: tint(x, y) });
+        }
+    }
+    for y in 0..3 { for x in 0..3 { let i = y * 4 + x; m.add_triangle(i, i + 1, i + 4); m.add_triangle(i + 1, i + 4, i + 5); } }
+    m
+}
+
+/// The pages of the journal, in every skin.
+pub const INK: Color32 = Color32::from_rgb(46, 30, 18);
+pub const FADED: Color32 = Color32::from_rgb(104, 76, 48);
+pub const RED_INK: Color32 = Color32::from_rgb(122, 30, 18);
+/// Words that open a card, on paper and on stone.
+pub const BLUE_INK: Color32 = Color32::from_rgb(22, 66, 168);
+pub const BLUE: Color32 = Color32::from_rgb(112, 174, 255);
+
+/// Old paper with worn, darkened edges and the shadow it throws.
+pub fn page(ctx: &egui::Context, r: Rect) -> Shape {
+    let id = egui::Id::new("paper");
+    let art = ctx.data(|d| d.get_temp::<TextureHandle>(id)).unwrap_or_else(|| {
+        let o = egui::TextureOptions { wrap_mode: egui::TextureWrapMode::Repeat, ..egui::TextureOptions::LINEAR };
+        let t = ctx.load_texture("paper", egui::ColorImage::new([512, 512], paper()), o);
+        ctx.data_mut(|d| d.insert_temp(id, t.clone()));
+        t
+    });
+    let shadow = egui::Shadow { offset: [2, 4], blur: 14, spread: 1, color: Color32::from_black_alpha(170) }.as_shape(r, 2.0);
+    let leaf = sheet(art.id(), r, 26.0, |x, y| if x == 0.0 || x == 1.0 || y == 0.0 || y == 1.0 { Color32::from_rgb(168, 134, 92) } else { Color32::WHITE });
+    let line = |by: f32, a: u8| Shape::rect_stroke(r.shrink(by), 0.0, Stroke::new(1.0_f32, Color32::from_rgba_unmultiplied(84, 52, 26, a)), egui::StrokeKind::Inside);
+    Shape::Vec(vec![shadow.into(), Shape::mesh(leaf), line(0.0, 255), line(5.0, 120), line(7.0, 70)])
+}
+
+/// Text in one color and links in another. A color set for all text would hide the links.
+pub fn plain_links(ui: &mut Ui, text: Color32, link: Color32) {
+    let v = ui.visuals_mut();
+    v.override_text_color = None;
+    v.widgets.noninteractive.fg_stroke.color = text;
+    v.hyperlink_color = link;
+}
+
+/// Ink for everything written inside.
+pub fn inked(ui: &mut Ui) {
+    plain_links(ui, INK, BLUE_INK);
+    ui.spacing_mut().scroll.bar_width = 5.0;
+    let v = ui.visuals_mut();
+    v.selection.bg_fill = Color32::from_rgb(196, 160, 104);
+    v.extreme_bg_color = Color32::from_rgb(120, 92, 58);
+    for w in [&mut v.widgets.noninteractive, &mut v.widgets.inactive, &mut v.widgets.hovered, &mut v.widgets.active, &mut v.widgets.open] {
+        w.fg_stroke.color = INK;
+        w.bg_stroke = Stroke::new(1.0_f32, FADED);
+        w.bg_fill = Color32::from_rgb(128, 96, 58);
+        w.weak_bg_fill = Color32::from_rgba_unmultiplied(120, 80, 40, 36);
+    }
+    v.widgets.hovered.weak_bg_fill = Color32::from_rgba_unmultiplied(120, 80, 40, 90);
+}
+
+/// A heading on paper.
+pub fn written(ui: &mut Ui, t: &str, size: f32) -> Response { ui.label(RichText::new(t).color(RED_INK).family(title_family()).size(size)) }
+
+/// A line drawn by hand, thinning at both ends.
+pub fn penned(ui: &mut Ui) {
+    let (r, _) = ui.allocate_exact_size(vec2(ui.available_width(), 7.0), egui::Sense::hover());
+    let mut m = Mesh::default();
+    for (x, h) in [(r.left(), 0.2), (r.center().x, 0.9), (r.right(), 0.2)] { for s in [-1.0, 1.0] { m.colored_vertex(pos2(x, r.center().y + h * s), FADED); } }
+    for i in [0, 1, 2, 3] { m.add_triangle(i, i + 1, i + 2); }
+    ui.painter().add(m);
 }
 
 /// Where the pieces of an edge go, and which part of the picture each shows. The repeats stretch a little
@@ -516,6 +577,22 @@ fn stone() -> Art {
         (Color32::from_rgb(c(1.0), c(0.96 - rust), c(0.90 - rust * 1.7)), bump(gx * 3.2, gy * 3.2, 0.10))
     }).unzip();
     Art { size: [N, N], px, bumps }
+}
+
+/// Paper that has yellowed unevenly, with its fibers and a few old stains.
+fn paper() -> Vec<Color32> {
+    const N: usize = 512;
+    (0..N * N).map(|i| {
+        let (x, y) = ((i % N) as f32 / N as f32, (i / N) as f32 / N as f32);
+        let age = rough(x, y, 4, 5, 301) - 0.5;
+        let fiber = rough(x, y, 128, 2, 307) - 0.5;
+        // A stain is darkest at its rim
+        let s = rough(x, y, 3, 3, 311);
+        let stain = step(0.60, 0.64, s) * 0.05 + (1.0 - ((s - 0.625) / 0.02).abs()).max(0.0) * 0.05;
+        let v = 0.97 + age * 0.20 + fiber * 0.09 - stain;
+        let c = |k: f32, warm: f32| ((k * v + age * warm).clamp(0.0, 1.0) * 255.0) as u8;
+        Color32::from_rgb(c(0.86, 0.0), c(0.76, 0.03), c(0.575, 0.10))
+    }).collect()
 }
 
 /// How high the metal stands at a point, how solid it is there, and how much of it is a gem.
