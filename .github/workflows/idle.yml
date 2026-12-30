@@ -6,10 +6,10 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 10
     steps:
+      - uses: actions/checkout@v7
       - shell: pwsh
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
-          gh run download 52679410839 -R $env:GITHUB_REPOSITORY -n poe2-build-helper -D app
           gh release download 26.2.4 -R pal1000/mesa-dist-win -p "mesa3d-*-release-msvc.7z" -D mesa
           7z x (Get-Item mesa/*.7z) -omesa/x -y | Out-Null
           Copy-Item mesa/x/x64/opengl32.dll, mesa/x/x64/libgallium_wgl.dll app
