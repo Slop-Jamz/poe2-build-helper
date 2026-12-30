@@ -121,7 +121,7 @@ A place to jot down ideas for later. Nothing here is being built yet. Add a line
 ### Setup
 
 - [x] **Move Lore below Keys** in Setup. Asked for on 2026-12-30. Done the same day.
-- [ ] **A "Reset lore" button** under Lore in Setup, to be sure the loremaster doesn't know too much. Asked for on 2026-12-30.
+- [x] **A "Reset lore" button** under Lore in Setup, to be sure the loremaster doesn't know too much. Asked for on 2026-12-30. Built and tested the same day.
   - It locks every card again, forgets how far you are, clears the "new" marks and starts a new loremaster chat, so he can't remember anything from the old one.
   - Then it checks again: with the game's log on, it reads the whole log from the start and opens only what that shows. Without the log, it goes back to the start of Act 1 and you set your place by hand.
   - It asks once before doing it, because the old chat can't be brought back. The game, its log and the other settings aren't touched.

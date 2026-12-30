@@ -52,12 +52,15 @@ pub struct Lore {
     kind: Option<Kind>,
     entry: Option<String>,
     further: bool,
+    /// Whether Setup is asking if the lore should be reset, and whether the log is being read because it was.
+    resetting: bool,
+    rereading: bool,
 }
 
 impl Lore {
     pub fn new(ctx: &egui::Context) -> Lore {
         let known = Known::load();
-        let mut l = Lore { first: known.seen.is_empty(), known, watch: None, page: Page::Master, chat: Chat::load(&LOREMASTER), draft: String::new(), running: None, retried: false, quill: None, to_end: true, shown: Default::default(), md: CommonMarkCache::default(), cards: vec![], kind: None, entry: None, further: false };
+        let mut l = Lore { first: known.seen.is_empty(), known, watch: None, page: Page::Master, chat: Chat::load(&LOREMASTER), draft: String::new(), running: None, retried: false, quill: None, to_end: true, shown: Default::default(), md: CommonMarkCache::default(), cards: vec![], kind: None, entry: None, further: false, resetting: false, rereading: false };
         l.follow(ctx);
         l.hook();
         l
@@ -102,6 +105,9 @@ impl App {
             self.lore.first = false;
             self.lore.hook();
             self.keep_lore();
+            if std::mem::take(&mut self.lore.rereading) {
+                self.say(match self.lore.known.furthest() { Some(i) => format!("Lore was reset. The log puts you in {}.", place(i)), None => "Lore was reset. The log names no area you have been in, so everything is locked.".into() });
+            }
         }
         while let Some(e) = self.lore.running.as_ref().and_then(|r| r.events.try_recv().ok()) {
             match e {
@@ -398,12 +404,11 @@ impl App {
         }
         if !self.lore.known.asked { return; }
         let at = self.lore.known.furthest();
-        let name = |i: usize| { let a = &BOOK.areas[i]; if a.1.starts_with("Act ") { a.1.clone() } else { format!("Act {}, {}", a.2, a.1) } };
         let mut to = at;
         ui.horizontal(|ui| {
             ui.label("You are in").on_hover_text("The furthest you have been. Set it back to close what came after");
             // Nothing past it is named here
-            ui.pick(egui::ComboBox::from_id_salt("lore at").width(230.0).selected_text(at.map_or("Not started".into(), name)), |ui| for i in (0..=at.unwrap_or(0)).rev() { ui.selectable_value(&mut to, Some(i), name(i)); });
+            ui.pick(egui::ComboBox::from_id_salt("lore at").width(230.0).selected_text(at.map_or("Not started".into(), place)), |ui| for i in (0..=at.unwrap_or(0)).rev() { ui.selectable_value(&mut to, Some(i), place(i)); });
         });
         if at.is_none_or(|i| i + 1 < BOOK.areas.len()) {
             ui.horizontal_wrapped(|ui| if !self.lore.further {
@@ -426,9 +431,36 @@ impl App {
             self.lore.hook();
             self.keep_lore();
         }
-        if self.lore.watch.is_some() && ui.act_small("Read the whole log again").clicked() { self.lore.known.reread(); self.start_log(); }
+        if !self.lore.resetting {
+            if ui.act_small("Reset lore").on_hover_text("Locks every card again and checks how far you are from the start").clicked() { self.lore.resetting = true; }
+            return;
+        }
+        ui.label(if self.lore.known.log { "This locks every card and ends your chat with the loremaster, which can't be brought back. Then the game's log is read from its start, and only what it shows is opened again." }
+            else { "This locks every card and ends your chat with the loremaster, which can't be brought back. You go back to the start of Act 1, and set your place by hand." });
+        ui.horizontal(|ui| {
+            if ui.act_small("Reset").clicked() { self.reset_lore(); }
+            if ui.act_small("Cancel").clicked() { self.lore.resetting = false; }
+        });
+    }
+
+    fn reset_lore(&mut self) {
+        self.lore.known.reset();
+        self.lore.forget();
+        self.lore.cards.clear();
+        self.lore.entry = None;
+        (self.lore.further, self.lore.resetting, self.lore.rereading) = (false, false, false);
+        self.say("Lore was reset. You are back at the start of Act 1.");
+        self.start_log();
+        // Without the log, the player sets it
+        if self.lore.watch.is_none() { self.lore.known.set(0); } else { self.lore.rereading = true; self.say("Lore was reset. Reading the game's log…"); }
+        self.lore.hook();
+        self.keep_lore();
+        if let Err(e) = self.lore.chat.save(&LOREMASTER) { self.fail(e); }
     }
 }
+
+/// An area of the book, with its act.
+fn place(i: usize) -> String { let a = &BOOK.areas[i]; if a.1.starts_with("Act ") { a.1.clone() } else { format!("Act {}, {}", a.2, a.1) } }
 
 /// "The Red Vale" is under R.
 fn plain(name: &str) -> &str { name.strip_prefix("The ").unwrap_or(name) }

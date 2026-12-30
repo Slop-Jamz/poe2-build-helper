@@ -244,8 +244,8 @@ impl Drop for Watch { fn drop(&mut self) { self.stop.store(true, Ordering::Relax
 
 impl Known {
     pub fn read_to(&mut self, at: u64) { self.at = at; }
-    /// The whole log again, from its start.
-    pub fn reread(&mut self) { self.at = 0; }
+    /// Locks everything again and forgets how far the player is. The next look at the log starts at its beginning.
+    pub fn reset(&mut self) { self.seen.clear(); self.fresh.clear(); self.at = 0; }
 }
 
 #[cfg(test)]
