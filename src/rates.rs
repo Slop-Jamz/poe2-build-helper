@@ -29,7 +29,7 @@ pub struct Rates {
 fn clock() -> u64 { SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs()) }
 
 impl Rates {
-    pub fn load() -> Rates { std::fs::read_to_string(settings::dir().join("rates.json")).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_default() }
+    pub fn load() -> Rates { settings::open("rates.json", |t| serde_json::from_slice(t).ok()).unwrap_or_default() }
     pub fn minutes_old(&self) -> u64 { clock().saturating_sub(self.at) / 60 }
     fn stale(&self, profile: &str) -> bool { self.prices.is_empty() || self.profile != profile || clock().abs_diff(self.at) >= HOUR }
     pub fn ex(&self, id: &str) -> Option<f64> { self.prices.iter().find(|p| p.id == id).map(|p| p.ex) }

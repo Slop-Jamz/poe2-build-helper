@@ -9,7 +9,7 @@ const MAX: usize = 80_000;
 pub struct Written { pub parts: Vec<String> }
 
 impl Written {
-    pub fn load() -> Written { Written { parts: std::fs::read_to_string(settings::dir().join("build-guide.json")).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_default() } }
+    pub fn load() -> Written { Written { parts: settings::open("build-guide.json", |t| serde_json::from_slice(t).ok()).unwrap_or_default() } }
     fn save(&self) -> Result<(), String> { settings::write("build-guide.json", &serde_json::to_vec(&self.parts).unwrap_or_default()).map_err(|e| format!("Couldn't save the guide: {e}")) }
     pub fn len(&self) -> usize { self.parts.iter().map(String::len).sum() }
     pub fn clear(&mut self) -> Result<(), String> { self.parts.clear(); self.save() }

@@ -2,7 +2,7 @@
 //! the two. Nothing here talks to Claude.
 use crate::settings;
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::io::{BufRead, BufReader, Read, Seek, SeekFrom};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -13,7 +13,11 @@ pub static BOOK: LazyLock<Book> = LazyLock::new(|| {
     let mut b: Book = serde_json::from_str(include_str!("../data/lore.json")).expect("the lore book is checked by a test");
     // Kept from being read by accident by whoever opens the file
     use base64::Engine;
-    b.hidden = String::from_utf8(base64::engine::general_purpose::STANDARD.decode(&b.later).unwrap_or_default()).unwrap_or_default().lines().map(String::from).collect();
+    for l in String::from_utf8(base64::engine::general_purpose::STANDARD.decode(&b.later).unwrap_or_default()).unwrap_or_default().lines() {
+        let Some((how, name)) = l.split_once(' ') else { continue };
+        if how.chars().all(char::is_uppercase) { b.hidden.push(name.into()); }
+        b.how.insert(name.into(), match how { "a" | "A" => How::Any, "m" | "M" => How::Inside, "-" => How::Never, _ => How::Capital });
+    }
     b
 });
 
@@ -23,9 +27,24 @@ pub struct Book {
     pub areas: Vec<(String, String, u32)>,
     pub cards: Vec<Card>,
     later: String,
-    /// Names from later in the story that have no card yet.
+    /// Names from the story that have no card, and telling parts of names.
     #[serde(skip)]
     hidden: Vec<String>,
+    #[serde(skip)]
+    how: HashMap<String, How>,
+}
+
+/// How a name is told from everyday words when an answer is checked for it.
+#[derive(Clone, Copy, PartialEq)]
+enum How {
+    /// It is nothing but a name, so small letters count too.
+    Any,
+    /// Its words are everyday ones, so it needs its capitals.
+    Capital,
+    /// One everyday word. It needs its capital, and not from the start of a sentence.
+    Inside,
+    /// Too common to look for, such as "the sickness".
+    Never,
 }
 
 #[derive(Deserialize, Clone, Copy, PartialEq, Debug)]
@@ -60,27 +79,33 @@ pub struct Known {
 /// What the player wrote on the cards, by card, in lore-notes.json. It is apart from their progress, so a reset leaves
 /// it alone, and Claude is never sent any of it.
 #[derive(Default)]
-pub struct Notes(std::collections::BTreeMap<String, String>);
+pub struct Notes {
+    all: BTreeMap<String, String>,
+    /// The cards whose notes aren't in the file yet.
+    unsaved: BTreeSet<String>,
+}
 
 impl Notes {
     const FILE: &str = "lore-notes.json";
-    pub fn load() -> Notes {
-        let p = settings::dir().join(Self::FILE);
-        let Ok(t) = std::fs::read(&p) else { return Notes::default() };
-        // A file that can't be read is kept under another name, not written over
-        Notes(serde_json::from_slice(&t).unwrap_or_else(|_| { let _ = std::fs::copy(&p, p.with_extension("damaged.json")); Default::default() }))
-    }
-    pub fn of(&self, card: &str) -> &str { self.0.get(card).map_or("", String::as_str) }
+    fn saved() -> BTreeMap<String, String> { settings::open(Self::FILE, |t| serde_json::from_slice(t).ok()).unwrap_or_default() }
+    pub fn load() -> Notes { Notes { all: Self::saved(), unsaved: Default::default() } }
+    pub fn of(&self, card: &str) -> &str { self.all.get(card).map_or("", String::as_str) }
     pub fn write(&mut self, card: &str, text: String) -> Result<(), String> {
-        if text.trim().is_empty() { self.0.remove(card); } else { self.0.insert(card.into(), text); }
-        settings::write(Self::FILE, &serde_json::to_vec_pretty(&self.0).unwrap_or_default()).map_err(|e| format!("Couldn't save your note: {e}"))
+        if text.trim().is_empty() { self.all.remove(card); } else { self.all.insert(card.into(), text); }
+        self.unsaved.insert(card.into());
+        // Only what was changed here goes into the file, in case a second window of this program wrote in it too
+        let mut file = Self::saved();
+        for c in &self.unsaved { match self.all.get(c) { Some(t) => { file.insert(c.clone(), t.clone()); } None => { file.remove(c); } } }
+        settings::write(Self::FILE, &serde_json::to_vec_pretty(&file).unwrap_or_default()).map_err(|e| format!("Couldn't save your note: {e}"))?;
+        self.unsaved.clear();
+        Ok(())
     }
 }
 
 /// For comparing: small letters, and one kind of apostrophe.
 fn flat(t: &str) -> String { t.to_lowercase().replace('’', "'") }
 
-/// The book's code for an area. The game splits some into parts, as in G4_8a and G4_8b.
+/// The book's code for an area. The game splits some into parts, as in G2_12_1 and G2_12_2.
 fn whole(code: String) -> String {
     let part = |a: &str| code.strip_prefix(a).is_some_and(|r| r.is_empty() || r.starts_with('_') || r.starts_with(|c: char| c.is_ascii_lowercase()));
     BOOK.areas.iter().map(|a| &a.0).filter(|a| part(a)).max_by_key(|a| a.len()).cloned().unwrap_or(code)
@@ -90,7 +115,12 @@ fn whole(code: String) -> String {
 fn act(code: &str) -> Option<u32> { code.strip_prefix('G')?.split_once('_')?.0.parse().ok() }
 
 impl Known {
-    pub fn load() -> Known { std::fs::read_to_string(settings::dir().join("lore.json")).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_default() }
+    pub fn load() -> Known {
+        let mut k: Known = settings::open("lore.json", |t| serde_json::from_slice(t).ok()).unwrap_or_default();
+        // The book may have learned since that some of them are parts of one area
+        k.seen = std::mem::take(&mut k.seen).into_iter().map(whole).collect();
+        k
+    }
     pub fn save(&self) -> Result<(), String> { settings::write("lore.json", &serde_json::to_vec_pretty(self).unwrap_or_default()).map_err(|e| format!("Couldn't save how far you are: {e}")) }
 
     /// Later acts open all of the earlier ones.
@@ -101,6 +131,12 @@ impl Known {
 
     /// Sets it by hand, to everything up to an area.
     pub fn set(&mut self, to: usize) { self.seen = BOOK.areas.iter().take(to + 1).map(|a| a.0.clone()).collect(); self.fresh.clear(); }
+
+    /// Goes back to an area. What was entered before it stays open, and nothing else.
+    pub fn back(&mut self, to: usize) { self.seen = BOOK.areas.iter().take(to + 1).filter(|a| self.been(&a.0)).map(|a| a.0.clone()).collect(); self.fresh.clear(); }
+
+    /// The areas the player has been in, as their places in the book.
+    pub fn areas(&self) -> Vec<usize> { (0..BOOK.areas.len()).filter(|&i| self.been(&BOOK.areas[i].0)).collect() }
 
     /// What the card says so far, or nothing while it is closed.
     pub fn stage(&self, c: &'static Card) -> Option<&'static Stage> { c.stages.iter().rev().find(|s| s.at.iter().any(|a| self.been(a))) }
@@ -133,9 +169,18 @@ impl Known {
     /// The open cards, for Claude.
     pub fn book(&self) -> String { self.open().iter().map(|(c, s)| format!("{} ({}): {}\n", mid(&c.name), s.about, s.text)).collect() }
 
+    /// Everything the player may have read: the open cards, with what they said before, and the areas entered.
+    fn told(&self) -> String {
+        let cards = self.open().into_iter().map(|(c, _)| {
+            let past = c.stages.iter().filter(|s| s.at.iter().any(|a| self.been(a))).map(|s| format!("{}: {} {}", s.about, s.text, s.also.join(", "))).collect::<Vec<_>>();
+            format!("On {}, {}: {}\n", mid(&c.name), c.also.join(", "), past.join(" "))
+        }).collect::<String>();
+        cards + &BOOK.areas.iter().filter(|a| self.been(&a.0)).map(|a| format!("In {}.\n", a.1)).collect::<String>()
+    }
+
     /// Names the player hasn't come across. What an open card says is known, wherever else it belongs.
     pub fn locked(&self) -> Vec<&'static str> {
-        let told = self.book();
+        let told = Said::new(&self.told());
         let mut all: Vec<&'static str> = vec![];
         for c in &BOOK.cards {
             let now = self.stage(c);
@@ -145,13 +190,15 @@ impl Known {
         all.extend(BOOK.areas.iter().filter(|a| !self.been(&a.0)).map(|a| a.1.as_str()));
         all.extend(BOOK.hidden.iter().map(String::as_str));
         let open: Vec<&str> = self.open().iter().flat_map(|(c, _)| c.also.iter().map(String::as_str).chain([c.name.as_str()])).collect();
-        all.iter().map(|n| bare(n)).filter(|n| n.starts_with(char::is_uppercase) && find(&told, n).is_none() && !open.contains(n)).collect()
+        all.iter().map(|n| bare(n)).filter(|n| !open.contains(n) && !told.names(n)).collect()
     }
 
     /// Whether an answer gives something away. It may say that the book has nothing on a name the player asked about.
     pub fn leaks(&self, asked: &str, answer: &str) -> bool {
-        let nothing = answer.split_whitespace().count() <= 16 && answer.contains("nothing");
-        self.locked().iter().any(|n| find(answer, n).is_some() && !(nothing && find(&asked.to_lowercase(), &n.to_lowercase()).is_some()))
+        let said = Said::new(answer);
+        // That sentence and nothing more, with a name of the player's own
+        if let Some(n) = said.small.strip_prefix("my book has nothing on ").map(|n| n.trim_end_matches('.')) && !n.is_empty() && find(&Said::new(asked).small, n.strip_prefix("the ").unwrap_or(n)).is_some() { return false; }
+        self.locked().iter().any(|n| said.names(n))
     }
 
     /// The text with a link on the first mention of everything that has an open card, but for `but`.
@@ -195,6 +242,30 @@ impl Stage {
 pub fn mid(name: &str) -> String { name.strip_prefix("The ").map_or(name.into(), |n| format!("the {n}")) }
 
 fn bare(n: &'static str) -> &'static str { n.strip_prefix("The ").or(n.strip_prefix("the ")).unwrap_or(n) }
+
+/// A text to look for names in: without its marks and line breaks, and also in small letters.
+struct Said { text: String, small: String }
+
+impl Said {
+    fn new(text: &str) -> Said {
+        let text = text.replace(['*', '_', '`', '#'], "").replace(['’', '‘'], "'").split_whitespace().collect::<Vec<_>>().join(" ");
+        Said { small: text.to_lowercase(), text }
+    }
+
+    /// Whether it has the name, or more or fewer of the same.
+    fn names(&self, name: &str) -> bool {
+        let how = BOOK.how.get(name).copied().unwrap_or(How::Capital);
+        let (text, name) = match how { How::Never => return false, How::Any => (&self.small, name.to_lowercase()), _ => (&self.text, name.to_string()) };
+        let one = name.strip_suffix('s').filter(|o| o.len() > 4 && !o.ends_with(['s', 'u', 'i'])).unwrap_or(&name);
+        text.match_indices(one).any(|(i, _)| {
+            let after = &text[i + one.len()..];
+            let ends = |a: &str| !a.starts_with(char::is_alphanumeric);
+            // Any word may start a sentence with a capital
+            let starts = || text[..i].trim_end().chars().next_back().is_none_or(|c| ".!?:;\"“(-–—".contains(c));
+            !text[..i].ends_with(char::is_alphanumeric) && (ends(after) || after.strip_prefix('s').is_some_and(ends)) && !(how == How::Inside && starts())
+        })
+    }
+}
 
 /// A name as a whole word.
 fn find(text: &str, name: &str) -> Option<usize> {
@@ -310,7 +381,7 @@ mod tests {
 
     #[test]
     fn the_book_is_whole() {
-        assert!(BOOK.cards.len() > 130 && BOOK.hidden.len() > 100);
+        assert!(BOOK.cards.len() > 130 && BOOK.hidden.len() > 60);
         let codes: BTreeSet<&str> = BOOK.areas.iter().map(|a| a.0.as_str()).collect();
         for c in &BOOK.cards {
             assert!(!c.stages.is_empty() && c.stages.iter().all(|s| !s.at.is_empty() && s.at.iter().all(|a| codes.contains(a.as_str()))), "{}", c.id);
@@ -333,12 +404,11 @@ mod tests {
                 assert_eq!(k.card(&c.id).is_some(), last.is_some());
             }
             let book = k.book();
-            assert!(k.locked().iter().all(|l| find(&book, l).is_none()));
+            assert!(!book.is_empty() && !k.leaks("", &book), "{:?} at {n}", k.locked().into_iter().filter(|l| Said::new(&book).names(l)).collect::<Vec<_>>());
             // Every link leads to an open card
             for (c, s) in k.open() {
                 for id in k.linked(&s.text, &c.id).split("](lore:").skip(1).map(|t| t.split(')').next().unwrap()) { assert!(k.card(id).is_some() && id != c.id); }
             }
-            assert!(BOOK.hidden.iter().all(|h| find(&book, h).is_none()));
         }
     }
 
@@ -349,18 +419,41 @@ mod tests {
         assert!(k.leaks("Who is Oriana?", "Oriana is the Count's wife, and she came from the desert."));
         assert!(!k.leaks("who is oriana?", "My book has nothing on Oriana."));
         assert!(!k.leaks("Who is Una?", "**Una** is a singer in Clearfell, who fled Count Geonor's soldiers."));
-        assert!(k.leaks("What next?", &format!("Then comes {}.", BOOK.hidden[7])));
+        for h in &BOOK.hidden { assert!(upto(0).leaks("What next?", &format!("Then comes {h}.")) && upto(0).leaks("", &format!("It was {h}’s own.")), "{h}"); }
+        // However it is written
+        for t in ["That was oriana.", "ORIANA did it.", "He met **Ori**ana there.", "They reached the Mastodon\nBadlands.", "Three Dreadnoughts came.", "Go to the Halani\n*Gates*.", "The Valley\u{a0}of the Titans lies there."] { assert!(k.leaks("", t), "{t}"); }
+        assert!(k.leaks("Who is Oriana?", "My book has nothing on Oriana, the Count's wife."));
+        assert!(k.leaks("Who is she?", "My book has nothing on Oriana."));
+        // Everyday words are no names
+        let k = upto(6);
+        for t in ["Lord Geonor took them.", "Servants of the Count dragged them out.", "Dying, he cursed the Count.", "Church bells rang.", "Way back, the clans were free.", "Nine of them were hanged.", "Beast or god, it is dead.", "Exiles are left on that shore.", "A weapon, and nothing more. Weapons rust."] { assert!(!k.leaks("", t), "{t}"); }
         assert!(!upto(16).leaks("Who is she?", "That would be Countess Oriana."));
     }
 
     #[test]
     fn parts_of_an_area_open_the_whole() {
-        for (part, area) in [("G4_8b", "G4_8"), ("G3_10_Airlock", "G3_10"), ("G2_12_1", "G2_12"), ("G1_13_1", "G1_13_1"), ("G1_10", "G1_10"), ("G3_14", "G3_14"), ("G4_11_1a", "G4_11_1")] { assert_eq!(whole(part.into()), area); }
+        for (part, area) in [("G4_8b", "G4_8b"), ("G4_8a_x", "G4_8a"), ("G3_10_Airlock", "G3_10"), ("G2_12_1", "G2_12"), ("G1_13_1", "G1_13_1"), ("G1_10", "G1_10"), ("G3_14", "G3_14"), ("G4_11_1a", "G4_11_1a")] { assert_eq!(whole(part.into()), area); }
         // Each area can be reached, and going through all of them leaves nothing locked but names that no card has
         let mut k = Known::default();
         for a in &BOOK.areas { k.enter([a.0.clone()]); assert_eq!(BOOK.areas[k.furthest().unwrap()].0, a.0); }
         assert_eq!(k.open().len(), BOOK.cards.len());
         assert!(k.locked().iter().all(|l| BOOK.hidden.iter().any(|h| h == l)));
+        assert_eq!(k.areas().len(), BOOK.areas.len());
+    }
+
+    #[test]
+    fn areas_that_were_passed_by_are_not_named() {
+        let at = |c: &str| BOOK.areas.iter().position(|a| a.0 == c).unwrap();
+        let mut k = Known::default();
+        k.enter(["G4_town", "G4_4_1", "G4_8b"].map(String::from));
+        let act4 = |k: &Known| k.areas().into_iter().filter(|&i| BOOK.areas[i].2 == 4).collect::<Vec<_>>();
+        assert_eq!(act4(&k), [at("G4_town"), at("G4_4_1"), at("G4_8b")]);
+        let open = k.open().len();
+        k.back(at("G4_4_1"));
+        assert_eq!((act4(&k), k.furthest()), (vec![at("G4_town"), at("G4_4_1")], Some(at("G4_4_1"))));
+        assert!(k.open().len() < open && k.card("journeysend").is_none() && k.card("una").is_some());
+        k.back(at("G2_7"));
+        assert!(act4(&k).is_empty() && k.areas().len() == at("G2_7") + 1);
     }
 
     #[test]
@@ -371,12 +464,19 @@ mod tests {
         assert_eq!(ids(&k, &n, "  GEONOR ")[0], "geonor");
         assert!(ids(&k, &n, "geonor").len() > 1);
         assert!(ids(&k, &n, "jamanra").is_empty() && ids(&k, &n, "qwertyx").is_empty());
-        n.0.insert("geonor".into(), "Owes me a rope".into());
-        n.0.insert("jamanra".into(), "a rope too".into());
+        n.all.insert("geonor".into(), "Owes me a rope".into());
+        n.all.insert("jamanra".into(), "a rope too".into());
         assert_eq!(ids(&k, &n, "rope owes"), ["geonor"]);
         assert_eq!(ids(&k, &n, "").len(), k.open().len());
         // At every point of the story
-        for i in 0..BOOK.areas.len() { let k = upto(i); for l in k.locked().iter().take(40) { for (c, _) in k.search(&Notes::default(), l) { assert!(k.card(&c.id).is_some()); } } }
+        for i in 0..BOOK.areas.len() {
+            let k = upto(i);
+            // A name that is still locked finds nothing that isn't there to be read
+            for l in k.locked() { for (c, s) in k.search(&Notes::default(), l) {
+                let page = flat(&format!("{} {} {}", c.name, s.about, s.text));
+                assert!(flat(l).split_whitespace().all(|w| page.contains(w)), "{l} finds {} at {i}", c.id);
+            } }
+        }
     }
 
     #[test]

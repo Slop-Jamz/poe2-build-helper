@@ -171,7 +171,8 @@ impl App {
         let busy = self.ask.running.is_some();
         egui::TopBottomPanel::bottom("compose").frame(egui::Frame::new()).show_separator_line(false).show_inside(ui, |ui| {
             ui.add_space(4.0);
-            if !busy {
+            // A very low window has no room for them
+            if !busy && ctx.content_rect().height() >= 480.0 {
                 ui.horizontal_wrapped(|ui| for (name, q) in QUICK { if ui.act_small(name).on_hover_text(q).clicked() { self.send(&ctx, q.into()); } });
             }
             ui.horizontal(|ui| {

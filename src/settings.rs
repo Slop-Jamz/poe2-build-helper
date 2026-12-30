@@ -2,6 +2,7 @@
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
 use std::path::PathBuf;
+use std::sync::Mutex;
 
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(default)]
@@ -80,7 +81,40 @@ pub fn dir() -> PathBuf {
 }
 
 pub fn load() -> Settings {
-    std::fs::read_to_string(dir().join("settings.json")).ok().and_then(|t| read(&t)).unwrap_or_default()
+    open("settings.json", |t| read(&String::from_utf8_lossy(t))).unwrap_or_default()
+}
+
+/// What went wrong with files, for the player, and the files that couldn't be read, which `write` leaves alone.
+static TROUBLE: Mutex<(Vec<String>, BTreeSet<String>)> = Mutex::new((vec![], BTreeSet::new()));
+pub fn trouble() -> Vec<String> { std::mem::take(&mut TROUBLE.lock().unwrap_or_else(|e| e.into_inner()).0) }
+
+/// Reads one of our files. A damaged one is kept under another name, and one that can't be opened isn't written over later.
+pub fn open<T>(name: &str, read: impl Fn(&[u8]) -> Option<T>) -> Option<T> {
+    let p = dir().join(name);
+    let mut tries = 0;
+    let data = loop {
+        match std::fs::read(&p) {
+            Ok(d) => break d,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => return None,
+            // Another program may be looking at it for a moment
+            Err(_) if tries < 10 => { tries += 1; std::thread::sleep(std::time::Duration::from_millis(50)); }
+            Err(e) => { tell(format!("Couldn't open {name}: {e} It is left as it is, and nothing new is saved in it until you start this program again."), Some(name)); return None; }
+        }
+    };
+    if let Some(t) = read(&data) { return Some(t); }
+    let kept = (1..).map(|i| p.with_extension(if i == 1 { "damaged.json".into() } else { format!("damaged-{i}.json") })).find(|k| std::fs::read(k).map_or(true, |d| d == data)).expect("one of them is free");
+    let kept_as = kept.file_name().unwrap_or_default().to_string_lossy().into_owned();
+    match std::fs::write(&kept, &data) {
+        Ok(()) => tell(format!("{name} was damaged, so this starts without it. The old file is kept as {kept_as}."), None),
+        Err(e) => tell(format!("{name} is damaged and couldn't be copied: {e} It is left as it is, and nothing new is saved in it."), Some(name)),
+    }
+    None
+}
+
+fn tell(text: String, shut: Option<&str>) {
+    let mut t = TROUBLE.lock().unwrap_or_else(|e| e.into_inner());
+    if !t.0.contains(&text) { t.0.push(text); }
+    t.1.extend(shut.map(String::from));
 }
 
 fn read(text: &str) -> Option<Settings> {
@@ -97,9 +131,15 @@ pub fn save(s: &Settings) -> Result<(), String> {
 
 /// Through a second file, so a crash can't leave half of one.
 pub fn write(name: &str, data: &[u8]) -> std::io::Result<()> {
+    use std::io::Write;
+    if TROUBLE.lock().unwrap_or_else(|e| e.into_inner()).1.contains(name) { return Err(std::io::Error::other("the old file couldn't be opened, so it isn't written over. Start this program again.")); }
     std::fs::create_dir_all(dir())?;
     let tmp = dir().join(format!("{name}.new"));
-    std::fs::write(&tmp, data)?;
+    let mut f = std::fs::File::create(&tmp)?;
+    f.write_all(data)?;
+    // On the disk before it takes the old one's place, in case the power goes
+    f.sync_all()?;
+    drop(f);
     std::fs::rename(tmp, dir().join(name))
 }
 

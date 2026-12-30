@@ -88,6 +88,8 @@ impl App {
         app.scaling = app.s.scale;
         app.update_advice();
         if !lettered { app.fail(format!("Couldn't use the font {}. It may have been moved or damaged.", skin::font_name(&app.s.font))); }
+        let trouble = settings::trouble();
+        if !trouble.is_empty() { app.fail(trouble.join(" ")); }
         app
     }
 

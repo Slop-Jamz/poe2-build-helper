@@ -1,5 +1,5 @@
 {
- "note": "What each card says, and the area that opens it. The last stage that is open is shown. SPOILERS: this holds the whole story so far.",
+ "note": "What each card says, and the area that opens it. The last stage that is open is shown. SPOILERS: this holds the whole story.",
  "areas": [
   [
    "G1_1",
@@ -327,8 +327,18 @@
    4
   ],
   [
-   "G4_8",
+   "G4_8a",
    "Arastas",
+   4
+  ],
+  [
+   "G4_11_1a",
+   "Ngakanu",
+   4
+  ],
+  [
+   "G4_8b",
+   "Arastas, later",
    4
   ],
   [
@@ -337,8 +347,8 @@
    4
   ],
   [
-   "G4_11_1",
-   "Ngakanu",
+   "G4_11_1b",
+   "Ngakanu, later",
    4
   ],
   [
@@ -491,7 +501,7 @@
       "G1_1"
      ],
      "about": "How the journey began",
-     "text": "Count Geonor sentenced six people to hang in Ogham, and read out their crimes with his own voice. The exile was one of them. The rope did not hold, the river was close, and the other five were not so lucky."
+     "text": "Count Geonor sentenced six people to hang in Ogham, and spoke the sentence himself. The exile was one of them, but broke free and got away by the river. The other five were not so lucky."
     }
    ]
   },
@@ -514,8 +524,8 @@
      "at": [
       "G1_town"
      ],
-     "about": "The first victim met on the road",
-     "text": "The miller set out to warn Clearfell of the sickness, and the sickness caught him on the way. By the time the exile found him on the riverbank he was bloated and raving. He had to be killed at the camp's own gate."
+     "about": "He came back from the dead",
+     "text": "The miller, whom Renly calls old Branoc, set out to warn Clearfell of a sickness. He died and rose again as something monstrous, and battered at the camp's walls for five days until the exile killed him."
     }
    ]
   },
@@ -534,7 +544,7 @@
     },
     {
      "at": [
-      "G1_13_2"
+      "G1_14"
      ],
      "about": "The village, burned",
      "text": "The Count's guard came to round up everyone in Ogham village. When the people resisted, the guard burned it to the ground. The survivors make their way to Clearfell."
@@ -613,21 +623,21 @@
       "G1_town"
      ],
      "about": "A singer who knows the old magicks",
-     "text": "Una fled when Count Geonor's soldiers came for her family. Her father had been arrested for bringing in the harvest a day late. She dreamed of the exile before they met. She believes the trouble began the night the Count went into the Grelwood."
+     "text": "Una fled when Count Geonor's soldiers came for her family. Her father had been arrested for bringing in the harvest a day late. She believes the trouble began the night the Count went into the Grelwood."
     },
     {
      "at": [
       "G1_6"
      ],
      "about": "A singer who knows the old magicks",
-     "text": "Una dreamed of the tree in the Grelwood, and of the shade that hung on it, before she ever saw either. She thought freeing him was an act of mercy. She can open the forest's closed paths with the old magicks."
+     "text": "Una had been troubled by shadowed dreams, and she thinks the shade on the Tree of Souls was their source. She calls freeing him an act of mercy. She can open the forest's closed paths with the old magicks."
     },
     {
      "at": [
       "G1_13_1"
      ],
      "about": "A singer who knows the old magicks",
-     "text": "Una's mother carved her a lute when she first taught her to sing. Una had to leave it behind at the family farm when she fled the soldiers. Her last talk with her father was an argument, and she has not forgotten it."
+     "text": "Una's mother carved her a lute when she first taught her to sing. Una had to leave it behind at the family farm when she fled the soldiers."
     },
     {
      "at": [
@@ -656,7 +666,7 @@
       "G1_13_1"
      ],
      "about": "Trader, and not a thief, he says",
-     "text": "Finn grew up without a clan. He had hoped for something better from the cult in Freythorn, and the truth about its king was a sobering one. Clearfell, he says, is all he has left."
+     "text": "The clanless enclave of Freythorn helped Finn now and then, and he was fond of some of its people. Then strangers brought their cult to it. Clearfell, he says, is all he has left."
     }
    ]
   },
@@ -682,11 +692,18 @@
       "G1_town"
      ],
      "about": "Ruler of Ogham",
-     "text": "The Count of Ogham. The role was always kept for the best of the Ezomytes, and Una remembers him being kind to her as a child. Then one night he took his most loyal men into the Grelwood. He came back changed, and his justice has grown crueler ever since."
+     "text": "The Count of Ogham. Una remembers him being kind to her as a child, but Renly says that he was born into the role and never had to earn it. Then one night he took his most loyal men into the Grelwood. His justice has grown crueler ever since."
     },
     {
      "at": [
       "G1_6"
+     ],
+     "about": "Ruler of Ogham",
+     "text": "Count Geonor bound a stranger in a hood to the Tree of Souls with the sword Agnar. Una says that the wound should have killed him, and that he can't heal until a Count's hand undoes the binding."
+    },
+    {
+     "at": [
+      "G1_11"
      ],
      "about": "Ruler of Ogham, and a thief",
      "text": "The Count met the Hooded One in the Grelwood, stole the Seed of Corruption from him, and used the sword Agnar to bind him to the Tree of Souls. The Hooded One says that he cannot know how dangerous the Seed is."
@@ -703,7 +720,7 @@
       "G2_1"
      ],
      "about": "The last Count, dead",
-     "text": "Once a Count people were proud of. He stole the Seed of Corruption and fed it the condemned. He tortured himself over whether his blood was pure. At the end the Countess left him. He took the shape of a wolf, as the Wolven King once had, and died in the depths of his own manor."
+     "text": "Once a Count whom Renly believed in. He stole the Seed of Corruption and fed it the condemned. He tortured himself over whether his blood was pure. At the end the Countess left him. He took the shape of a wolf, and died in the depths of his own manor."
     }
    ]
   },
@@ -728,14 +745,14 @@
       "G2_1"
      ],
      "about": "Wife of Count Geonor",
-     "text": "She steered her husband for years, playing on his fear that his blood was not pure. When the exile reached the manor she called the Count weak and left him to die. She fled with the Seed of Corruption towards the Vastiri Desert, where she had come from."
+     "text": "She steered her husband by playing on his fear that his blood was not pure. When the exile reached the manor she called the Count weak and left him to his fate. She fled with the Seed of Corruption towards the Vastiri Desert, where she had come from."
     },
     {
      "at": [
-      "G4_11_1"
+      "G4_11_1b"
      ],
      "about": "Ally of the Twilight Order",
-     "text": "The Countess was more than a Count's wife. The Faridun had called her their queen, and she and the Twilight Order wanted the same thing. The Hooded One blames himself for not seeing it. He and Doryani fear that together they will cause another Cataclysm."
+     "text": "The Countess was more than a Count's wife. The Faridun had called her their queen, and she and the Twilight Order wanted the same thing. The Hooded One says that they should have known. Doryani fears that the Order will cause another Cataclysm."
     },
     {
      "at": [
@@ -787,7 +804,7 @@
    "stages": [
     {
      "at": [
-      "G1_4"
+      "G1_5"
      ],
      "about": "A tree that can hold a soul",
      "text": "A great tree in the Grelwood with a shade hanging from it. Una says that only the Count's sword can bind a soul to the tree, by the ancient runes on its blade. Only ancient runes can undo that."
@@ -797,7 +814,7 @@
       "G1_6"
      ],
      "about": "A tree that can hold a soul",
-     "text": "A great tree in the Grelwood. The Hooded One hung here until the exile broke the binding with runed spikes. He says that it is joined to the whole of the old forest."
+     "text": "A great tree in the Grelwood. Una's grandmother told her that their ancestors drew fey spirits with it, until the Eternals hanged Ezomytes on it alive. The Hooded One hung here until the exile cut him loose with runed spikes."
     }
    ]
   },
@@ -811,14 +828,21 @@
    "stages": [
     {
      "at": [
-      "G1_4"
+      "G1_5"
      ],
      "about": "A shade bound to a tree",
-     "text": "A shade in a hood, hanging from the Tree of Souls. Una had seen him in her dreams. She thinks he must know something, since the Count went to such trouble to bind him."
+     "text": "A shade in a hood, hanging from the Tree of Souls. Una takes him for the source of her shadowed dreams. She thinks he may know something, since the Count went to such trouble to bind him."
     },
     {
      "at": [
       "G1_6"
+     ],
+     "about": "A shade cut down from the tree",
+     "text": "A shade in a hood, cut down from the Tree of Souls by the exile. He has not woken. Una says the wound should have killed him, and that only a Count's ring can break the binding that keeps him from healing."
+    },
+    {
+     "at": [
+      "G1_11"
      ],
      "about": "A stranger with glowing blue eyes",
      "text": "He says that he has walked this world a long time. He kept the Seed of Corruption hidden from humanity until Count Geonor stole it and bound him to the Tree of Souls. The exile freed him. Finn complains that the glow of his eyes makes it hard to sleep."
@@ -826,6 +850,13 @@
     {
      "at": [
       "G2_town"
+     ],
+     "about": "A stranger with glowing blue eyes",
+     "text": "He travels with the exile, hunting for the Seed of Corruption. He bites his tongue at Zarka's tales, because he knew some of the peoples and places in them."
+    },
+    {
+     "at": [
+      "G2_2"
      ],
      "about": "A stranger with glowing blue eyes",
      "text": "He travels with the exile, hunting for the Seed of Corruption. He bites his tongue at Zarka's tales, because he knew some of the peoples and places in them. He says that he once betrayed men and women like himself, and has been alone ever since. He would do it again."
@@ -852,7 +883,7 @@
     },
     {
      "at": [
-      "G4_8"
+      "G4_8b"
      ],
      "about": "A god named Sin",
      "text": "The writing on the Weapon brought back a memory from when Sin was mortal: a kind woman's lap, a book with the same symbols, and works of stone, metal and glass. As a boy he was sent away to live among the Azmeri with his brother and sister.",
@@ -883,7 +914,7 @@
       "G1_3"
      ],
      "about": "The thing under the Mud Burrow",
-     "text": "A great beast that moved unseen beneath the dirt and kept the people of Clearfell from leaving to find food. Una pitied it. She said the sickness in the soil, water and air had already changed it into something else."
+     "text": "A great beast that moves unseen under the dirt around Clearfell and strikes without warning. Renly has not been able to corner it, and nobody dares to leave the walls to find food."
     }
    ]
   },
@@ -916,8 +947,15 @@
      "at": [
       "G1_5"
      ],
-     "about": "A dead warrior of the Red Vale",
-     "text": "One of the dead who still stand in the Red Vale, rusted into their armor. He guarded the runes that Renly needed for the spikes."
+     "about": "A figure made of rusted arms",
+     "text": "The weapons and armor of the fallen still twist and move in the Red Vale. Rumor has it that they can gather into one towering figure."
+    },
+    {
+     "at": [
+      "G1_6"
+     ],
+     "about": "A figure made of rusted arms",
+     "text": "The weapons and armor of the fallen still twist and move in the Red Vale. This is what they made when they gathered into one towering figure. The exile brought it down, and took from the Red Vale the runes that Renly needed."
     }
    ]
   },
@@ -937,18 +975,25 @@
       "G1_5"
      ],
      "about": "The empire that ruled the Ezomytes",
-     "text": "A great empire, long gone, that ruled the Ezomytes until they won their freedom in the Red Vale. To an Ezomyte, 'Eternal' is still a word for an oppressor."
+     "text": "A great empire, long gone, that ruled the Ezomytes. Those of Ogham won their freedom from it in the Red Vale. To them, 'Eternal' is still a word for an oppressor."
     },
     {
      "at": [
       "G1_7"
      ],
      "about": "The empire that ruled the Ezomytes",
-     "text": "A great empire, long gone. It buried its own dead on top of Ezomyte graves, to hide that anyone had been there before. Una is not angry about it. They are gone, she says, and the clans live on."
+     "text": "A great empire, long gone. It built its own tombs on top of Ezomyte graves, to blot out their memory and break the clans' spirit. Una sees no need to dig the graves up. The Eternals are gone, she says, and the clans live on."
     },
     {
      "at": [
       "G4_5_1"
+     ],
+     "about": "The empire that ruled the Ezomytes",
+     "text": "A great empire, long gone, that built a prison in the waters of the Karui. Its end came in a Cataclysm of its own, three hundred years ago, and the prisoners were left to starve."
+    },
+    {
+     "at": [
+      "G4_8b"
      ],
      "about": "The empire that ruled the Ezomytes",
      "text": "A great empire, long gone. It raided the remote islands of the Karui for slaves for generations, and built a prison in their waters. Its end came in a Cataclysm of its own, three hundred years ago."
@@ -1005,7 +1050,7 @@
    "stages": [
     {
      "at": [
-      "G1_4"
+      "G1_5"
      ],
      "about": "The Count's greatsword",
      "text": "An ancient runed greatsword. Legend says it was made for the first clan leader, who led his people to Ogham with it, and that the Greatwolf himself inspired it. Leaders have handed it down ever since. Its runes can bind a soul to the Tree of Souls."
@@ -1026,11 +1071,11 @@
       "G1_town"
      ],
      "about": "A sickness in the land",
-     "text": "People in Clearfell speak of a sickness. It is in the soil, the water and the air. Beasts go mad with it, and the dead get up and walk. Una traces it to the night Count Geonor went into the Grelwood."
+     "text": "People in Clearfell speak of a sickness in the land. Beasts go mad with it, and the dead get up and walk. Una traces it to the night Count Geonor went into the Grelwood."
     },
     {
      "at": [
-      "G1_6"
+      "G1_11"
      ],
      "about": "The sickness has a name",
      "text": "What Clearfell calls a sickness, the Hooded One calls Corruption. It bends living things into unnatural shapes and makes the minds of men feverish. In Ogham it spreads from the Seed that Count Geonor stole."
@@ -1048,7 +1093,7 @@
    "stages": [
     {
      "at": [
-      "G1_6"
+      "G1_11"
      ],
      "about": "What Count Geonor stole",
      "text": "The Hooded One kept it hidden from humanity until Count Geonor took it. Where it takes root, life twists and minds grow feverish. He calls it the true danger behind everything that is wrong in Ogham."
@@ -1065,14 +1110,14 @@
       "G2_1"
      ],
      "about": "It grew, and it was taken",
-     "text": "A piece of the Beast. Count Geonor fed it on the dead and the condemned until it had to be kept in a cage. Countess Oriana took it with her when she fled towards the Vastiri Desert."
+     "text": "Count Geonor fed it on the dead and the condemned until it had to be kept in a cage. Countess Oriana took it with her when she fled towards the Vastiri Desert."
     },
     {
      "at": [
-      "G4_11_1"
+      "G4_11_1b"
      ],
      "about": "What the Beast grew from",
-     "text": "A living piece of the first Beast. The Hooded One once found it sealed in ancient ruins, with murals on the walls that showed how it was made and how it could be destroyed. The Twilight Order grew the new Beast from it."
+     "text": "The first Beast grew from it as well. The Hooded One found it sealed in ancient ruins, with murals on the walls that showed how it was made and how it was destroyed. The Twilight Order used it to bring the Beast back into the world."
     },
     {
      "at": [
@@ -1095,8 +1140,8 @@
      "at": [
       "G2_1"
      ],
-     "about": "What the Seed came from",
-     "text": "A vast being that corrupted whatever it touched. The Seed of Corruption is a living piece of it. When the Count called for the Beast to be let out of its cage, the Seed was what he meant."
+     "about": "What the Count thought he had caged",
+     "text": "A vast being that once corrupted whatever it touched. At the end Count Geonor called for the Beast to be let out of its cage. What he had in there was the Seed of Corruption, and it had begun to grow."
     },
     {
      "at": [
@@ -1133,23 +1178,24 @@
    "id": "lachlann",
    "name": "Lachlann",
    "kind": "person",
-   "also": [
-    "Lachlann of Endless Lament"
-   ],
+   "also": [],
    "stages": [
     {
      "at": [
       "G1_7"
      ],
-     "about": "A mourner at the memorial gate",
-     "text": "A ghost who grieves in the Cemetery of the Eternals. He asked the exile for the two halves of a memorial key, which lay in the tombs of a praetor and his consort."
+     "about": "A desperate man at a locked gate",
+     "text": "A desperate man at a locked gate in the cemetery. He says that Praetor Draven took his family hostage and holds them beyond it. He asks for the two keys, which the praetor and his consort have."
     },
     {
      "at": [
       "G1_11"
      ],
-     "about": "A ruler who could not stop grieving",
-     "text": "A ruler of Ogham in ancient times, who went on mourning long after his own death. When the memorial gate was opened he turned on the exile and called up the ghosts of his family."
+     "about": "A dead Count of Ogham",
+     "text": "A Count of Ogham from the days of the Eternal Empire, some three centuries ago. He did not know that he was dead until he found the graves of his wife and two sons. In his grief and rage he turned on the exile.",
+     "also": [
+      "Lachlann of Endless Lament"
+     ]
     }
    ]
   },
@@ -1227,8 +1273,8 @@
      "at": [
       "G1_12"
      ],
-     "about": "A village gone over to a cult",
-     "text": "The people here turned to a cult that raised totems to the King in the Mists."
+     "about": "A village that strangers came to",
+     "text": "An enclave of the clanless, built high in the trees. Strangers came out of the deep woods, put up altars and whispered to the others about their religion. Finn moved on then, and fears for the people who stayed."
     }
    ]
   },
@@ -1242,17 +1288,10 @@
    "stages": [
     {
      "at": [
-      "G1_12"
-     ],
-     "about": "The king the cult called up",
-     "text": "The king that Freythorn's cult served and called up out of the mist. The Azmeri fought a king of that name in the wild woods, long ago."
-    },
-    {
-     "at": [
       "G1_13_1"
      ],
      "about": "The king the cult called up",
-     "text": "The king that Freythorn's cult served. He was real, and he fell to the exile. Finn admitted that he might have followed him too, for the promise of a decent meal."
+     "text": "The king that Freythorn's cult served and called up out of the mist. Finn admits that he might have followed him too, for the promise of a decent meal. The Azmeri fought a king of that name in the wild woods, long ago."
     }
    ]
   },
@@ -1264,7 +1303,7 @@
    "stages": [
     {
      "at": [
-      "G1_13_2"
+      "G1_14"
      ],
      "about": "A survivor of the village",
      "text": "A noblewoman who married a commoner, Eamon. They tried to flee Ogham Manor together and were caught. The exile saved her from the Executioner. It was too late for Eamon."
@@ -1299,7 +1338,7 @@
       "G2_1"
      ],
      "about": "Where Count Geonor fell",
-     "text": "The Count dug deep beneath his manor, and fed the Seed of Corruption there. He died at the bottom of it. What he hoped to find by digging was never settled. Leitis wondered if it was proof that his blood was pure."
+     "text": "The Count dug deep beneath his manor, fed the Seed of Corruption there, and died at the bottom of it. Leitis wondered if he sought proof that his blood was pure. Orders from his time speak of a search for old corpses."
     }
    ]
   },
@@ -1390,24 +1429,21 @@
       "G2_town"
      ],
      "about": "Leader of the Ardura",
-     "text": "The Sekhema of the Ardura. She holds her place because her people believe that nobody would do it better. She means to raise the Maraketh up again."
+     "text": "The Sekhema of the Ardura. She claims no divine right. She holds her place because her people believe that nobody would do it better."
     },
     {
      "at": [
       "G2_8"
      ],
      "about": "Leader of the Ardura",
-     "text": "The Sekhema of the Ardura. As the tale-women spread word of her victories she has felt herself grow stronger, and she wonders if it is the start of Divinity. More clans are joining her war."
+     "text": "The Sekhema of the Ardura. As the tale-women spread word of her victories she has felt herself grow stronger, and she takes it for the beginnings of Divinity. Shambrin thinks the Ardura are too few for that."
     },
     {
      "at": [
       "G3_1"
      ],
-     "about": "A goddess to her people",
-     "text": "She beheaded Jamanra in single combat aboard the Dreadnought. With the clans united behind her, she became a goddess, the Sekhema of Sekhemas. She now claims to rule Maraketh and Faridun alike.",
-     "also": [
-      "the divine Sekhema"
-     ]
+     "about": "The Sekhema who took a king's head",
+     "text": "She took Jamanra's head aboard the Dreadnought, and calls it a proper death. She means to offer the Faridun who survived a place at the table, and to persuade the other clans to join the Ardura."
     },
     {
      "at": [
@@ -1436,7 +1472,7 @@
       "G2_town"
      ],
      "about": "Keeper of the Ardura's tales",
-     "text": "The tale-woman of the Ardura. She knows the clan's stories by heart, word for word, as they were told to her. She is kept far from any fighting, because the clan can't afford to lose what she remembers. She lets nobody tell her whom she may talk to."
+     "text": "The tale-woman of the Ardura. She knows the clan's stories by heart, word for word, as they were told to her. She is kept far from any fighting, because the clan can't afford to lose what she remembers."
     }
    ]
   },
@@ -1458,7 +1494,7 @@
       "G2_9_1"
      ],
      "about": "Blind weaponmaster of the Ardura",
-     "text": "A fierce warrior until she was blinded in battle. She loved a woman named Lailuma, who went alone to Deshar and did not come back. Their tradition would condemn what the letter says, so Shambrin asks that nobody speak of it.",
+     "text": "A fierce warrior until she was blinded in battle. Lailuma, someone she cares about, went alone to Deshar three moons ago and has not come back. Shambrin asked the exile to look for a trace of her, and to tell nobody.",
      "also": [
       "Lailuma"
      ]
@@ -1511,8 +1547,8 @@
      "at": [
       "G2_town"
      ],
-     "about": "Raiders of the desert",
-     "text": "The Ardura's enemies, who raid the trade roads and hold the way ahead."
+     "about": "Outcasts in the hills",
+     "text": "Outcasts who live in an old quarry in the hills of Mawdun. The Ardura want to know what they are doing there. In Zarka's tales they take in children who were left in the dunes to die."
     },
     {
      "at": [
@@ -1562,7 +1598,7 @@
       "G2_10_1"
      ],
      "about": "A quarry and mine held by the Faridun",
-     "text": "The Halani Gates were shut, so the exile followed the Faridun through this quarry and the mine below it."
+     "text": "An old quarry in the hills, with a mine below it. The Faridun have made their home there, and one trail of Corruption leads to it. Asala wants to find out what they are doing."
     }
    ]
   },
@@ -1588,7 +1624,7 @@
       "G2_6"
      ],
      "about": "King of the Faridun",
-     "text": "Long ago he wanted the Maraketh to accept the Faridun as their equals, and was struck down for it. Now he has been raised from the dead. He met the exile at the Halani Gates and turned the sands themselves against the Ardura. He had no such power in life, so Zarka blames Corruption.",
+     "text": "Long ago he asked the Maraketh to treat the Faridun as equals. The Sekhemas shamed him for it, and tales differ on how he died. Now he has been raised. At the Halani Gates he turned the sands against the Ardura. Zarka blames Corruption, for he had no such power in life.",
      "also": [
       "the Risen King"
      ]
@@ -1615,14 +1651,14 @@
       "G2_town"
      ],
      "about": "The great gates of the desert",
-     "text": "Great gates that close the road through the Vastiri Desert. The Ardura found them shut."
+     "text": "Great gates that close the road through the Vastiri Desert. Asala says that anyone who wants to leave this region has to pass through them."
     },
     {
      "at": [
       "G2_2"
      ],
      "about": "The great gates of the desert",
-     "text": "Great gates that close the road through the Vastiri Desert. Long ago a Sekhema named Balbala showed a foreign army the secret way to the top, and every defender was killed."
+     "text": "Great gates that close the road through the Vastiri Desert, and now they are shut. Long ago a Sekhema named Balbala showed a band of foreign warriors the secret way to the top, and every defender was killed."
     }
    ]
   },
@@ -1645,8 +1681,8 @@
      "at": [
       "G2_3"
      ],
-     "about": "The Traitor, set free",
-     "text": "She betrayed her clan at the Halani Gates and was sealed away as a djinn for it. Shambrin said that she had served her sentence long ago, and the exile set her free. She may redeem herself as a guide in the Trial of the Sekhemas. Zarka says the tale had not changed in eighty generations."
+     "about": "The Traitor, and perhaps a guide",
+     "text": "She betrayed her clan at the Halani Gates and was sealed away as a djinn for it. Shambrin says that she served her sentence long ago. If she is freed, she may redeem herself as a guide in the Trial of the Sekhemas."
     }
    ]
   },
@@ -1663,7 +1699,7 @@
       "G2_3"
      ],
      "about": "An old test of the Maraketh",
-     "text": "An ancient trial that the Maraketh also call dancing with the scorpion. Balbala, the Traitor, now guides those who take it, and hopes to redeem herself that way."
+     "text": "An ancient trial that the Maraketh also call dancing with the scorpion. In the old days an aspirant took it with a guide at her side, and both could earn honor there."
     }
    ]
   },
@@ -1700,7 +1736,7 @@
       "G2_6"
      ],
      "about": "The greatest heroine of the Maraketh",
-     "text": "The Sekhema of Sekhemas, whose eight great adventures take days to tell. In the last one she mastered lightning, water and fire, and made the Horn of the Vastiri to stand against Saresh. Zarka notes fondly that every one of her tales leaves at least one city in ruins."
+     "text": "The Sekhema of Sekhemas, whose eight great adventures take days to tell. In the last one she mastered lightning, water and fire, and made the Horn of the Vastiri to stand against Saresh. The first two each ended with a city in flames."
     }
    ]
   },
@@ -1727,17 +1763,25 @@
    "id": "keth",
    "name": "Keth",
    "kind": "place",
-   "also": [
-    "the Lost City",
-    "The Lost City"
-   ],
+   "also": [],
    "stages": [
     {
      "at": [
       "G2_4_1"
      ],
-     "about": "The first city of the Maraketh",
+     "about": "Birthplace of the Maraketh",
      "text": "Once the shining jewel of the Vastiri Desert, and the seat of Maraketh power. It took centuries to fade, and the sands closed over it. Asala calls it the birthplace of her people, and has promised to build a new one."
+    },
+    {
+     "at": [
+      "G2_4_2"
+     ],
+     "about": "Birthplace of the Maraketh",
+     "text": "Once the shining jewel of the Vastiri Desert, and the seat of Maraketh power. It took centuries to fade, and the sands closed over it. Asala calls it the birthplace of her people, and has promised to build a new one.",
+     "also": [
+      "the Lost City",
+      "The Lost City"
+     ]
     }
    ]
   },
@@ -1752,7 +1796,7 @@
       "G2_4_1"
      ],
      "about": "The last djinn",
-     "text": "A minor spirit said to dance in the ruins of Keth, and the last of the djinn who served the water. Zarka loved the tale as a girl. She gave the exile a bottle to catch it in, to prove that her tales are more than myths."
+     "text": "A minor spirit from an old tale, said to dance in the ruins of Keth. It is the last of the djinn, and served the water. The tale was Zarka's favorite as a girl."
     }
    ]
   },
@@ -1768,17 +1812,10 @@
    "stages": [
     {
      "at": [
-      "G2_4_3"
-     ],
-     "about": "Enshrined beneath Keth",
-     "text": "A goddess of water has her shrine beneath Keth. The essence of water that the Horn needs is in her keeping."
-    },
-    {
-     "at": [
       "G2_8"
      ],
      "about": "Enshrined beneath Keth",
-     "text": "Risu was right that the goddess of water was still beneath Keth. She gave up her essence and let herself burn. Asala thought it a shame that she would not stand and fight."
+     "text": "A goddess of water lay forgotten beneath Keth, too weak to move. She asked the exile to end her with fire, and left the last drops of her essence. Asala thought it a shame that she would not stand and fight."
     }
    ]
   },
@@ -1792,10 +1829,10 @@
    "stages": [
     {
      "at": [
-      "G2_4_3"
+      "G2_8"
      ],
      "about": "The abandoned son",
-     "text": "The son of the water goddess, whom she abandoned. He burns with fire, and stands between the exile and his mother's shrine."
+     "text": "The son of the water goddess, left to die as a child. The Faridun took him in, and he lived among them for thirty years, hating her. He came back from the dead in Jamanra's service, and fell to the exile before her shrine."
     }
    ]
   },
@@ -1813,7 +1850,7 @@
       "G2_5_1"
      ],
      "about": "The great beasts of the Badlands",
-     "text": "A mighty kind of beast, all dead now, whose bones lie in the Badlands. Their tusks once carved the Horn of the Vastiri. Asala sees a lesson in them for any people whose numbers shrink with each generation."
+     "text": "A mighty kind of beast, all dead now, whose bones lie in the Badlands. The Horn of the Vastiri was carved from the tusks of one of them. Asala sees a warning in how completely they are gone."
     }
    ]
   },
@@ -1826,6 +1863,13 @@
     {
      "at": [
       "G2_5_2"
+     ],
+     "about": "Orbala's war-steed",
+     "text": "The great mastodon that Orbala rode to war. In the tale Ekbab gave its tusks to make the Horn of the Vastiri. Its remains lie among the other bones, and Zarka says that the exile will know them on sight."
+    },
+    {
+     "at": [
+      "G2_8"
      ],
      "about": "Orbala's war-steed",
      "text": "The great mastodon that Orbala rode to war. In the tale Ekbab gave its tusks to make the Horn of the Vastiri. It rose again in the Bone Pits under Iktab, the Deathlord."
@@ -1859,10 +1903,10 @@
    "stages": [
     {
      "at": [
-      "G2_7"
+      "G2_8"
      ],
      "about": "The Colossus of the grotto",
-     "text": "A colossus of stone in the Titan Grotto. The flame ruby that the Horn needs was in its crown."
+     "text": "A colossus of stone in the Titan Grotto. Old words left to the Maraketh told of a servant of stone that tests the champion they send for the fire of the Titans. The exile won the flame ruby from it."
     }
    ]
   },
@@ -1932,8 +1976,8 @@
      "at": [
       "G1_4"
      ],
-     "about": "First among the First Ones, to some",
-     "text": "One of the First Ones. Legend says that he inspired the sword Agnar. People in Ogham still swear by him."
+     "about": "One of the First Ones",
+     "text": "One of the First Ones, the old powers that the Ezomytes revere. People in Ogham still swear by him, and Count Geonor calls on him too."
     },
     {
      "at": [
@@ -1956,8 +2000,8 @@
      "at": [
       "G1_5"
      ],
-     "about": "The Ezomytes' war for freedom",
-     "text": "The rising that broke the Eternal Empire's hold on the Ezomytes, led by Thane Rigwald. Ogham's people remember the Red Vale as its last and bloodiest battle."
+     "about": "A rising against the Eternal Empire",
+     "text": "A rising against the Eternal Empire, led by High Templar Voll. Thane Rigwald brought the Ezomytes of Ezomyr into it. Ogham's clans fought their own war against the Empire at home, and that one ended in the Red Vale."
     }
    ]
   },
@@ -2004,10 +2048,10 @@
     },
     {
      "at": [
-      "G4_8"
+      "G4_8b"
      ],
      "about": "People of the mountains and wilds",
-     "text": "An old people of the mountains, who still hunt by the Spirit. When a great fire ended an older world, they lived through it, because they had rejected its technology and chosen their homes with care. The Hooded One was raised among them, with his brother and sister."
+     "text": "An old people of the mountains, who still hunt with the Spirit. When a great fire ended an older world, they lived through it, because they had rejected its technology and chosen their homes with care. The Hooded One was raised among them, with his brother and sister."
     }
    ]
   },
@@ -2063,7 +2107,7 @@
       "G3_1"
      ],
      "about": "An empire that mastered Corruption",
-     "text": "For thousands of years they had the largest empire on Wraeclast, and the common tongue still comes from theirs. They studied Corruption and mastered its use, and it led to their end. The Hooded One knew their land when he was a young god."
+     "text": "An empire of the distant past that mastered the use of Corruption. The Hooded One was asleep in those days, but he had known its land as a young god. He hopes that its ruins still hold secrets that can help against the Beast."
     },
     {
      "at": [
@@ -2071,6 +2115,13 @@
      ],
      "about": "An empire that ran on souls",
      "text": "When they ran short of workers, the Vaal sacrificed their own citizens and used the souls to power stone constructs for their fields and quarries. Alva says that souls make a poor fuel, and that this began their decline."
+    },
+    {
+     "at": [
+      "G3_14"
+     ],
+     "about": "An empire that mastered Corruption",
+     "text": "For thousands of years they had the largest empire on Wraeclast, and the common tongue still comes from theirs. They studied Corruption and mastered its use, and it led to their end. The Hooded One knew their land when he was a young god."
     },
     {
      "at": [
@@ -2093,6 +2144,13 @@
     {
      "at": [
       "G3_town"
+     ],
+     "about": "The end of the Vaal",
+     "text": "The disaster that destroyed the Vaal, about two thousand years ago. It flooded Utzaal and drowned most of the people in it."
+    },
+    {
+     "at": [
+      "G3_8"
      ],
      "about": "The end of the Vaal",
      "text": "The disaster that destroyed the Vaal, about two thousand years ago. Its source was the Beast. It flooded Utzaal and drowned most of the people in it."
@@ -2188,7 +2246,7 @@
       "G4_town"
      ],
      "about": "A treasure hunter of Vaal blood",
-     "text": "She has a distant Vaal ancestor, and that blood was what opened the gateway to the past. She came to terms with Doryani there, though she warns the exile never to turn their back on him. She sold her haul from Utzaal to pay for the voyage."
+     "text": "She has a distant Vaal ancestor, and that blood was what opened the gateway to the past. She came to terms with Doryani there, though she warns the exile never to turn their back on him. A cartload of Vaal treasure pays for the voyage."
     }
    ]
   },
@@ -2203,7 +2261,7 @@
       "G3_town"
      ],
      "about": "The careful leader of the expedition",
-     "text": "He leads the treasure hunters at the Ziggurat, and checks his supplies four or five times over. He throws a rock at everything before he touches it. Many of his people have died in this jungle, and those who know him say that he feels the weight of each one."
+     "text": "He leads the treasure hunters at the Ziggurat, and checks his supplies four or five times over. He throws a rock at everything before he touches it. Many of his people have died in this jungle, and one of them suspects that he feels the weight of each loss."
     }
    ]
   },
@@ -2244,7 +2302,7 @@
       "G3_2_1"
      ],
      "about": "Warring tribes of the jungle",
-     "text": "The Azak and the Orok have fought each other almost since the Vaal fell. Servi calls the Azak true monsters, who feed people to their war beasts. The Orok make a poison from the venom of a great snake in the Venom Crypts."
+     "text": "The Azak and the Orok have fought each other almost since the Vaal fell. Servi calls the Azak true monsters, who feed people to their war beasts. The Orok worship a snake with three heads, and nobody knows where their poison comes from."
     }
    ]
   },
@@ -2278,7 +2336,7 @@
       "G3_4"
      ],
      "about": "A Vaal burial ground full of snakes",
-     "text": "The Vaal once buried their dead here. Now snakes nest in the ribs of the corpses and make them walk. The Orok came here to worship a snake with three heads, though not even they could survive its poison."
+     "text": "The Vaal once buried their dead here. Servi says that snakes now nest in the ribs of the corpses and make them walk."
     }
    ]
   },
@@ -2295,6 +2353,13 @@
      "at": [
       "G3_5"
      ],
+     "about": "Beasts of the wetlands",
+     "text": "Beasts of the Chimeral Wetlands. Oswald says that the amateurs who come from Kingsmarch do nothing but feed them. Nobody from Servi's tribe has set foot there in forty-three seasons."
+    },
+    {
+     "at": [
+      "G3_6_1"
+     ],
      "about": "Beasts that the Vaal bred",
      "text": "Creatures made by Vaal breeders, after centuries of breeding experiments meant to serve their empire. A stone tablet in the wetlands calls them among the finest things the Vaal ever made, and claims that the gods smiled on the work."
     }
@@ -2305,17 +2370,15 @@
    "name": "The Temple of Chaos",
    "kind": "place",
    "also": [
-    "Temple of Chaos",
-    "the Trialmaster",
-    "Trialmaster"
+    "Temple of Chaos"
    ],
    "stages": [
     {
      "at": [
       "G3_10"
      ],
-     "about": "Where the Vaal faced their fates",
-     "text": "A temple far older than Utzaal, where chosen Vaal were put on trial. The Vaal believed that an entity called Chaos knew every possible fate. A Trialmaster still runs the trials. Oswald had taken him for a myth."
+     "about": "A door older than Utzaal",
+     "text": "Oswald knew of a door deep in the jungle, far older than Utzaal, that nobody could open. He believes that only chosen Vaal could enter, and that a trial awaited them inside. It has to do with an entity that the Vaal called Chaos."
     }
    ]
   },
@@ -2328,6 +2391,13 @@
     {
      "at": [
       "G3_6_1"
+     ],
+     "about": "Architect of Industry",
+     "text": "Architect of Industry to the Vaal. The Machinarium was his, and stone men that he gave life to still move there in the dark."
+    },
+    {
+     "at": [
+      "G3_2_2"
      ],
      "about": "Architect of Industry",
      "text": "The Vaal Architect who designed the constructs that worked for his people. Alva believes that countless peasants were sacrificed to run them. In his notes he says that he is no traitor to the Queen, but that loyalty sometimes means protecting her from her own mistakes."
@@ -2347,6 +2417,13 @@
       "G3_6_1"
      ],
      "about": "What drove the machines of the Vaal",
+     "text": "The Vaal used them to power the machines in their canals. Servi calls them blood crystals. Alva has never seen one that was whole and large enough for that work."
+    },
+    {
+     "at": [
+      "G3_2_2"
+     ],
+     "about": "What drove the machines of the Vaal",
      "text": "Stones that hold human souls, which the Vaal used to power their constructs and canals. Jiquani's workshop sent out seventy-four shipments of them in three months, at Doryani's request, and he feared that it still would not be enough."
     }
    ]
@@ -2355,16 +2432,24 @@
    "id": "blackjaw",
    "name": "Blackjaw",
    "kind": "person",
-   "also": [
-    "Ichlotl"
-   ],
+   "also": [],
    "stages": [
     {
      "at": [
       "G3_6_1"
      ],
+     "about": "A criminal who can't die",
+     "text": "A Vaal criminal who was locked away in the Machinarium, unable to die, as punishment for his crimes."
+    },
+    {
+     "at": [
+      "G3_6_2"
+     ],
      "about": "A criminal locked in stone",
-     "text": "Ichlotl the Blackjaw was put into a Soul Core alone, as a punishment worse than death. With no other souls beside him, his stone body kept much of who he was. A Vaal wrote of doing the same to himself, if the empire should fall."
+     "text": "Ichlotl the Blackjaw was put into a Soul Core alone, as a punishment worse than death. With no other souls beside him, his stone body kept much of who he was. A Vaal wrote of doing the same to himself, if the empire should fall.",
+     "also": [
+      "Ichlotl"
+     ]
     }
    ]
   },
@@ -2395,8 +2480,15 @@
      "at": [
       "G3_11"
      ],
+     "about": "Seen through a spyglass",
+     "text": "She lives in squalor at the top of the Apex of Filth. Somebody saw her through a spyglass and could not find the words to describe her."
+    },
+    {
+     "at": [
+      "G3_12"
+     ],
      "about": "Mother to a starving cult",
-     "text": "Her followers call her Mother. Carvings tell how their forebears once bowed to Queen Atziri, and came starving to a man-made mountain. The mushrooms that grew there fed them and brought them visions of a promised land. They believe that Mother grows them as gifts."
+     "text": "Her followers call her Mother. Carvings tell how they once bowed to Queen Atziri, and came starving to a man-made mountain. The mushrooms that grew there fed them and brought them visions of a promised land. They believe that Mother grows them as gifts."
     }
    ]
   },
@@ -2411,6 +2503,13 @@
     {
      "at": [
       "G3_12"
+     ],
+     "about": "High Priest of the Sun",
+     "text": "A Vaal who did his research in the Temple of Kopec, the Sun God. Alva found his writings, but could not work out what his device was or how it worked."
+    },
+    {
+     "at": [
+      "G3_14"
      ],
      "about": "High Priest of the Sun",
      "text": "A Vaal priest who did his research in the Temple of Kopec, the Sun God. An artificial sun burns there. Alva found his writings but could not work out what his device was for. The Vaal inside had been trapped there since the Cataclysm."
@@ -2444,7 +2543,7 @@
    "stages": [
     {
      "at": [
-      "G3_14"
+      "G3_16"
      ],
      "about": "The Fang of the Vaal",
      "text": "Leader of the Viper Legionnaires, and called the Fang of the Vaal. She answers to Doryani. She stopped the exile in Utzaal, had Alva taken to him, and swore to repay every drop of Vaal blood that had been spilled."
@@ -2493,14 +2592,14 @@
       "G3_town"
      ],
      "about": "The Queen's Thaumaturge",
-     "text": "A Vaal scientist, second only to Queen Atziri. He ordered a device to be built in secret, even from her, as a last resort to save the Vaal. Alva calls him the foremost of many ambitious and amoral men. History says that he vanished just before the Cataclysm."
+     "text": "A Vaal scientist, second only to Queen Atziri. He ordered a device to be built in secret, even from her, as a last resort to save the Vaal. Alva calls him the foremost of many ambitious and amoral men."
     },
     {
      "at": [
       "G4_town"
      ],
      "about": "A Vaal scientist out of his time",
-     "text": "The exile fought him in the past, and he came back with them to the present. He could not stop his Queen, and hopes to save what is left of his people. He experimented on countless Vaal, and says that all of them were willing. He still thinks the Beast is a work of genius."
+     "text": "The exile fought him in the past, and he came back with them to the present. He could not stop his Queen, and hopes to save what is left of his people. Vaal died in his experiments, and he says that all of them were willing. He still thinks the Beast is a work of genius."
     },
     {
      "at": [
@@ -2528,14 +2627,14 @@
     },
     {
      "at": [
-      "G4_8"
+      "G4_8b"
      ],
      "about": "Never finished by its makers",
      "text": "All of its pieces are found. Doryani believes that it was never broken, only left unfinished when something interrupted its makers. The writing on it names a place, a forge, where it must be completed. The trail leads to Arastas."
     },
     {
      "at": [
-      "G4_11_1"
+      "G4_11_1b"
      ],
      "about": "The instrument of the Third Edict",
      "text": "The forging brought out an inscription that calls it the instrument of the Third Edict. It was made to cleanse Corruption and to destroy the Beast. It gives off Corruption of its own, which sickens and maddens those who come near."
@@ -2560,10 +2659,10 @@
     },
     {
      "at": [
-      "G4_8"
+      "G4_8b"
      ],
      "about": "A civilization older than the Vaal",
-     "text": "They made the Weapon, and were wiped out before they could finish it. The Hooded One was a boy when it happened. He remembers the Azmeri telling of a great fire and a great wasting. He could read a few of their symbols, because someone had once read them to him."
+     "text": "They made the Weapon. Doryani believes that something stopped them before they could finish it. The Hooded One was a boy when they were wiped out, and remembers tales of a great fire and a great wasting. He could read a few of their symbols, because someone had once read them to him."
     }
    ]
   },
@@ -2578,7 +2677,7 @@
       "G4_town"
      ],
      "about": "The islands of the Karui",
-     "text": "A wide spread of islands south of the jungle, and home to tribes of the Karui. The pieces of the Weapon were scattered here. To the Karui it is more than a place on a map, and Kaimana calls it their heart."
+     "text": "A wide spread of islands south of the jungle, and home to tribes of the Karui. The pieces of the Weapon were scattered here. The Hooded One says that there are too many islands to search without knowing where to start."
     }
    ]
   },
@@ -2593,6 +2692,13 @@
     {
      "at": [
       "G4_town"
+     ],
+     "about": "A warrior people of the sea",
+     "text": "Tribes of warriors and sailors who honor their ancestors. The Hooded One says that they welcome those they respect and are wary of strangers, with good reason: the Vaal often harassed them on the borders of the empire."
+    },
+    {
+     "at": [
+      "G4_8b"
      ],
      "about": "A warrior people of the sea",
      "text": "Tribes of warriors and sailors who honor their ancestors above all. They welcome those they respect and are wary of strangers, with good reason. The Vaal harassed them, and the Eternal Empire and Oriath took them as slaves."
@@ -2612,7 +2718,7 @@
       "G4_town"
      ],
      "about": "The code of the Karui",
-     "text": "The tradition of the Karui, a code of honor, strength and respect for the ancestors. The elders say that it has not changed in thousands of years. Young Karui who leave to look for their own path are called kaivana, and are thought to dishonor their families."
+     "text": "The tradition of the Karui, a code of honor, strength and respect for the ancestors. Makoru says that it had not changed in thousands of years until her generation. The elders call young Karui who leave to look for their own path kaivana, and think that they dishonor their families."
     }
    ]
   },
@@ -2625,6 +2731,13 @@
     {
      "at": [
       "G4_town"
+     ],
+     "about": "The Karui god of war",
+     "text": "The Karui think of him as an ancestor as well as a god. He was slain by a mortal when Makoru was a girl, and it turned her world upside down."
+    },
+    {
+     "at": [
+      "G4_8b"
      ],
      "about": "The Karui god of war",
      "text": "He was mortal once. In a time of famine he united the tribes, put axes in their hands and taught them to survive. Some remember only his violence, but Matiki says that he brought hope. He was slain by a mortal when Makoru was a girl."
@@ -2646,10 +2759,7 @@
       "G4_town"
      ],
      "about": "Traders from across the sea",
-     "text": "A people from distant Kalguur, on Wraeclast for only about twenty years. They live by trade, and their smiths work runes into a star-born metal called Verisium. They are unwilling to talk about their homeland. Their King takes a great interest in Vaal artifacts, and nobody will say why.",
-     "also": [
-      "Verisium"
-     ]
+     "text": "A people from distant Kalguur, on Wraeclast for only about twenty years. They live by trade, and their smiths put runes on armor and weapons. They are unwilling to talk about their homeland. Their King takes a great interest in Vaal artifacts, and nobody will say why."
     }
    ]
   },
@@ -2664,7 +2774,7 @@
       "G4_town"
      ],
      "about": "A Kalguuran port",
-     "text": "A trading town that the Kalguurans built in Karui waters. It was an outpost for many years before their King gave it a charter. Dannig, a smith, leads it. The local Karui call its people guests, and Tavakai says that their welcome is wearing thin."
+     "text": "A trading town that the Kalguurans built in Karui waters. It was an outpost for many years before their King gave it a charter. Dannig, a smith, leads it. He says that the Karui welcomed them at first, but that their Chieftain has slowed the trade."
     }
    ]
   },
@@ -2679,14 +2789,14 @@
       "G4_town"
      ],
      "about": "Captain of the Aurora May",
-     "text": "The first Karui to captain a Kalguuran ship. She ran away from home, started as a deckhand, and passed the Captain's Challenge by a unanimous vote. The death of the god Tukohama turned her world upside down, and she is looking for a Way of her own."
+     "text": "The first Karui to captain a Kalguuran ship. She ran away from home, started as a deckhand, and passed the Captain's Challenge on the votes of her crew. The death of the god Tukohama turned her world upside down, and she is looking for a Way of her own."
     },
     {
      "at": [
-      "G4_11_1"
+      "G4_11_1b"
      ],
      "about": "Tavakai's daughter",
-     "text": "She was hurt when the Weapon was taken, and fell ill. Tavakai, the Chieftain, is her father, and he has carried her off to Ngakanu, saying that he will heal her himself. Her crew doubts that he is in his right mind."
+     "text": "She was hurt when the Weapon was taken, and fell ill. Tavakai, the Chieftain, is her father, and he has carried her off to Ngakanu, saying that he will heal her himself. Tujen says that he is not in his right mind."
     },
     {
      "at": [
@@ -2712,7 +2822,7 @@
     },
     {
      "at": [
-      "G4_11_1"
+      "G4_11_1b"
      ],
      "about": "He betrayed his crew",
      "text": "Kanu had been going to Arastas often, and nobody made anything of it. The Twilight Order had won him over. He betrayed the crew there, and Tavakai killed him for it."
@@ -2730,14 +2840,21 @@
       "G4_town"
      ],
      "about": "Chieftain of the Tukohama tribe",
-     "text": "Leader of the Karui in these waters. He believes that his people were nothing before they were strong, and that the young are letting the Way die. He says that Tukohama himself answered him when he asked for guidance."
+     "text": "He leads the largest Karui tribe in the region. Dannig says that he soured on the Kalguurans when his young people took an interest in Kingsmarch. Kanu says that he doesn't trust outsiders and wants to keep the Karui to themselves."
     },
     {
      "at": [
-      "G4_11_1"
+      "G4_8b"
+     ],
+     "about": "Chieftain of the Tukohama tribe",
+     "text": "Leader of the Tukohama tribe. He believes that his people were nothing before they were given strength, and that the young are letting the Way die."
+    },
+    {
+     "at": [
+      "G4_11_1b"
      ],
      "about": "A Chieftain gone mad",
-     "text": "Tavakai took the Weapon and went back to Ngakanu, along with his sick daughter Makoru. The Weapon's Corruption sickens and maddens all who are near it. Kaimana says that he is lost, and begged the exile to stop him."
+     "text": "Tavakai took the Weapon and went back to Ngakanu, along with his sick daughter Makoru. The Weapon's Corruption sickens and maddens all who are near it. Tujen says that he is not in his right mind."
     },
     {
      "at": [
@@ -2763,10 +2880,10 @@
    "stages": [
     {
      "at": [
-      "G4_11_1"
+      "G4_11_1a"
      ],
      "about": "Home of the Tukohama tribe",
-     "text": "The village of the Tukohama tribe, where Makoru was born. The Karui here would rather roam, but they stayed for generations to guard an ancient prison. Beyond the front gate it is closed to outsiders."
+     "text": "The village of the Tukohama tribe, where Makoru was born. She calls it beautiful, but she can't go ashore there herself. Outsiders may be let in at the front gate, but no farther inland."
     }
    ]
   },
@@ -2799,12 +2916,19 @@
      "at": [
       "G4_2_2"
      ],
-     "about": "Shipwrecked on Journey's End",
-     "text": "Her ship broke on the rocks of Journey's End. She crawled in among some Karui totems, which kept the malice of the fog away from her but would not let her out. The captain who haunts the island, Hartlin, is her son.",
+     "about": "A voice among the totems",
+     "text": "A voice among the Karui totems says that she is Freya Hartlin, and that her ship broke on the rocks. She says that the totems keep the malice of the fog away from her but will not let her out, and that her son, the captain, is lost on the island.",
      "also": [
       "Captain Hartlin",
       "Hartlin"
      ]
+    },
+    {
+     "at": [
+      "G5_1"
+     ],
+     "about": "Dead for a long time",
+     "text": "The real Freya Hartlin died long ago. The voice among the totems at Journey's End was the prisoner they held, who used her name to be let out. Captain Hartlin, who haunts the island, was her son."
     }
    ]
   },
@@ -2818,10 +2942,10 @@
    "stages": [
     {
      "at": [
-      "G4_8"
+      "G5_1"
      ],
      "about": "A god the Karui kept imprisoned",
-     "text": "The Karui call him the Deceiver. Tukohama charged his own tribe with guarding his prison, and they gave up the open sea to do it for generations. The exile broke the binding at Journey's End without knowing what it held, and he is free."
+     "text": "The Karui call him the Deceiver. Tavakai says that Tukohama charged his own tribe with guarding the prison at Journey's End, and that it kept them from the sea for generations. The prisoner called out in the voice of Freya Hartlin to be let out."
     }
    ]
   },
@@ -2856,7 +2980,7 @@
       "G4_4_1"
      ],
      "about": "An old Karui with a big heart",
-     "text": "An elder of the Tukohama tribe. He took his canoe out alone, followed a vision of his dead wife into the fog and was wrecked. The exile rescued him. He became an elder during the worst blood fever anyone remembers, when he cared for the sick without a thought for himself."
+     "text": "An elder of the Tukohama tribe. He took his canoe out alone, followed a vision of his dead wife into the fog and was wrecked. The exile rescued him, and he offers the blessing of his ancestors in thanks."
     }
    ]
   },
@@ -2914,7 +3038,7 @@
       "G4_3_2"
      ],
      "about": "A paradise with a voice in its caves",
-     "text": "One of the most beautiful islands of Ngamakanui. A Karui tribe came here to settle, and met a sad end. A siren sings in the caves beneath it."
+     "text": "One of the most beautiful islands of Ngamakanui. A Karui tribe came here to settle, but Kanu has heard that anyone who does goes missing. A beautiful song comes from the caves beneath it, and lures in the unwary."
     }
    ]
   },
@@ -3001,10 +3125,10 @@
    "stages": [
     {
      "at": [
-      "G4_8"
+      "G4_8b"
      ],
-     "about": "A sickness that ends in rage",
-     "text": "It starts with a fever. Boils rise under the skin, and then come madness and rage. The Karui send the sick away to die alone, because one who stays can doom a tribe. Tavakai believes that Corruption in the blood is the cause."
+     "about": "A sickness of the Karui",
+     "text": "More and more Karui who stray on the islands fall ill with it, and they are sent away to die alone. Tavakai believes that Corruption in the blood is the cause, and that the Weapon might cure it."
     }
    ]
   },
@@ -3016,10 +3140,10 @@
    "stages": [
     {
      "at": [
-      "G4_8"
+      "G4_8b"
      ],
      "about": "The Twilight Order's island",
-     "text": "An island where the Twilight Order built its enclave. The Karui once had another name for it. There are burial sites deep inside that are not Karui. In an old tale a burned woman was pulled from the sea after a great fire, and died trying to use a forge here."
+     "text": "An island where the Twilight Order built its enclave. The Karui once had another name for it. In an old tale a burned woman was pulled from the sea after a great fire. She died trying to use a forge here, and was buried on the island."
     }
    ]
   },
@@ -3036,14 +3160,14 @@
       "G4_town"
      ],
      "about": "They promise a world without gods",
-     "text": "A religious order with a mission in Kingsmarch and an enclave on Arastas. It preaches that Divinity must never return, and that its Saviour will bring freedom to all. It wins over many young Karui, who then leave their families behind."
+     "text": "A religious order with an enclave on Arastas. Its missionary, Lorandis, preaches in Kingsmarch that Divinity must never return, and that a Saviour will bring freedom to all. It has won over many Karui, though Makoru says that most can't stand it."
     },
     {
      "at": [
-      "G4_11_1"
+      "G4_11_1b"
      ],
      "about": "They brought back the Beast",
-     "text": "The order that preaches a world without gods. Behind that promise it raised the Beast again, at its site on Arastas. Oriana and the Order share a goal."
+     "text": "The order that preaches a world without gods. Behind that promise it brought the Beast back into the world. Oriana and the Order share a goal. Before he died, Kanu said that they are keeping the Beast in Oriath."
     },
     {
      "at": [
@@ -3069,7 +3193,7 @@
    "stages": [
     {
      "at": [
-      "G4_8"
+      "G4_8b"
      ],
      "about": "What the Twilight Order promises",
      "text": "The world that the Twilight Order means to build, with no gods, no rulers and no more pain. A mortal Saviour, raised apart from all wickedness, is supposed to bring it about."
@@ -3253,9 +3377,7 @@
    "id": "mother",
    "name": "The mother of Innocence and Sin",
    "kind": "person",
-   "also": [
-    "their mother"
-   ],
+   "also": [],
    "stages": [
     {
      "at": [
@@ -3493,5 +3615,5 @@
    ]
   }
  ],
- "later": "QWNvbHl0ZQpBZHZlcnRpc2VtZW50CkFtYmVyCkFuY2llbnRzCkFuZ2UKQXJjaGVycwpBcm1zCkFydGlmaWNlcgpBc2NlbmRhbmNpZXMKQXVndXN0CkF1cmlhCkF1c3RlcnVzCkF1dGhvcgpBd2FrZW5lcgpCZW5jaGVzCkJlbmVkaWN0dXMKQmxhbmsKQnJhc3RpbnVzCkJyaW5nZXIKQ2FzdGVycwpDZXJlbW9ueQpDaGFuZ2Vsb2cKQ2hhcnRlcgpDaGF5dWxhCkNoaXR1cwpDaHVyY2gKQ2xhcml0eQpDb2Nrcm9hY2gKQ29sbGVjdApDb21tYW5kZXIKQ29tbXVuaXR5CkNvbXBsZXRlZApDb21wcmVoZW5zaXZlCkNvbnF1ZXJvcnMKQ29udGluZ2VuY3kKQ3JvdWNoaW5nCkN5Y2xvcHMKRGFnZ2VyCkRlYXIKRGVjaW1hdGlvbgpEZWZsZWN0aW9uCkRlcmFuZ2VkCkRleHRlcml0eQpEaWFtb3JhCkRpc2NpcGxlCkR5aW5nCkVhdGVyCkVtcGVyb3IKRW5zbGF2ZW1lbnQKRW50ZXJpbmcKRXRlcm5pdHkKRXZhc2lvbgpFeGlsZXMKRXhwbG9zaW9ucwpGYWNzaW1pbGUKRmFsbGluZwpGb3JnZW1hc3RlcgpGcmFjdHVyZWQKR2FsbGVyeQpHYXJyaXNvbmVkCkdsb2JhbApHdWFyZGlhbgpIYXZvYwpIZXJhbGQKSGVyb2VzCkhvbHRlbgpJZG9sCkluc2NyaWJlZApJbnNvbGVuY2UKSW50ZWxsaWdlbmNlCkludGVybHVkZXMKS2FvbQpLaGFyaQpLaXJhYwpLcnV0b2cKTGVvbmEKTGV2ZWxpbmcKTG9vdApMb3JkCk1hZG1hbgpNYXJ0eXIKTWF0cm9uCk1lZGljaW5lCk1la3R1bApNaW5kbGVzcwpNaW5pb24KTmdha3VyYW1ha29pCk5nYW1haHUKT2JsaXZpb24KT2R5ZwpPbW5pcGhvYmlhClBhbHN0ZXJvbgpQZWFybApQZWFybGVzY2VudApQZXJpb2RpYwpQaGFub3MKUG9zdHMKUG90aW9uClByb2RpZ2l1bQpQcm9qZWN0aWxlcwpQcm90ZWN0b3IKUHVzdHVsZQpQdXRyZXNjZW5jZQpSYWtpYXRhClJhbmdlZApSYXRlClJlY3RvcgpSZWZvcmdpbmcKUmVmdWdlClJlbW5hbnQKUmVwb3NpdGlvbgpSZXN0b3JpbmcKUmV2aWV3ZWQKUm9hY2gKUm9vdGRyZWRnZQpSb3RhdGUKUm95YWwKU2FjcmlmaWNpYWwKU2FsdmFnZQpTYW5ndWFyClNhdmluZwpTY2F0dGVyClNjb3VyZ2UKU2NyeWluZwpTZWFyb3QKU2VyZ2VhbnQKU2VydmFudHMKU2V0dGxlbWVudApTZXR0bGVycwpTaWNhcml1cwpTaWVnZQpTaWx2ZXJmaXN0ClNpcmVuClNpcm8KU2lydXMKU2xpdGhlcmluZwpTdHJhbmRlZApTdHVuClRhd2hvYQpUZW1wb3JhcnkKVGhyYXNoaW5nClRocmF4ClRvbWUKVG9waWNzClRvcnR1cmVkClRvcnZpYW4KVHJlYXN1cmVzClRyaWJhbApUdWplbgpVbHRpbWF0dW0KVW5pcXVlcwpVcGRhdGVkClVyc2VhClZhcmFzaHRhClZhcnJpYwpWZXJtaW4KVmlhbApWaXJ0dWUKVm9pZApXYWxrZXIKV2FyZGVuClh5Y2x1Y2lhbgpZdXJpYW4KWmljb2F0bA=="
+ "later": "ZSBBYmFuZG9uZWQgUHJpc29uCmEgQWdnb3JhdAphIEFnbmFyCmUgQWxsIFRoYXQgUmVtYWlucwphIEFsdmEKYSBBbHZhIFZhbGFpCmEgQW1uYWFoCmUgQXBleCBvZiBGaWx0aAphIEFyYXN0YXMKYSBBcmFzdGFzLCBsYXRlcgphIEFyZHVyYQphIEFyZHVyYSBDYXJhdmFuCmEgQXNhbGEKYSBBc2FsYSdzIERyZWFtCmEgQXNpbmlhCmEgQXR6aXJpCmEgQXphawphIEF6YWsgQm9nCmEgQXphcmlhbgphIEF6bWVyaQphIEJhbGJhbGEKbSBCZWFzdAplIEJlYXN0J3MgbmlnaHRtYXJlCmUgQmVhc3QncyBuaWdodG1hcmVzCmUgQmxhY2sgQ2hhbWJlcnMKYSBCbGFja2phdwptIEJsaWdodAplIEJsaWdodGVkIENyeXB0CmUgQm9nIFdpdGNoCmUgQm9uZSBQaXRzCmUgQnVyaWVkIFNocmluZXMKYSBDYXB0YWluIEhhcnRsaW4KbSBDYXRhY2x5c20KYSBDZWNpbGlhCmEgQ2VkcnVzCmUgQ2VtZXRlcnkgb2YgdGhlIEV0ZXJuYWxzCmEgQ2hpbWVyYWwKYSBDaGltZXJhbCBXZXRsYW5kcwphIENoaW1lcmFscwptIENpc3Rlcm5zCmEgQ2xlYXJmZWxsCmEgQ2xlYXJmZWxsIEVuY2FtcG1lbnQKbSBDb2xvc3N1cwplIENvcnJ1cHRlZCBFeHBhbnNlCm0gQ29ycnVwdGlvbgphIENvdW50IEdlb25vcgptIENvdW50ZXNzCmEgQ291bnRlc3MgT3JpYW5hCm0gQ3JhZGxlCmUgQ3JhZGxlIG9mIHRoZSBOaW5lCm0gRGVjZWl2ZXIKYSBEZWx3eW4KZSBEZW4gb2YgUGxlYXN1cmUKYSBEZXNoYXIKbSBEZXZvdXJlcgptIERpdmluaXR5CmUgRG9tYWluIG9mIHRoZSBCZWFzdAphIERvbWludXMKZSBEb29tIG9mIHRoZSBEZXNlcnQKYSBEb3J5YW5pCmEgRG9yeWFuaSdzIERyZWFtCmEgRHJhdmVuCm0gRHJlYWRub3VnaHQKZSBEcm93bmVkIENpdHkKYSBFa2JhYgplIEVsCmEgRWx3eW5pYW4KbSBFbXBpcmUKYSBFc3NpZQplIEVzdGF0ZSBvZiB0aGUgSGlnaCBUZW1wbGFyCmUgRXRlcm5hbCBFbXBpcmUKZSBFdGVybmFsIFBhbnRoZW9uCmUgRXRlcm5hbCBQcmFldG9yCm0gRXRlcm5hbHMKbSBFeGNhdmF0aW9uCmEgRXllIG9mIEhpbmVrb3JhCmEgRXpvbXl0ZQphIEV6b215dGVzCmEgRmFsbCBvZiBPcmlhdGgKZSBGYWxsZW4gRXN0YXRlcwphIEZhcmlkdW4KYSBGaW5uCmUgRmlyc3QgT25lcwplIEZvcnNha2VuIFNvbgphIEZyZXlhCmEgRnJleWEgSGFydGxpbgphIEZyZXl0aG9ybgphIEdhcmRlbnMgb2YgQ2VjaWxpYQphIEdhcnVraGFuCm0gR2F0ZXdheQphIEdlb25vcgphIEdvZHNsYXllcgplIEdyYW5kIEFyZW5hCmUgR3JlYXQgV2FzdGluZwphIEdyZWF0d29sZgphIEdyZWx3b29kCmUgR3JpbSBUYW5nbGUKYSBIYWxhbmkgR2F0ZXMKZSBIYWxsb3dlZCBUb21icwplIEhhbGxzIG9mIHRoZSBEZWFkCmEgSGFydGxpbgplIEhlYXJ0IG9mIHRoZSBUcmliZQptIEhpZGVhd2F5CmUgSGlnaCBQcmllc3Qgb2YgdGhlIFN1bgphIEhpZ2ggVGVtcGxhciBEb21pbnVzCmEgSGluZWtvcmEKZSBIb29kZWQgT25lCm0gSG9ybgphIEhvcm4gb2YgdGhlIFZhc3RpcmkKZSBIdW50aW5nIEdyb3VuZHMKYSBJY2hsb3RsCmEgSWduYWdkdWsKZSBJbmZlc3RlZCBCYXJyZW5zCmUgSW5ub2NlbmNlCmUgSXJvbiBDb3VudAplIElzbGUgb2YgS2luCmUgSXNsZSBvZiBTaHJpa2VzCmEgSmFtYW5yYQphIEppcXVhbmkKYSBKaXF1YW5pJ3MgTWFjaGluYXJpdW0KYSBKaXF1YW5pJ3MgU2FuY3R1bQplIEpvdXJuZXkncyBFbmQKZSBKdW5nbGUgUnVpbnMKYSBLYWxndXVyCmEgS2FsZ3V1cmFuCmEgS2FsZ3V1cmFucwphIEthbWFzYQphIEthbnUKYSBLYXJ1aQphIEtlZGdlIEJheQphIEtldGgKYSBLZXR6dWxpCm0gS2luZm9sawplIEtpbmcgaW4gdGhlIE1pc3RzCmEgS2luZ3NtYXJjaAphIEtpdGF2YQphIExhY2hsYW5uCmEgTGFjaGxhbm4gb2YgRW5kbGVzcyBMYW1lbnQKYSBMYWlsdW1hCmEgTGVpdGlzCmUgTG9zdCBDaXR5CmEgTHVtZXJpdXMKYSBMdW1lcml1cyB0aGUgUHVyZQphIE1ha29ydQphIE1hbGFjaGFpCm0gTWFub3IKZSBNYW5vciBSYW1wYXJ0cwphIE1hcmFrZXRoCmUgTWFzdG9kb24gQmFkbGFuZHMKYSBNYXRpa2kKYSBNYXRsYW4gV2F0ZXJ3YXlzCmUgTWF1c29sZXVtIG9mIHRoZSBQcmFldG9yCmEgTWF3ZHVuCmEgTWF3ZHVuIE1pbmUKYSBNYXdkdW4gUXVhcnJ5Cm0gTWlsbGVyCmUgTW9sdGVuIFZhdWx0CmUgTW90aGVyIG9mIERlYXRoCmUgTXVkIEJ1cnJvdwphIE5hcHVhdHppCmEgTmFzaW1hCmEgTmF2YWxpCmUgTmVjcm9tYW5jZXIgb2YgV2VlcGluZyBCbGFjawphIE5lcm8KZSBOZXh1cyBvZiBOaWdodG1hcmUKYSBOZ2FrYW51CmEgTmdha2FudSwgbGF0ZXIKYSBOZ2FtYWthbnVpCm0gTmluZQplIE5vYmxlIFRlcnJhY2VzCmEgT2doYW0KYSBPZ2hhbSBGYXJtbGFuZHMKYSBPZ2hhbSBNYW5vcgphIE9naGFtIFZpbGxhZ2UKYSBPcmJhbGEKYSBPcmlhbmEKYSBPcmlhbmEncyBEcmVhbQphIE9yaWF0aAphIE9yaWF0aCBIYXJib3VyCmEgT3JvawphIE9zd2FsZAplIFBhdGggb2YgTW91cm5pbmcKYSBQYXVsaXVzCmUgUGVyZW5uaWFsIEtpbmcKbSBQaWV0eQplIFBsYXphIG9mIFBhdHJvbnMKYSBQb250aWZleAplIFByYWV0b3IncyBDb25zb3J0Cm0gUHJlY3Vyc29yCm0gUHJlY3Vyc29ycwplIFByb2Nlc3Npb24gSGFsbAplIFB1cml0eSBSZWJlbGxpb24KYSBRdWVlbiBBdHppcmkKZSBRdWVlbiBvZiBGaWx0aAphIFJhZmUKZSBSZWQgVmFsZQphIFJlZC1leWVkIE5hc2ltYQphIFJlbmx5CmEgUmlnd2FsZAphIFJpZ3dhbGQsIHRoZSBXb2x2ZW4gS2luZwplIFJpc2VuIEtpbmcKYSBSaXN1Cm0gUml2ZXJiYW5rCmUgUnVzdCBLaW5nCmUgU2FuZHN3ZXB0IE1hcnNoCmEgU2FyZXNoCm0gU2VlZAplIFNlZWQgb2YgQ29ycnVwdGlvbgphIFNla2hlbWEKYSBTZWtoZW1hIEFzYWxhCmEgU2VraGVtYXMKYSBTZXJ2aQphIFNoYW1icmluCmUgU2hyaWtlIElzbGFuZAplIFNpbgplIFNpbmdpbmcgQ2F2ZXJucwphIFNsdW1ib3JuCmEgU2x1bXMgb2YgVGhlb3BvbGlzCmUgU29saXRhcnkgQ29uZmluZW1lbnQKZSBTb3VsIENvcmUKZSBTb3VsIENvcmVzCmEgU3BpcmVzIG9mIERlc2hhcgptIFNwaXJpdAplIFNxdWFyZSBvZiB0aGUgU2F2aW91cgphIFRhdmFrYWkKYSBUYXZha2FpJ3MgRHJlYW0KYSBUZWthcnUKbSBUZW1wbGFyCm0gVGVtcGxhcnMKZSBUZW1wbGUgb2YgQ2hhb3MKYSBUZW1wbGUgb2YgS29wZWMKYSBUaGVvcG9saXMKZSBUaXRhbiBHcm90dG8KbSBUaXRhbnMKZSBUb21iIG9mIHRoZSBDb25zb3J0Cm0gVHJhaXRvcgplIFRyYWl0b3IncyBQYXNzYWdlCmUgVHJlZSBvZiBTb3VscwplIFRyaWFsIG9mIHRoZSBBbmNlc3RvcnMKYSBUcmlhbCBvZiB0aGUgU2VraGVtYXMKZSBUcmlhbHMgb2YgdGhlIEFuY2VzdG9ycwphIFR1a29oYW1hCmUgVHdpbGlnaHQgT3JkZXIKYSBVbmEKbSBVbmRlcmNyb2Z0Cm0gVXRvcGlhCmEgVXR6YWFsCmEgVmFhbAphIFZhYWwgQ2F0YWNseXNtCmEgVmFhbCBFbXBpcmUKZSBWYWxsZXkgb2YgdGhlIFRpdGFucwphIFZhc3RpcmkKYSBWYXN0aXJpIERlc2VydAphIFZhc3RpcmkgT3V0c2tpcnRzCmEgVmFzdGlyaSBQbGFpbnMKZSBWZW5vbSBDcnlwdHMKYSBWZXJvbmljYQphIFZpcGVyIE5hcHVhdHppCmUgVm9sY2FuaWMgV2FycmVucwplIFdhdGVyIEdvZGRlc3MKbSBXYXkKbSBXZWFwb24KYSBXaGFrYXBhbnUKYSBXaGFrYXBhbnUgSXNsYW5kCmUgV29sdmVuIEtpbmcKYSBZYW1hCmEgWmFsbWFyYXRoCmEgWmFya2EKbSBaaWdndXJhdAplIFppZ2d1cmF0IEVuY2FtcG1lbnQKLSBibGlnaHQKYSBibG9vZCBmZXZlcgotIGNhcmF2YW4KLSBlbmNhbXBtZW50CmEgZ2VtbGluZ3MKLSBnb2RkZXNzIG9mIHdhdGVyCi0gaGFuZ2luZwotIGhhbmdpbmcgYXQgT2doYW0KLSBraW5mb2xrCi0gbWFkIENvdW50Ci0gbWFub3IKLSBtYXN0b2RvbgphIG1hc3RvZG9ucwotIG1pbGxlcgotIG1vdGhlciBvZiBJbm5vY2VuY2UgYW5kIFNpbgotIHNpY2tuZXNzCi0gd2F0ZXIgZ29kZGVzcwpBIEFuZ2UKQSBBdXJpYQpBIEF1cm9yYQpBIEF1c3RlcnVzCkEgQXdha2VuZXIKQSBCZW5lZGljdHVzCkEgQnJhbm9jCkEgQnJhc3RpbnVzCkEgQ2hheXVsYQpNIENoaWVmdGFpbgpBIENoaXR1cwpNIEN5Y2xvcHMKQSBEYW5uaWcKTSBEZWF0aGxvcmQKQSBEaWFtb3JhCkEgRWFtb24KTSBFZGljdApBIEVuc2hyaW5lZApBIEV6b215cgpNIEZhbmcKQSBGb3JnZW1hc3RlcgpBIEdpYW50cwpBIEhhbGFuaQpBIEhvbHRlbgpBIElrdGFiCkEgS2FvbQpBIEtlZGdlCkEgS2lyYWMKQSBLb3BlYwpBIEtydXRvZwpBIExlb25hCkEgTG9yYW5kaXMKQSBNYWNoaW5hcml1bQpBIE1hdGxhbgpBIE1la3R1bApBIE5nYWt1cmFtYWtvaQpBIE5nYW1haHUKQSBPZHlnCkEgT21uaXBob2JpYQpBIE9yaWF0aGFucwpBIE91dGNhc3RzCkEgUGFsc3Rlcm9uCkEgUGhhbm9zCkEgUHJvZGlnaXVtCkEgUmFraWF0YQpBIFJvb3RkcmVkZ2UKQSBSdW1vcgpBIFNhbmd1YXIKTSBTYXZpb3VyCkEgU2Vhcm90Ck0gU2hyaWtlCkEgU2ljYXJpdXMKQSBTaWx2ZXJmaXN0Ck0gU2lyZW4KQSBTaXJvCkEgU2lydXMKQSBUYXNhbGlvCkEgVGF3aG9hCk0gVGhhdW1hdHVyZ2UKQSBUaHJheApBIFRvcnZpYW4KQSBUcmFydGh1cwpBIFR1amVuCk0gVHdpbGlnaHQKQSBVcnNlYQpBIFZhbGFpCkEgVmFyYXNodGEKQSBWYXJyaWMKTSBWaXBlcgpBIFZvbGwKQSBXYXJyaW5nCkEgWHljbHVjaWFuCkEgWXVyaWFuCkEgWmljb2F0bA=="
 }

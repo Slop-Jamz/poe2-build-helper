@@ -117,7 +117,7 @@ impl Running {
 impl Drop for Running { fn drop(&mut self) { self.stop(); } }
 
 impl Chat {
-    pub fn load(v: &Voice) -> Chat { std::fs::read_to_string(settings::dir().join(v.file)).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_default() }
+    pub fn load(v: &Voice) -> Chat { settings::open(v.file, |t| serde_json::from_slice(t).ok()).unwrap_or_default() }
     pub fn save(&self, v: &Voice) -> Result<(), String> { settings::write(v.file, &serde_json::to_vec(self).unwrap_or_default()).map_err(|e| format!("Couldn't save the chat: {e}")) }
     pub fn set_session(&mut self, id: String) { self.session = Some(id); }
 

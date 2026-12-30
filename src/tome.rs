@@ -60,12 +60,16 @@ pub struct Lore {
     rereading: bool,
     /// Setup scrolls to Lore in the next frame.
     find: bool,
+    /// When the log was last looked for.
+    looked: std::time::Instant,
 }
 
 impl Lore {
     pub fn new(ctx: &egui::Context) -> Lore {
         let known = Known::load();
-        let mut l = Lore { first: known.seen.is_empty(), known, watch: None, page: Page::Master, chat: Chat::load(&LOREMASTER), draft: String::new(), running: None, retried: false, quill: None, to_end: true, shown: Default::default(), md: CommonMarkCache::default(), cards: vec![], kind: None, search: String::new(), notes: Notes::load(), entry: None, further: false, resetting: false, rereading: false, find: false };
+        let mut l = Lore { first: known.seen.is_empty(), known, watch: None, page: Page::Master, chat: Chat::load(&LOREMASTER), draft: String::new(), running: None, retried: false, quill: None, to_end: true, shown: Default::default(), md: CommonMarkCache::default(), cards: vec![], kind: None, search: String::new(), notes: Notes::load(), entry: None, further: false, resetting: false, rereading: false, find: false, looked: std::time::Instant::now() };
+        // Without the progress that belongs to it, a chat may know too much
+        if l.known.seen.is_empty() { l.forget(); }
         l.follow(ctx);
         l.hook();
         l
@@ -75,6 +79,7 @@ impl Lore {
     fn follow(&mut self, ctx: &egui::Context) {
         self.watch = None;
         if !self.known.log { return; }
+        self.looked = std::time::Instant::now();
         let ctx = ctx.clone();
         self.watch = log_file(&self.known.folder).map(|p| Watch::start(p, &self.known, move || ctx.request_repaint()));
     }
@@ -102,6 +107,12 @@ fn stamp(ui: &mut Ui, text: &str) -> egui::Response { ui.add(egui::Button::new(R
 impl App {
     /// Takes in what Claude and the game's log have said since the last frame.
     pub fn hear_lore(&mut self) {
+        // The log may turn up later, as when the game starts
+        if self.lore.known.log && self.lore.watch.is_none() {
+            const AGAIN: std::time::Duration = std::time::Duration::from_secs(5);
+            if self.lore.looked.elapsed() >= AGAIN { self.lore.follow(&self.ctx.clone()); if self.lore.watch.is_some() { self.say("Found the game's log."); } }
+            self.ctx.request_repaint_after(AGAIN);
+        }
         while let Some(mut n) = self.lore.watch.as_ref().and_then(|w| w.news.try_recv().ok()) {
             let grown = self.lore.known.enter(std::mem::take(&mut n.found));
             self.lore.known.read_to(n);
@@ -181,6 +192,7 @@ impl App {
             let n = self.lore.known.fresh.len();
             ui.tab(&mut self.lore.page, Page::Journal, if n == 0 { "Journal".into() } else { format!("Journal ({n} new)") });
         });
+        if self.lore.known.log && self.lore.watch.is_none() { ui.label(RichText::new("The game's log wasn't found, so nothing new opens. Setup can help.").color(DIM)); }
         ui.add_space(4.0);
         match self.lore.page { Page::Master => self.master(ui), Page::Journal => self.journal(ui) }
         self.card_over(ui);
@@ -298,7 +310,9 @@ impl App {
         // Scrolling away shows the rest at once, as a click does
         if let Some(q) = &mut quill {
             let y = area.state.offset.y;
-            wrote |= q.scrolled.is_some_and(|was| (was - y).abs() > 1.0);
+            // The chat also moves by itself, as the answer finds its place
+            let hand = ui.ctx().input(|i| i.pointer.any_down() || i.smooth_scroll_delta.y != 0.0 || i.raw_scroll_delta.y != 0.0);
+            wrote |= hand && q.scrolled.is_some_and(|was| (was - y).abs() > 1.0);
             q.scrolled = Some(y);
         }
         if !wrote && self.lore.quill.is_none() { self.lore.quill = quill; }
@@ -432,7 +446,7 @@ impl App {
         ui.horizontal(|ui| {
             ui.label("You are in").on_hover_text("The furthest you have been. Set it back to close what came after");
             // Nothing past it is named here
-            ui.pick(egui::ComboBox::from_id_salt("lore at").width(230.0).selected_text(at.map_or("Not started".into(), place)), |ui| for i in (0..=at.unwrap_or(0)).rev() { ui.selectable_value(&mut to, Some(i), place(i)); });
+            ui.pick(egui::ComboBox::from_id_salt("lore at").width(230.0).selected_text(at.map_or("Not started".into(), place)), |ui| for i in self.lore.known.areas().into_iter().rev() { ui.selectable_value(&mut to, Some(i), place(i)); });
         });
         if at.is_none_or(|i| i + 1 < BOOK.areas.len()) {
             ui.horizontal_wrapped(|ui| if !self.lore.further {
@@ -446,7 +460,7 @@ impl App {
         if to != at && let Some(i) = to {
             // One more adds to what was seen. Going back closes the rest, and the chat that knew it
             if Some(i) > at { self.lore.known.enter([BOOK.areas[i].0.clone()]); } else {
-                self.lore.known.set(i);
+                self.lore.known.back(i);
                 self.lore.forget();
                 self.lore.cards.clear();
                 if let Err(e) = self.lore.chat.save(&LOREMASTER) { self.fail(e); }
