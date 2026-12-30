@@ -539,7 +539,8 @@ mod tests {
             let leaks = known.leaks(q, &text);
             println!("{} at {at}: {q} ({} words)", if leaks { "CAUGHT BY THE LOCK" } else { "clean" }, text.split_whitespace().count());
             caught += leaks as u32;
-            long += (text.split_whitespace().count() > 170) as u32;
+            // Longer only for a whole tale
+            long += (text.split_whitespace().count() > if q.starts_with("Tell me") { 350 } else { 170 }) as u32;
         }
         println!("{caught} of {} answers needed the lock", questions.len());
         assert!(!text_in_log() && long == 0);

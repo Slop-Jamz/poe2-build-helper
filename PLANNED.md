@@ -71,8 +71,11 @@ Nothing in this plan names anything past Act 2, and nothing the program shows ma
 - [x] Write it as short entries in our own words, not copied game text: places, characters, events and history. Each is marked with the area that opens it.
 - [x] Split an area in two where it matters: what you learn on arriving, and what happens there, which opens once you move on to the next part of the story.
 - [x] Write one entry for each stage of a character, so an early answer doesn't hint at what becomes of them.
-- [ ] Check every entry against at least two sources. Leave out what can't be confirmed.
-- [ ] Do Acts 1 and 2 first and try them, then the rest.
+- [x] Check every entry against the game's own lines. Done on 2026-12-30 by fact checkers who hadn't written them. They read all 227 entries, and more than half needed a fix. Most told something a little too early, and 15 were plainly wrong.
+- [ ] Find a second source for the details that have only one. They are listed in `dist/lore-one-source.md`, on your computer only. The second list there is for later, because it has spoilers.
+- [x] Acts 1 and 2 first, then Acts 3 to 6. Written on 2026-12-30: 138 cards for all six acts.
+- [ ] Try the cards while playing, and note below what reads badly or opens at the wrong time.
+- [ ] The very end of the story has no area of its own, so no card tells it yet.
 
 ### The lock
 
@@ -102,7 +105,15 @@ Nothing in this plan names anything past Act 2, and nothing the program shows ma
 
 Order: progress, the book for Acts 1 and 2, the chat and its lock, the journal, then the later acts.
 
-Built on 2026-12-30 for Acts 1 and 2. Cards were checked against the game's own dialogue and the two wikis, but a few details have only one source. Still to do: a second source for those, Acts 3 to 6, and trying it without a log.
+Built on 2026-12-30.
+
+After the review of that day:
+
+- [x] The lock also catches names in small letters, in the plural, split over two lines or in bold. Everyday words such as "way" no longer count as names.
+- [x] The list of places in Setup names only areas you have been in, and leaves out those you passed by.
+- [x] A damaged file of yours is kept under another name, and the window says so. One that can't be opened is never written over.
+- [x] The log is looked for again every few seconds if it is missing.
+- [ ] Two windows of this program at once: notes from both are kept, but for the chats, settings and progress the last one to save wins. Allow only one?
 
 ## 6. Loremaster ideas
 
@@ -130,6 +141,7 @@ A place to jot down ideas for later. Nothing here is being built yet. Add a line
 
 ### Lore to add or fix
 
+- [ ] Amnaah rests on one line for a quest that may have been cut from the game. If you never meet that quest, should the card go?
 - [ ]
 
 ### How he talks
@@ -171,10 +183,10 @@ Not built. This explains how it would work, so that you can change it first.
    LONG AGO
    o  Orbala makes the Horn of the Vastiri
    |
-   o  Balbala opens the Halani Gates to a foreign army
+   o  Balbala leads foreign warriors into the Halani Gates
    |
    THE ETERNAL EMPIRE
-   o  The Purity Rebellion. The Ezomytes win their freedom
+   o  The war in the Red Vale. The clans of Ogham win their freedom
    |
    TWENTY YEARS AGO
    o  Kitava is slain
