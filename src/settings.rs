@@ -34,6 +34,8 @@ pub struct Settings {
     pub skin: String,
     /// A file in the fonts folder. Empty is the skin's own lettering.
     pub font: String,
+    /// How large everything in the window is, in percent.
+    pub scale: u16,
     /// A shadow around the window.
     pub shadow: bool,
     /// Whether the worn skin is lit by the colours on the screen around the window, and by the mouse.
@@ -59,10 +61,12 @@ pub struct Settings {
 
 impl Default for Settings {
     fn default() -> Self {
-        Settings { profile: String::new(), goal: String::new(), goal_name: String::new(), pick: (0, 0, 0), me: String::new(), before: String::new(), before_when: String::new(), refresh_key: "F7".into(), hide_key: "F8".into(), shot_key: "F9".into(), me_when: String::new(), currency: String::new(), guide_url: String::new(), notes: String::new(), model: String::new(), skin: "exile".into(), font: String::new(), shadow: true, light: false, tune: Default::default(), blur: false, glass: Default::default(), fps: 60, pointer: String::new(), pointer_scale: 100, old_pointer_size: None, looks: 10, ticked: BTreeSet::new() }
+        Settings { profile: String::new(), goal: String::new(), goal_name: String::new(), pick: (0, 0, 0), me: String::new(), before: String::new(), before_when: String::new(), refresh_key: "F7".into(), hide_key: "F8".into(), shot_key: "F9".into(), me_when: String::new(), currency: String::new(), guide_url: String::new(), notes: String::new(), model: String::new(), skin: "exile".into(), font: String::new(), scale: 100, shadow: true, light: false, tune: Default::default(), blur: false, glass: Default::default(), fps: 60, pointer: String::new(), pointer_scale: 100, old_pointer_size: None, looks: 10, ticked: BTreeSet::new() }
     }
 }
 
+/// The least and most of `scale`.
+pub const SCALE: (u16, u16) = (70, 160);
 /// The least and most of `fps` and of `looks`.
 pub const FPS: (u16, u16) = (15, 240);
 pub const LOOKS: (u16, u16) = (1, 30);
@@ -83,6 +87,7 @@ fn read(text: &str) -> Option<Settings> {
     let mut s: Settings = serde_json::from_str(text).ok()?;
     // The pointer stays as large as it was. The old size isn't saved again, so this is done once
     if let Some(old) = s.old_pointer_size.take() { s.pointer_scale = old.saturating_mul(2).clamp(crate::cursor::SIZES.0, crate::cursor::SIZES.1); }
+    s.scale = s.scale.clamp(SCALE.0, SCALE.1);
     Some(s)
 }
 
@@ -129,6 +134,11 @@ mod tests {
         assert_eq!(read(&again).unwrap().pointer_scale, 100);
         assert_eq!(read(r#"{"pointer_size":200}"#).unwrap().pointer_scale, 400);
         assert_eq!(read("{}").unwrap().pointer_scale, 100);
+    }
+
+    #[test]
+    fn the_scale_stays_usable() {
+        assert_eq!([r#"{}"#, r#"{"scale":0}"#, r#"{"scale":130}"#, r#"{"scale":9000}"#].map(|t| read(t).unwrap().scale), [100, 70, 130, 160]);
     }
 
     #[test]

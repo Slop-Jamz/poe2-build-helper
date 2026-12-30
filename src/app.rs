@@ -28,6 +28,9 @@ pub enum Tab { Ask, Guides, Rates, Build, Lore, Setup }
 #[derive(PartialEq, Clone, Copy)]
 enum Page { Worn, Next, Passives, Gems, Gear }
 
+/// The smallest the window can be made, at a scale of 100%. Any lower and what is above the chat box lies over it.
+pub const LEAST: [f32; 2] = [340.0, 500.0];
+
 pub struct App {
     pub s: Settings,
     goal: Option<Build>,
@@ -47,6 +50,12 @@ pub struct App {
     keys: Keys,
     window: isize,
     light: std::sync::Arc<Light>,
+    /// The scale on the slider while it is moved.
+    scaling: u16,
+    /// The window's size where the screen had no room for the one it should have had, and that one, in pixels.
+    trimmed: Option<([f32; 2], [f32; 2])>,
+    /// Whether the window has been fitted to the screen since the start.
+    fitted: bool,
     /// The last thing that happened, and whether it went wrong.
     status: (String, bool),
     paste: String,
@@ -65,15 +74,18 @@ impl App {
         light.set(s.light && Skin::named(&s.skin).worn(), s.tune);
         light.set_looks(s.looks);
         if s.blur { light.set_frost(true, s.glass); }
+        cc.egui_ctx.options_mut(|o| o.zoom_with_keyboard = false);
+        cc.egui_ctx.set_zoom_factor(s.scale as f32 / 100.0);
         let lettered = skin::wear(&cc.egui_ctx, Skin::named(&s.skin), &s.font);
         shadow::start(handle(cc), s.shadow);
         let ctx = cc.egui_ctx.clone();
         let keys = Keys::start(handle(cc), [&s.refresh_key, &s.hide_key, &s.shot_key], { let l = light.clone(); move || l.catch() }, move || ctx.request_repaint());
         let read = |t: &str| (!t.is_empty()).then(|| build::parse(t).ok()).flatten();
         let mut app = App {
-            goal: read(&s.goal), me: read(&s.me), s, advice: None, tab: Tab::Ask, page: Page::Worn, ask: Ask::new(), lore: Lore::new(&cc.egui_ctx), used: Default::default(), ctx: cc.egui_ctx.clone(), shelf: Shelf::new(), rates: Keeper::new(), convert: String::new(), written: Written::load(), keys, window: handle(cc), light, status: Default::default(),
+            goal: read(&s.goal), me: read(&s.me), s, advice: None, tab: Tab::Ask, page: Page::Worn, ask: Ask::new(), lore: Lore::new(&cc.egui_ctx), used: Default::default(), ctx: cc.egui_ctx.clone(), shelf: Shelf::new(), rates: Keeper::new(), convert: String::new(), written: Written::load(), keys, window: handle(cc), light, scaling: 0, trimmed: None, fitted: false, status: Default::default(),
             paste: String::new(), waiting: false, download: None,
         };
+        app.scaling = app.s.scale;
         app.update_advice();
         if !lettered { app.fail(format!("Couldn't use the font {}. It may have been moved or damaged.", skin::font_name(&app.s.font))); }
         app
@@ -169,6 +181,23 @@ impl App {
     }
 }
 
+/// Where a window goes and how large it can be, so that all of it is on the screen. In pixels.
+fn placed(at: [i32; 2], size: [f32; 2], screen: [i32; 4]) -> ([f32; 2], [f32; 2]) {
+    let given = [0, 1].map(|i| size[i].min((screen[i + 2] - screen[i]) as f32).round());
+    ([0, 1].map(|i| (at[i] as f32).min(screen[i + 2] as f32 - given[i]).max(screen[i] as f32)), given)
+}
+
+#[cfg(test)]
+#[test]
+fn a_scaled_window_stays_on_its_screen() {
+    let screen = [0, 0, 1920, 1040];
+    assert_eq!(placed([24, 90], [490.0, 700.0], screen), ([24.0, 90.0], [490.0, 700.0]));
+    assert_eq!(placed([24, 90], [784.0, 1120.0], screen), ([24.0, 0.0], [784.0, 1040.0]));
+    assert_eq!(placed([1500, 300], [784.0, 900.0], screen), ([1136.0, 140.0], [784.0, 900.0]));
+    // A second screen, to the left of the first
+    assert_eq!(placed([-1900, 50], [784.0, 900.0], [-1920, 0, 0, 1080]), ([-1900.0, 50.0], [784.0, 900.0]));
+}
+
 /// The computer's own date and time, for "read on".
 pub fn now() -> String {
     #[cfg(windows)]
@@ -201,6 +230,7 @@ impl eframe::App for App {
     fn clear_color(&self, _: &egui::Visuals) -> [f32; 4] { [0.0; 4] }
 
     fn update(&mut self, ctx: &egui::Context, _: &mut eframe::Frame) {
+        if !std::mem::replace(&mut self.fitted, true) && self.s.scale != 100 { self.fit(ctx, 1.0); }
         while let Ok(e) = self.keys.events.try_recv() {
             match e {
                 Event::Refresh(clip) => self.refresh(clip),
@@ -337,6 +367,43 @@ impl App {
     }
 
     /// How often the window draws, and how often its light and blur look at the screen. True when there is something to save.
+    /// Gives the window the size it should have after its scale changed by `by`, as far as its screen has room.
+    fn fit(&mut self, ctx: &egui::Context, by: f32) {
+        let (scale, dpi) = (self.s.scale as f32 / 100.0, ctx.pixels_per_point());
+        // The new scale counts from the next frame on, and these from the end of this one
+        let least = LEAST.map(|x| x * scale / ctx.zoom_factor());
+        let Some((now, screen)) = keys::place(self.window) else {
+            ctx.send_viewport_cmd(egui::ViewportCommand::MinInnerSize(least.into()));
+            return ctx.send_viewport_cmd(egui::ViewportCommand::InnerSize(ctx.content_rect().size() * by));
+        };
+        let size = [0, 1].map(|i| (now[i + 2] - now[i]) as f32);
+        let whole = match self.trimmed { Some((given, whole)) if (0..2).all(|i| (given[i] - size[i]).abs() < 2.0) => whole, _ => size };
+        let wanted = whole.map(|x| x * by);
+        let (at, given) = placed([now[0], now[1]], wanted, screen);
+        self.trimmed = (0..2).any(|i| given[i] < wanted[i] - 1.0).then_some((given, wanted));
+        ctx.send_viewport_cmd(egui::ViewportCommand::MinInnerSize([0, 1].map(|i| least[i].min(given[i] / dpi)).into()));
+        ctx.send_viewport_cmd(egui::ViewportCommand::InnerSize(given.map(|x| x / dpi).into()));
+        if at != [now[0], now[1]].map(|x| x as f32) { ctx.send_viewport_cmd(egui::ViewportCommand::OuterPosition(at.map(|x| x / dpi).into())); }
+    }
+
+    fn setup_scale(&mut self, ui: &mut Ui) {
+        let mut done = false;
+        ui.horizontal(|ui| {
+            const ABOUT: &str = "Makes everything in this window larger or smaller, but for the mouse pointer, which has its own size. It changes when you let go of the slider";
+            ui.label("Interface scale").on_hover_text(ABOUT);
+            let (least, most) = settings::SCALE;
+            let r = ui.add(egui::Slider::new(&mut self.scaling, least..=most).step_by(5.0).suffix("%").update_while_editing(false)).on_hover_text(ABOUT);
+            done = r.drag_stopped() || (r.changed() && !r.dragged());
+            if ui.act_if(self.s.scale != 100, "100%").on_hover_text("Back to the usual size").clicked() { self.scaling = 100; done = true; }
+        });
+        if !done || self.scaling == self.s.scale { return; }
+        let by = self.scaling as f32 / self.s.scale as f32;
+        self.s.scale = self.scaling;
+        self.fit(ui.ctx(), by);
+        ui.ctx().set_zoom_factor(self.s.scale as f32 / 100.0);
+        self.save();
+    }
+
     fn setup_speed(&mut self, ui: &mut Ui) -> bool {
         let mut done = false;
         let seen = self.s.blur || (self.s.light && Skin::named(&self.s.skin).worn());
@@ -372,6 +439,7 @@ impl App {
             skin::wear(ui.ctx(), chosen, &self.s.font);
             self.save();
         }
+        self.setup_scale(ui);
         // The original look has no bumps for light to catch
         if chosen.worn() && ui.checkbox(&mut self.s.light, "Light from the game").on_hover_text("Lights the metal and stone with the colors on your screen just around this window, as they change, and a little with your mouse. While this window shows, it looks at the screen as often as Updates says. The game's policy for tools says once per key press, so turn it on at your own risk. Nothing is saved or sent.").changed() { self.save(); }
         if chosen.worn() && self.s.light && self.s.tune.controls(ui) { self.save(); }

@@ -320,7 +320,8 @@ mod imp {
         // Always the same to egui, so it leaves the pointer alone
         ctx.output_mut(|o| o.cursor_icon = C::Default);
         let dpi = ctx.pixels_per_point();
-        WANTED.set(Some((kind, dpi * size.clamp(SIZES.0, SIZES.1) as f32 / WHOLE, dpi)));
+        // Its size is its own, whatever the scale of the window
+        WANTED.set(Some((kind, dpi / ctx.zoom_factor() * size.clamp(SIZES.0, SIZES.1) as f32 / WHOLE, dpi)));
         LAMPS.set(Light::of(ctx));
         renew(HWND(WINDOW.get() as *mut _));
     }

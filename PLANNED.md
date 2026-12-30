@@ -153,9 +153,10 @@ A place to jot down ideas for later. Nothing here is being built yet. Add a line
 
 ## 8. Setup
 
-- [ ] **Interface scale** in Setup's Look section, in case the window's text and buttons are too big or too small. Asked for on 2026-12-30.
+- [x] **Interface scale** in Setup's Look section, in case the window's text and buttons are too big or too small. Asked for on 2026-12-30.
   - A slider from 70% to 160% in steps of 5, with 100% as it is now, and a button to go back to 100%.
   - It scales everything together: text, buttons, frame, journal and cards. The mouse pointer keeps its own size slider.
   - It takes effect when the slider is let go, so it doesn't move away under the mouse. The window grows or shrinks to match, but never past the edge of the screen.
-  - Test at 70%, 100% and 160% in every skin: text stays sharp, nothing is cut off, and moving and resizing the window still work.
+  - Tested on 2026-12-30 at 70%, 100% and 160% in every tab, in every skin, after a restart, at the screen's corner, and where the screen is too low.
+  - Two small changes came with it: the window can't be made shorter than 500 points (it was 260), because text overlapped there, and Ctrl with + or - no longer zooms, because that wasn't remembered.
 - [x] **Claude usage** in Setup's Claude section: questions and tokens since the program was opened, for Ask and the loremaster, and how much of the plan's limits is used. Asked for and built on 2026-12-30.

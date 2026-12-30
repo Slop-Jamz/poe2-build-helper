@@ -104,6 +104,16 @@ mod imp {
     }
     pub fn hide(h: isize) { unsafe { let _ = ShowWindow(window(h), SW_HIDE); } }
 
+    /// Where the window is and where its screen is, but for the taskbar, as left, top, right and bottom in pixels.
+    pub fn place(h: isize) -> Option<([i32; 4], [i32; 4])> {
+        use windows::Win32::Foundation::RECT;
+        use windows::Win32::Graphics::Gdi::{GetMonitorInfoW, MONITOR_DEFAULTTONEAREST, MONITORINFO, MonitorFromWindow};
+        let side = |r: RECT| [r.left, r.top, r.right, r.bottom];
+        let (mut r, mut m) = (RECT::default(), MONITORINFO { cbSize: size_of::<MONITORINFO>() as u32, ..Default::default() });
+        unsafe { GetWindowRect(window(h), &mut r).ok()?; GetMonitorInfoW(MonitorFromWindow(window(h), MONITOR_DEFAULTTONEAREST), &mut m).ok().ok()?; }
+        Some((side(r), side(m.rcWork)))
+    }
+
     fn clipboard() -> Option<String> {
         unsafe {
             // Another program may be holding it for a moment
@@ -139,6 +149,7 @@ mod imp {
         pub fn hide(&self) {}
     }
     pub fn open_page(_: &str) -> bool { false }
+    pub fn place(_: isize) -> Option<([i32; 4], [i32; 4])> { None }
 }
 
-pub use imp::{Keys, open_page};
+pub use imp::{Keys, open_page, place};

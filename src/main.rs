@@ -59,11 +59,13 @@ impl<A: ApplicationHandler<UserEvent>> ApplicationHandler<UserEvent> for Quiet<A
 }
 
 fn main() -> eframe::Result {
+    let s = settings::load();
+    let scale = s.scale as f32 / 100.0;
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_title("PoE 2 Build Helper")
-            .with_inner_size(skin::Skin::named(&settings::load().skin).size())
-            .with_min_inner_size([340.0, 260.0])
+            .with_inner_size(skin::Skin::named(&s.skin).size().map(|x| x * scale))
+            .with_min_inner_size(app::LEAST.map(|x| x * scale))
             .with_position([24.0, 90.0])
             .with_decorations(false)
             .with_transparent(true)
