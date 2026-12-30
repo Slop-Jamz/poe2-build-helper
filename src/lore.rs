@@ -80,6 +80,12 @@ impl Notes {
 /// For comparing: small letters, and one kind of apostrophe.
 fn flat(t: &str) -> String { t.to_lowercase().replace('’', "'") }
 
+/// The book's code for an area. The game splits some into parts, as in G4_8a and G4_8b.
+fn whole(code: String) -> String {
+    let part = |a: &str| code.strip_prefix(a).is_some_and(|r| r.is_empty() || r.starts_with('_') || r.starts_with(|c: char| c.is_ascii_lowercase()));
+    BOOK.areas.iter().map(|a| &a.0).filter(|a| part(a)).max_by_key(|a| a.len()).cloned().unwrap_or(code)
+}
+
 /// The act of an area's code, as in G2_town.
 fn act(code: &str) -> Option<u32> { code.strip_prefix('G')?.split_once('_')?.0.parse().ok() }
 
@@ -118,7 +124,7 @@ impl Known {
     /// Adds areas and returns the names of the cards that opened or grew.
     pub fn enter(&mut self, codes: impl IntoIterator<Item = String>) -> Vec<&'static str> {
         let before: Vec<Option<&Stage>> = BOOK.cards.iter().map(|c| self.stage(c)).collect();
-        self.seen.extend(codes.into_iter().filter(|c| act(c).is_some()));
+        self.seen.extend(codes.into_iter().filter(|c| act(c).is_some()).map(whole));
         let grown: Vec<&'static Card> = BOOK.cards.iter().zip(before).filter(|(c, was)| self.stage(c).map(std::ptr::from_ref) != was.map(std::ptr::from_ref)).map(|(c, _)| c).collect();
         self.fresh.extend(grown.iter().map(|c| c.id.clone()));
         grown.iter().map(|c| c.name.as_str()).collect()
@@ -304,7 +310,7 @@ mod tests {
 
     #[test]
     fn the_book_is_whole() {
-        assert!(BOOK.cards.len() > 50 && BOOK.hidden.len() > 100);
+        assert!(BOOK.cards.len() > 130 && BOOK.hidden.len() > 100);
         let codes: BTreeSet<&str> = BOOK.areas.iter().map(|a| a.0.as_str()).collect();
         for c in &BOOK.cards {
             assert!(!c.stages.is_empty() && c.stages.iter().all(|s| !s.at.is_empty() && s.at.iter().all(|a| codes.contains(a.as_str()))), "{}", c.id);
@@ -345,6 +351,16 @@ mod tests {
         assert!(!k.leaks("Who is Una?", "**Una** is a singer in Clearfell, who fled Count Geonor's soldiers."));
         assert!(k.leaks("What next?", &format!("Then comes {}.", BOOK.hidden[7])));
         assert!(!upto(16).leaks("Who is she?", "That would be Countess Oriana."));
+    }
+
+    #[test]
+    fn parts_of_an_area_open_the_whole() {
+        for (part, area) in [("G4_8b", "G4_8"), ("G3_10_Airlock", "G3_10"), ("G2_12_1", "G2_12"), ("G1_13_1", "G1_13_1"), ("G1_10", "G1_10"), ("G3_14", "G3_14"), ("G4_11_1a", "G4_11_1")] { assert_eq!(whole(part.into()), area); }
+        // Each area can be reached, and going through all of them leaves nothing locked but names that no card has
+        let mut k = Known::default();
+        for a in &BOOK.areas { k.enter([a.0.clone()]); assert_eq!(BOOK.areas[k.furthest().unwrap()].0, a.0); }
+        assert_eq!(k.open().len(), BOOK.cards.len());
+        assert!(k.locked().iter().all(|l| BOOK.hidden.iter().any(|h| h == l)));
     }
 
     #[test]
