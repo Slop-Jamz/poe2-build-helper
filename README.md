@@ -16,7 +16,7 @@ A small window over Path of Exile 2 where you ask Claude about your own characte
 | F8 | Shows or hides the window |
 | F9 | Adds the screenshot you copied with Win+Shift+S to your question |
 
-- **Ask:** type a question or press one of the quick ones. Claude is told your gear, skills, passives, currency, notes and guide progress. It can search the web and nothing else on your computer.
+- **Ask:** type a question or press one of the quick ones. Claude is told your gear, skills, totals and what changed since the last read, passives, currency, notes and guide progress. It can search the web and nothing else on your computer.
 - **Guides:** the endgame trees come with it. Paste your own, or press **Save as guide** under an answer.
 - **Build:** optional. Load a build from a Path of Building code, a `.build` file, or a Maxroll, pobb.in or pob.codes link to see what separates your character from it.
 

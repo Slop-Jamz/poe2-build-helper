@@ -8,12 +8,16 @@ use eframe::egui::{self, Color32, Key, RichText, Ui};
 use egui_commonmark::{CommonMarkCache, CommonMarkViewer};
 
 const MAX_SHOTS: usize = 6;
-const QUICK: [(&str, &str); 4] = [
+const QUICK: [(&str, &str); 5] = [
     ("What next?", "Look at my character as it is now. What should I do next, in order? Give me the top three things."),
-    ("Spend my currency", "What is the best upgrade I can buy with the currency I have? Give me the exact trade filters."),
+    ("How do I look?", "I updated my character. How does it look now, what changed, and what should I fix next?"),
+    ("Spend my currency", "What should I buy with the currency I have? Check for free upgrades first, then give me the exact trade filters."),
     ("What to farm?", "What should I farm next with this character, and how should I set up the maps?"),
     ("Next tree points", "Which endgame tree points should I take next, going by my guide progress?"),
 ];
+
+/// What a screenshot with no question asks.
+const COMPARE: &str = "Which of these is best for my character, and is it worth buying over what I have?";
 
 pub struct Ask {
     pub chat: Chat,
@@ -93,7 +97,7 @@ impl App {
         if self.ask.running.is_some() { return; }
         let text = match text.trim() {
             "" if self.ask.shots.is_empty() => return,
-            "" => "Which of these is best for my character, and is it better than what I have?".to_string(),
+            "" => COMPARE.to_string(),
             t => t.to_string(),
         };
         let state = self.state();
@@ -127,6 +131,7 @@ impl App {
                 ui.horizontal(|ui| {
                     let n = self.ask.shots.len();
                     ui.label(RichText::new(format!("{n} screenshot{} ready to send", if n == 1 { "" } else { "s" })).color(GOOD));
+                    if !busy && ui.small_button("Which is best?").on_hover_text(COMPARE).clicked() { self.send(&ctx, COMPARE.into()); }
                     if ui.small_button("Clear").clicked() { self.ask.shots.clear(); }
                 });
             }

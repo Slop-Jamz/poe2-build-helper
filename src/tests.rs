@@ -217,5 +217,17 @@ mod chatting {
         let s = crate::settings::Settings { currency: "9 div".into(), notes: "Keep Lavianga's Spirits".into(), ..Default::default() };
         let t = chat::state(Some(&me), None, &s, "Atlas: 3\n");
         for want in ["Level 79 Deadeye", "Gale Branch, Obliterator Bow [+3 to Level]", "CURRENCY: 9 div", "Lavianga", "Atlas: 3"] { assert!(t.contains(want), "{want} missing in {t}"); }
+        assert!(!t.contains("Totals"), "{t}");
+    }
+
+    #[test]
+    fn claude_sees_what_changed() {
+        let read = |life: u32, chaos: u32| super::xml(79, &super::ranger(40), &[], "", "").replace(r#"ascendClassName="Deadeye"/>"#,
+            &format!(r#"ascendClassName="Deadeye"><PlayerStat stat="Life" value="{life}"/><PlayerStat stat="ChaosResist" value="{chaos}"/><PlayerStat stat="Armour" value="0"/><PlayerStat stat="Mana" value="nan"/><PlayerStat stat="Evasion" value="16115.4"/></Build>"#));
+        let now = crate::build::parse(&read(2035, 0)).unwrap();
+        let s = crate::settings::Settings { before: super::code(&read(1605, 5)), before_when: "19:02".into(), ..Default::default() };
+        let t = chat::state(Some(&now), None, &s, "");
+        assert!(t.contains("differs): Life 2035, Evasion 16115, Chaos resistance % 0\n"), "{t}");
+        assert!(t.contains("Totals before that, read 19:02: Life 1605, Evasion 16115, Chaos resistance % 5\n"), "{t}");
     }
 }

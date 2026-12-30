@@ -17,6 +17,8 @@ pub struct Build {
     pub gear: Vec<GearSet>,
     /// Which of each the author left selected.
     pub active: (usize, usize, usize),
+    /// Totals Path of Building had worked out when it made the code, such as Life. Often empty.
+    pub stats: BTreeMap<String, f64>,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -95,6 +97,7 @@ fn parse_xml(xml: &str) -> Result<Build, String> {
     if let Some(n) = children(root, "Build").next() {
         b.level = num(n, "level");
         b.ascendancy = tree().ascendancy(n.attribute("ascendClassName").unwrap_or(""));
+        b.stats = children(n, "PlayerStat").filter_map(|s| Some((s.attribute("stat")?.to_string(), s.attribute("value")?.parse().ok().filter(|v: &f64| v.is_finite())?))).collect();
     }
 
     if let Some(t) = children(root, "Tree").next() {

@@ -14,6 +14,9 @@ pub struct Settings {
     pub pick: (usize, usize, usize),
     /// The character, as last copied from poe.ninja.
     pub me: String,
+    /// The character before that, so Claude can say what changed.
+    pub before: String,
+    pub before_when: String,
     pub refresh_key: String,
     pub hide_key: String,
     pub shot_key: String,
@@ -31,7 +34,7 @@ pub struct Settings {
 
 impl Default for Settings {
     fn default() -> Self {
-        Settings { profile: String::new(), goal: String::new(), goal_name: String::new(), pick: (0, 0, 0), me: String::new(), refresh_key: "F7".into(), hide_key: "F8".into(), shot_key: "F9".into(), me_when: String::new(), currency: String::new(), notes: String::new(), model: String::new(), ticked: BTreeSet::new() }
+        Settings { profile: String::new(), goal: String::new(), goal_name: String::new(), pick: (0, 0, 0), me: String::new(), before: String::new(), before_when: String::new(), refresh_key: "F7".into(), hide_key: "F8".into(), shot_key: "F9".into(), me_when: String::new(), currency: String::new(), notes: String::new(), model: String::new(), ticked: BTreeSet::new() }
     }
 }
 

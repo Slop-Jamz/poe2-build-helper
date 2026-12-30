@@ -95,7 +95,10 @@ impl App {
                 let level = if b.level > 0 { format!("level {} ", b.level) } else { String::new() };
                 self.say(format!("Read your {level}{}.", if b.ascendancy.is_empty() { "character" } else { &b.ascendancy }));
                 self.me = Some(b);
-                self.s.me = text;
+                if self.s.me != text {
+                    self.s.before = std::mem::replace(&mut self.s.me, text);
+                    self.s.before_when = std::mem::take(&mut self.s.me_when);
+                }
                 self.s.me_when = now();
                 self.save();
                 self.update_advice();
