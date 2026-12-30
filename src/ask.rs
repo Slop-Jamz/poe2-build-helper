@@ -129,7 +129,8 @@ impl App {
             _ => String::new(),
         };
         let about = [("game_state", self.state()), ("build_guide", self.written.describe(&self.s.guide_url)), ("exchange_rates", self.rates.rates.describe())];
-        let wake = { let ctx = ctx.clone(); move || ctx.request_repaint() };
+        // A few frames a second are plenty, and every one costs the game a little
+        let wake = { let ctx = ctx.clone(); move || ctx.request_repaint_after(std::time::Duration::from_millis(200)) };
         match self.ask.chat.ask(&text, &aside, &about, &self.ask.shots, &self.s.model, wake) {
             Ok(r) => {
                 self.ask.running = Some(r);
@@ -228,7 +229,7 @@ impl App {
             }
             if busy {
                 if !self.ask.answer.is_empty() { CommonMarkViewer::new().show(ui, &mut self.ask.md, &self.ask.answer); }
-                if !self.ask.doing.is_empty() { ui.horizontal(|ui| { ui.spinner(); ui.label(RichText::new(self.ask.doing).color(DIM)); }); }
+                if !self.ask.doing.is_empty() { ui.label(RichText::new(self.ask.doing).color(GOLD)); }
             }
         });
         if let Some(t) = keep { self.keep(&t); }
@@ -245,7 +246,7 @@ impl App {
         self.rates.freshen(&self.s.profile, { let ctx = ui.ctx().clone(); move || ctx.request_repaint() });
         let r = &self.rates.rates;
         if !self.rates.error.is_empty() { ui.label(RichText::new(&self.rates.error).color(WARN)); }
-        if r.prices.is_empty() { if self.rates.busy() { ui.horizontal(|ui| { ui.spinner(); ui.label("Getting prices…"); }); } return; }
+        if r.prices.is_empty() { if self.rates.busy() { ui.label("Getting prices…"); } return; }
         ui.label(RichText::new(r.headline().unwrap_or_default()).color(GOLD).strong());
         ui.horizontal(|ui| {
             ui.label("Worth of");
