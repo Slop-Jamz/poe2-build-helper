@@ -110,13 +110,13 @@ A place to jot down ideas for later. Nothing here is being built yet. Add a line
 
 ### New features
 
-- [ ] **Answers appear as if they are being written.** Asked for on 2026-12-30.
+- [x] **Answers appear as if they are being written.** Asked for on 2026-12-30. Built the same day.
   - Always well ahead of reading speed: about 40 words a second, so a usual answer is all there in 2 to 3 seconds, and a long one takes no longer than 4.
   - The words fade in softly from the first line down, and lines never move once they are there.
   - A click on the answer shows the rest at once.
   - It starts only when the whole answer has been checked for locked names, so nothing locked can flash by.
   - Only new answers do it, not old ones when the tab is opened again. Cards and the journal open at once.
-  - Test: time it with a short and a long answer, and check that blue words work as soon as they show.
+  - Timed: one word 0.3 seconds, 88 words 2.5, very long ones under 4. A long answer starts at its beginning, and scrolling shows the rest at once too.
 
 ### Setup
 

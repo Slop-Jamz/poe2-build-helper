@@ -3,6 +3,7 @@
 use crate::app::{App, DIM, GOLD, TEXT, Tab, heading};
 use crate::chat::{Chat, Event, Message, Running, Voice};
 use crate::lore::{BOOK, Kind, Known, Watch, log_file, mid};
+use crate::quill::Quill;
 use crate::skin::{self, Worn};
 use eframe::egui::{self, Color32, Key, RichText, Ui, vec2};
 use egui_commonmark::{CommonMarkCache, CommonMarkViewer};
@@ -39,6 +40,10 @@ pub struct Lore {
     draft: String,
     running: Option<Running>,
     retried: bool,
+    /// The last answer, while it is being written.
+    quill: Option<Quill>,
+    /// The chat goes to its end in the next frame.
+    to_end: bool,
     /// The messages with their links, for as many messages and areas as these.
     shown: (usize, usize, Vec<String>),
     md: CommonMarkCache,
@@ -52,7 +57,7 @@ pub struct Lore {
 impl Lore {
     pub fn new(ctx: &egui::Context) -> Lore {
         let known = Known::load();
-        let mut l = Lore { first: known.seen.is_empty(), known, watch: None, page: Page::Master, chat: Chat::load(&LOREMASTER), draft: String::new(), running: None, retried: false, shown: Default::default(), md: CommonMarkCache::default(), cards: vec![], kind: None, entry: None, further: false };
+        let mut l = Lore { first: known.seen.is_empty(), known, watch: None, page: Page::Master, chat: Chat::load(&LOREMASTER), draft: String::new(), running: None, retried: false, quill: None, to_end: true, shown: Default::default(), md: CommonMarkCache::default(), cards: vec![], kind: None, entry: None, further: false };
         l.follow(ctx);
         l.hook();
         l
@@ -80,7 +85,7 @@ impl Lore {
     }
 
     /// A new chat, for when the old one knows too much.
-    fn forget(&mut self) { self.running = None; self.chat = Chat::default(); self.shown.0 = usize::MAX; }
+    fn forget(&mut self) { self.running = None; self.retried = false; self.quill = None; self.chat = Chat::default(); self.shown.0 = usize::MAX; }
 }
 
 /// Ink on paper instead of the skin's plates.
@@ -108,6 +113,8 @@ impl App {
                     self.lore.running = None;
                     // The second question isn't the player's
                     if self.lore.retried { self.lore.chat.messages.pop(); }
+                    // The answer takes the place of that question, so the number of messages stays the same
+                    self.lore.shown.0 = usize::MAX;
                     match r {
                         Ok(t) => {
                             let asked = self.lore.chat.messages.last().map_or(String::new(), |m| m.text.clone());
@@ -115,6 +122,7 @@ impl App {
                             if leaks && !self.lore.retried { self.lore.retried = true; self.tell(AGAIN); if self.lore.running.is_some() { continue; } }
                             let text = if leaks { NOTHING.into() } else { t };
                             self.lore.chat.messages.push(Message { mine: false, text, shots: 0, pages: vec![] });
+                            self.lore.quill = Some(Quill::default());
                         }
                         Err(e) => {
                             if let Some(m) = self.lore.chat.messages.pop() && self.lore.draft.is_empty() { self.lore.draft = m.text; }
@@ -148,6 +156,8 @@ impl App {
         self.lore.page = Page::Master;
         self.lore.cards.clear();
         self.lore.retried = false;
+        self.lore.quill = None;
+        self.lore.to_end = true;
         self.say("");
         self.tell(text);
         if self.lore.running.is_some() { self.lore.draft.clear(); } else { self.lore.draft = text.into(); }
@@ -224,7 +234,9 @@ impl App {
             self.lore.shown = (messages, areas, self.lore.chat.messages.iter().map(|m| if m.mine { m.text.clone() } else { self.lore.known.linked(&m.text, "") }).collect());
         }
         let (mut open, mut ask) = (None, None);
-        egui::ScrollArea::vertical().auto_shrink(false).id_salt("lore chat").stick_to_bottom(true).show(ui, |ui| {
+        let mut quill = self.lore.quill.take();
+        let mut wrote = false;
+        let area = egui::ScrollArea::vertical().auto_shrink(false).id_salt("lore chat").show(ui, |ui| {
             skin::plain_links(ui, TEXT, skin::BLUE);
             if messages == 0 {
                 heading(ui, "Ask the loremaster");
@@ -239,16 +251,45 @@ impl App {
                 });
             }
             let shown = std::mem::take(&mut self.lore.shown.2);
+            let mut asked = egui::Rect::NOTHING;
             for (i, t) in shown.iter().enumerate() {
                 // What was asked a second time isn't shown
                 if self.lore.retried && i + 1 == shown.len() { break; }
-                if self.lore.chat.messages[i].mine { skin::card(ui, true, |ui| { ui.label(t); }); }
-                else { ui.push_id(i, |ui| if let Some(id) = self.lore.read(ui, t) { open = Some(id); }); }
+                if self.lore.chat.messages[i].mine {
+                    let top = ui.cursor().min;
+                    skin::card(ui, true, |ui| { ui.label(t); });
+                    asked = egui::Rect::from_min_max(top, ui.cursor().min);
+                }
+                else {
+                    let from = ui.ctx().graphics_mut(|g| g.entry(ui.layer_id()).next_idx());
+                    let r = ui.push_id(i, |ui| self.lore.read(ui, t));
+                    let mut clicked = r.inner;
+                    if i + 1 == shown.len() && let Some(q) = &mut quill {
+                        let ctx = ui.ctx().clone();
+                        let at = ctx.input(|i| i.pointer.latest_pos()).filter(|p| r.response.rect.contains(*p) && ui.clip_rect().contains(*p) && ctx.layer_id_at(*p) == Some(ui.layer_id()));
+                        let (whole, seen) = q.write(&ctx, ui.layer_id(), from, at);
+                        // A word that isn't there yet can't be clicked
+                        if !seen { clicked = None; ctx.set_cursor_icon(egui::CursorIcon::Default); }
+                        wrote = whole || (at.is_some() && ctx.input(|i| i.pointer.primary_clicked()));
+                        // The answer is read from its start, however long it is
+                        if q.scrolled.is_none() { ui.scroll_to_rect_animation(asked.union(r.response.rect), Some(egui::Align::Min), egui::style::ScrollAnimation::none()); }
+                        ctx.request_repaint();
+                    }
+                    if clicked.is_some() { open = clicked; }
+                }
                 ui.add_space(6.0);
             }
             self.lore.shown.2 = shown;
             if busy { ui.label(RichText::new("Turning the pages…").color(GOLD)); }
+            if std::mem::take(&mut self.lore.to_end) { ui.scroll_to_cursor_animation(Some(egui::Align::Max), egui::style::ScrollAnimation::none()); }
         });
+        // Scrolling away shows the rest at once, as a click does
+        if let Some(q) = &mut quill {
+            let y = area.state.offset.y;
+            wrote |= q.scrolled.is_some_and(|was| (was - y).abs() > 1.0);
+            q.scrolled = Some(y);
+        }
+        if !wrote && self.lore.quill.is_none() { self.lore.quill = quill; }
         if let Some(id) = open { self.lore.cards = vec![id]; }
         if let Some(q) = ask { self.ask_lore(&q); }
     }

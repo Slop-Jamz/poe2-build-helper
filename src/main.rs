@@ -11,6 +11,7 @@ mod guides;
 mod keys;
 mod light;
 mod lore;
+mod quill;
 mod rates;
 mod settings;
 mod shadow;
