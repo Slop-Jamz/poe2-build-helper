@@ -1,19 +1,30 @@
 # PoE 2 Build Helper
 
-A small window over Path of Exile 2 that compares your character with a build you follow and shows what to do next: passives, gems and gear.
+A small window over Path of Exile 2 where you ask Claude about your own character: what to do next, what to buy with your currency, what to farm, and which of these items is best. It also keeps your guides open in game, with steps you can tick off.
+
+## Setting it up
+
+1. Run `poe2-build-helper.exe` (Windows 10 or 11) and put the game in Windowed Fullscreen.
+2. The chat uses [Claude Code](https://code.claude.com/docs/en/setup) with your own Claude plan, so there is no API key. If it isn't installed, **Setup** shows how.
+3. In **Setup**, paste the address of your character's page on poe.ninja, and write any notes Claude should always know.
 
 ## Using it
 
-1. Run `poe2-build-helper.exe` (Windows 10 or 11) and put the game in Windowed Fullscreen.
-2. In **Setup**, load a build: a Path of Building code, a Build Planner (`.build`) file, or a Maxroll, pobb.in or pob.codes link. On other sites, copy the Path of Building code.
-3. Paste the address of your character's page on poe.ninja.
-4. Press **F7** to open that page. Refresh your character there, copy its Path of Building code, and press **F7** again.
+| Key | What it does |
+|---|---|
+| F7 | Opens your poe.ninja page. Refresh there, copy the Path of Building code, and press F7 again |
+| F8 | Shows or hides the window |
+| F9 | Adds the screenshot you copied with Win+Shift+S to your question |
 
-**F8** shows and hides the window. Both keys can be changed.
+- **Ask:** type a question or press one of the quick ones. Claude is told your gear, skills, passives, currency, notes and guide progress. It can search the web and nothing else on your computer.
+- **Guides:** the endgame trees come with it. Paste your own, or press **Save as guide** under an answer.
+- **Build:** optional. Load a build from a Path of Building code, a `.build` file, or a Maxroll, pobb.in or pob.codes link to see what separates your character from it.
+
+The keys can be changed in **Setup**.
 
 ## What it does and doesn't touch
 
-It reads the clipboard once for each press of the refresh key. It never reads or changes the game, sends it input, or refreshes poe.ninja for you. Settings are in `%APPDATA%\poe2-build-helper`.
+It reads the clipboard once for each press of a key or button. It never reads or changes the game, sends it input, or refreshes poe.ninja for you. Your settings, chat and guides are in `%APPDATA%\poe2-build-helper`. Your questions and screenshots go to Claude.
 
 ## Building it
 

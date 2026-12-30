@@ -1,8 +1,11 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 mod app;
+mod ask;
 mod build;
+mod chat;
 mod compare;
 mod data;
+mod guides;
 mod keys;
 mod settings;
 #[cfg(test)]
@@ -14,7 +17,7 @@ fn main() -> eframe::Result {
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_title("PoE 2 Build Helper")
-            .with_inner_size([430.0, 620.0])
+            .with_inner_size([460.0, 660.0])
             .with_min_inner_size([340.0, 260.0])
             .with_position([24.0, 90.0])
             .with_decorations(false)

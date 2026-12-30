@@ -1,6 +1,6 @@
 //! Hotkeys that work while the game has the keyboard, the clipboard, and the window itself.
 //!
-//! The clipboard is read once for each press of the refresh key and at no other time, which is
+//! The clipboard is read once for each press of the refresh or screenshot key and at no other time, which is
 //! what the game's rules for tools ask. Nothing here touches the game or sends it any input.
 
 pub const KEYS: [&str; 16] = ["F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "Ctrl+F5", "Ctrl+F6", "Ctrl+F7", "Ctrl+F8", "Ctrl+F9"];
@@ -10,8 +10,16 @@ pub const KEYS: [&str; 16] = ["F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F
 pub enum Event {
     /// The refresh key, with the text on the clipboard.
     Refresh(Option<String>),
+    /// The screenshot key, with the picture on the clipboard as a JPEG.
+    Shot(Option<Vec<u8>>),
     /// A key another program already has.
     Taken(String),
+}
+
+/// The picture on the clipboard, ready to send.
+pub fn picture() -> Option<Vec<u8>> {
+    let i = arboard::Clipboard::new().ok()?.get_image().ok()?;
+    crate::chat::shot(i.width, i.height, i.bytes.into_owned())
 }
 
 #[cfg(windows)]
@@ -31,17 +39,18 @@ mod imp {
     const REBIND: u32 = WM_APP + 1;
     const REFRESH: i32 = 1;
     const HIDE: i32 = 2;
+    const SHOT: i32 = 3;
 
-    pub struct Keys { thread: u32, binds: Sender<(String, String)>, pub events: Receiver<Event>, window: isize }
+    pub struct Keys { thread: u32, binds: Sender<[String; 3]>, pub events: Receiver<Event>, window: isize }
 
     fn window(h: isize) -> HWND { HWND(h as *mut _) }
 
     impl Keys {
-        pub fn start(h: isize, refresh: &str, hide: &str, wake: impl Fn() + Send + 'static) -> Keys {
+        pub fn start(h: isize, all: [&str; 3], wake: impl Fn() + Send + 'static) -> Keys {
             let (tx, events) = channel();
-            let (binds, new_binds) = channel::<(String, String)>();
+            let (binds, new_binds) = channel::<[String; 3]>();
             let (id_tx, id_rx) = channel();
-            binds.send((refresh.into(), hide.into())).ok();
+            binds.send(all.map(String::from)).ok();
             std::thread::spawn(move || unsafe {
                 let mut msg = MSG::default();
                 // Makes the message queue, so REBIND can't arrive before there is one
@@ -53,6 +62,7 @@ mod imp {
                     match (msg.message, msg.wParam.0 as i32) {
                         (REBIND, _) => bind(&new_binds, &tx),
                         (WM_HOTKEY, REFRESH) => { tx.send(Event::Refresh(clipboard())).ok(); show(h); }
+                        (WM_HOTKEY, SHOT) => { tx.send(Event::Shot(super::picture())).ok(); show(h); }
                         (WM_HOTKEY, HIDE) => if IsWindowVisible(window(h)).as_bool() { super::imp::hide(h) } else { show(h) },
                         _ => continue,
                     }
@@ -61,16 +71,16 @@ mod imp {
             });
             Keys { thread: id_rx.recv().unwrap_or(0), binds, events, window: h }
         }
-        pub fn rebind(&self, refresh: &str, hide: &str) {
-            self.binds.send((refresh.into(), hide.into())).ok();
+        pub fn rebind(&self, all: [&str; 3]) {
+            self.binds.send(all.map(String::from)).ok();
             unsafe { let _ = PostThreadMessageW(self.thread, REBIND, WPARAM(0), LPARAM(0)); }
         }
         pub fn hide(&self) { hide(self.window); }
     }
 
-    unsafe fn bind(binds: &Receiver<(String, String)>, tx: &Sender<Event>) {
-        let Some((refresh, hide)) = binds.try_iter().last() else { return };
-        for (id, key) in [(REFRESH, refresh), (HIDE, hide)] {
+    unsafe fn bind(binds: &Receiver<[String; 3]>, tx: &Sender<Event>) {
+        let Some([refresh, hide, shot]) = binds.try_iter().last() else { return };
+        for (id, key) in [(REFRESH, refresh), (HIDE, hide), (SHOT, shot)] {
             unsafe {
                 let _ = UnregisterHotKey(None, id);
                 let (mods, f) = match key.strip_prefix("Ctrl+") { Some(k) => (MOD_CONTROL, k.to_string()), None => (HOT_KEY_MODIFIERS(0), key.clone()) };
@@ -120,8 +130,8 @@ mod imp {
     use std::sync::mpsc::{Receiver, channel};
     pub struct Keys { pub events: Receiver<Event> }
     impl Keys {
-        pub fn start(_: isize, _: &str, _: &str, _: impl Fn() + Send + 'static) -> Keys { Keys { events: channel().1 } }
-        pub fn rebind(&self, _: &str, _: &str) {}
+        pub fn start(_: isize, _: [&str; 3], _: impl Fn() + Send + 'static) -> Keys { Keys { events: channel().1 } }
+        pub fn rebind(&self, _: [&str; 3]) {}
         pub fn hide(&self) {}
     }
     pub fn open_page(_: &str) -> bool { false }

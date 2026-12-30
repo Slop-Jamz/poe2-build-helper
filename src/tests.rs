@@ -152,3 +152,70 @@ fn bundled_data_loads() {
     assert_eq!(tree().version, "1.0");
     assert!(tree().nodes.len() > 4000 && gem(LA).is_some());
 }
+
+mod chatting {
+    use crate::chat::{self, Event};
+    use crate::guides::{self, Part};
+
+    fn run(stream: &str) -> (Vec<String>, Option<Result<String, String>>, bool) {
+        let (tx, rx) = std::sync::mpsc::channel();
+        let ended = chat::follow(stream.as_bytes(), &tx, &|| {});
+        drop(tx);
+        let (mut seen, mut done) = (vec![], None);
+        for e in rx { match e { Event::Session(s) => seen.push(format!("s:{s}")), Event::Text(t) => seen.push(t), Event::Working(w) => seen.push(format!("w:{w}")), Event::Done(d) => done = Some(d) } }
+        (seen, done, ended)
+    }
+
+    #[test]
+    fn follows_the_stream() {
+        let (seen, done, ended) = run(concat!(
+            r#"{"type":"system","subtype":"init","session_id":"abc"}"#, "\n", "not json\n",
+            r#"{"type":"stream_event","event":{"type":"content_block_delta","delta":{"type":"text_delta","text":"Let me look."}},"parent_tool_use_id":null}"#, "\n",
+            r#"{"type":"stream_event","event":{"type":"content_block_start","content_block":{"type":"tool_use","name":"WebSearch"}}}"#, "\n",
+            r#"{"type":"stream_event","event":{"type":"content_block_delta","delta":{"type":"text_delta","text":"Buy it."}}}"#, "\n",
+            r#"{"type":"result","subtype":"success","is_error":false,"result":"Buy it."}"#, "\n"));
+        assert_eq!(seen, ["s:abc", "Let me look.", "w:Searching the web…", "\n\nBuy it."]);
+        assert_eq!(done, Some(Ok("Buy it.".into())));
+        assert!(ended);
+        assert!(!run("").2);
+    }
+
+    #[test]
+    fn explains_failures() {
+        // As Claude Code 2.1.358 writes it
+        let (_, done, _) = run(r#"{"type":"result","subtype":"success","is_error":true,"result":"Authentication error · Claude Code isn't signed in"}"#);
+        assert!(done.unwrap().unwrap_err().contains("sign in with your Claude account"));
+    }
+
+    #[test]
+    fn the_endgame_guide_has_its_steps() {
+        let g = guides::read(include_str!("../guides/endgame-trees.md"), "", None);
+        assert_eq!(g.title, "Endgame trees");
+        let steps = |s: &str| g.sections.iter().find(|x| x.title == s).unwrap().parts.iter().filter_map(|p| match p { Part::Step(t) => Some(t.clone()), _ => None }).collect::<Vec<_>>();
+        assert_eq!((steps("Atlas").len(), steps("Breach").len(), steps("Genesis").len(), steps("Delirium").len()), (19, 16, 5, 14));
+        assert_eq!(steps("Delirium")[0], "The mirrors... the mirrors!");
+        assert_eq!(steps("Others").len(), 12);
+    }
+
+    #[test]
+    fn plain_text_is_a_guide_too() {
+        let g = guides::read("Do this\n- [ ] one\n- [x] two\nthen rest", "Mine", None);
+        assert_eq!((g.title.as_str(), g.sections.len(), g.sections[0].parts.len()), ("Mine", 1, 4));
+    }
+
+    #[test]
+    fn big_screenshots_shrink() {
+        let jpeg = chat::shot(3840, 2160, vec![90; 3840 * 2160 * 4]).unwrap();
+        let i = image::load_from_memory(&jpeg).unwrap();
+        assert_eq!((i.width(), i.height()), (1900, 1069));
+        assert!(chat::shot(10, 10, vec![0; 3]).is_none());
+    }
+
+    #[test]
+    fn claude_is_told_about_the_character() {
+        let me = crate::build::parse(&super::xml(79, &super::ranger(40), &[], "", "<Item id=\"1\">Rarity: RARE\nGale Branch\nObliterator Bow\nImplicits: 0\n+3 to Level</Item><ItemSet id=\"2\"><Slot name=\"Weapon 1\" itemId=\"1\"/></ItemSet>")).unwrap();
+        let s = crate::settings::Settings { currency: "9 div".into(), notes: "Keep Lavianga's Spirits".into(), ..Default::default() };
+        let t = chat::state(Some(&me), None, &s, "Atlas: 3\n");
+        for want in ["Level 79 Deadeye", "Gale Branch, Obliterator Bow [+3 to Level]", "CURRENCY: 9 div", "Lavianga", "Atlas: 3"] { assert!(t.contains(want), "{want} missing in {t}"); }
+    }
+}

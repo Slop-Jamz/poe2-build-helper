@@ -1,5 +1,7 @@
 //! The overlay window.
+use crate::ask::{Ask, Shelf};
 use crate::build::{self, Build};
+use crate::chat;
 use crate::compare::{self, Advice, GearTip, GemTip, Step};
 use crate::data::{Kind, tree};
 use crate::keys::{self, Event, Keys};
@@ -7,23 +9,29 @@ use crate::settings::{self, Settings};
 use eframe::egui::{self, Color32, RichText, Ui};
 use std::sync::mpsc::{Receiver, channel};
 
-const GOLD: Color32 = Color32::from_rgb(214, 178, 106);
-const DIM: Color32 = Color32::from_rgb(158, 151, 138);
-const TEXT: Color32 = Color32::from_rgb(232, 226, 214);
-const GOOD: Color32 = Color32::from_rgb(140, 196, 126);
-const WARN: Color32 = Color32::from_rgb(232, 142, 96);
+pub const GOLD: Color32 = Color32::from_rgb(214, 178, 106);
+pub const DIM: Color32 = Color32::from_rgb(158, 151, 138);
+pub const TEXT: Color32 = Color32::from_rgb(232, 226, 214);
+pub const GOOD: Color32 = Color32::from_rgb(140, 196, 126);
+pub const WARN: Color32 = Color32::from_rgb(232, 142, 96);
 const BACK: Color32 = Color32::from_rgba_premultiplied(18, 16, 14, 238);
-const CARD: Color32 = Color32::from_rgb(33, 30, 26);
+pub const CARD: Color32 = Color32::from_rgb(33, 30, 26);
 
 #[derive(PartialEq, Clone, Copy)]
-enum Tab { Next, Passives, Gems, Gear, Setup }
+pub enum Tab { Ask, Guides, Build, Setup }
+
+#[derive(PartialEq, Clone, Copy)]
+enum Page { Next, Passives, Gems, Gear }
 
 pub struct App {
-    s: Settings,
+    pub s: Settings,
     goal: Option<Build>,
     me: Option<Build>,
     advice: Option<Advice>,
-    tab: Tab,
+    pub tab: Tab,
+    page: Page,
+    pub ask: Ask,
+    pub shelf: Shelf,
     keys: Keys,
     /// The last thing that happened, and whether it went wrong.
     status: (String, bool),
@@ -38,22 +46,27 @@ impl App {
         style(&cc.egui_ctx);
         let s = settings::load();
         let ctx = cc.egui_ctx.clone();
-        let keys = Keys::start(handle(cc), &s.refresh_key, &s.hide_key, move || ctx.request_repaint());
+        let keys = Keys::start(handle(cc), [&s.refresh_key, &s.hide_key, &s.shot_key], move || ctx.request_repaint());
         let read = |t: &str| (!t.is_empty()).then(|| build::parse(t).ok()).flatten();
         let mut app = App {
-            goal: read(&s.goal), me: read(&s.me), s, advice: None, tab: Tab::Next, keys, status: Default::default(),
+            goal: read(&s.goal), me: read(&s.me), s, advice: None, tab: Tab::Ask, page: Page::Next, ask: Ask::new(), shelf: Shelf::new(), keys, status: Default::default(),
             paste: String::new(), waiting: false, download: None,
         };
-        if app.goal.is_none() || app.me.is_none() { app.tab = Tab::Setup; }
         app.update_advice();
         app
     }
 
-    fn say(&mut self, text: impl Into<String>) { self.status = (text.into(), false); }
-    fn fail(&mut self, text: impl Into<String>) { self.status = (text.into(), true); }
-    fn save(&mut self) { if let Err(e) = settings::save(&self.s) { self.fail(e); } }
+    pub fn say(&mut self, text: impl Into<String>) { self.status = (text.into(), false); }
+    pub fn fail(&mut self, text: impl Into<String>) { self.status = (text.into(), true); }
+    pub fn save(&mut self) { if let Err(e) = settings::save(&self.s) { self.fail(e); } }
     fn update_advice(&mut self) {
         self.advice = match (&self.me, &self.goal) { (Some(m), Some(g)) => Some(compare::advise(m, g, self.s.pick)), _ => None };
+    }
+
+    /// What Claude is told about the game.
+    pub fn state(&self) -> String {
+        let goal = self.advice.as_ref().map(|a| (self.s.goal_name.as_str(), a));
+        chat::state(self.me.as_ref(), goal, &self.s, &self.shelf.progress(&self.s))
     }
 
     /// First press: open the character's page. Next press: read the code copied from it.
@@ -83,9 +96,9 @@ impl App {
                 self.say(format!("Read your {level}{}.", if b.ascendancy.is_empty() { "character" } else { &b.ascendancy }));
                 self.me = Some(b);
                 self.s.me = text;
+                self.s.me_when = now();
                 self.save();
                 self.update_advice();
-                if self.advice.is_some() { self.tab = Tab::Next; }
             }
             Err(e) => self.fail(e),
         }
@@ -121,6 +134,17 @@ impl App {
             self.fail("That link isn't one I can read. Paste the build's Path of Building code instead.");
         } else { self.set_goal(text, "Pasted build".into()); }
     }
+}
+
+/// The computer's own date and time, for "read on".
+fn now() -> String {
+    #[cfg(windows)]
+    {
+        let t = unsafe { windows::Win32::System::SystemInformation::GetLocalTime() };
+        return format!("{}-{:02}-{:02} {:02}:{:02}", t.wYear, t.wMonth, t.wDay, t.wHour, t.wMinute);
+    }
+    #[cfg(not(windows))]
+    String::new()
 }
 
 fn download(url: &str) -> Result<String, String> {
@@ -161,9 +185,11 @@ impl eframe::App for App {
         while let Ok(e) = self.keys.events.try_recv() {
             match e {
                 Event::Refresh(clip) => self.refresh(clip),
+                Event::Shot(s) => self.add_shot(s),
                 Event::Taken(key) => { self.tab = Tab::Setup; self.fail(format!("Another program already uses {key}. Choose a different key.")); }
             }
         }
+        self.hear();
         if let Some((name, result)) = self.download.as_ref().and_then(|(n, rx)| Some((n.clone(), rx.try_recv().ok()?))) {
             self.download = None;
             match result { Ok(code) => self.set_goal(code, name), Err(e) => self.fail(e) }
@@ -175,23 +201,19 @@ impl eframe::App for App {
                 ui.label(RichText::new(&self.status.0).color(if self.status.1 { WARN } else { GOLD }));
             }
             ui.separator();
-            egui::ScrollArea::vertical().auto_shrink(false).id_salt(self.tab as u8).show(ui, |ui| {
-                if self.tab == Tab::Setup { return self.setup(ui); }
-                let Some(a) = &self.advice else {
-                    ui.add_space(8.0);
-                    ui.label("Choose a build and read your character in Setup first.");
-                    return;
-                };
-                match self.tab {
-                    Tab::Next => next(ui, a),
-                    Tab::Passives => passives(ui, a),
-                    Tab::Gems => gems(ui, a),
-                    Tab::Gear => a.gear.iter().for_each(|t| gear(ui, t, true)),
-                    Tab::Setup => {}
-                }
-            });
+            match self.tab {
+                Tab::Ask => self.ask_ui(ui),
+                Tab::Guides => self.guides_ui(ui),
+                Tab::Build => self.build_ui(ui),
+                Tab::Setup => { egui::ScrollArea::vertical().auto_shrink(false).show(ui, |ui| self.setup(ui)); }
+            }
         });
         resize_grip(ctx);
+        // Links in answers open in the browser, and only web pages do
+        ctx.output_mut(|o| o.commands.retain(|c| match c {
+            egui::OutputCommand::OpenUrl(u) => { if u.url.starts_with("https://") || u.url.starts_with("http://") { keys::open_page(&u.url); } false }
+            _ => true,
+        }));
     }
 }
 
@@ -217,14 +239,31 @@ impl App {
         free.set_right(free.right() - 150.0);
         if ui.interact(free, ui.id().with("move"), egui::Sense::drag()).drag_started() { ui.ctx().send_viewport_cmd(egui::ViewportCommand::StartDrag); }
         ui.horizontal(|ui| {
-            for (t, name) in [(Tab::Next, "Next"), (Tab::Passives, "Passives"), (Tab::Gems, "Gems"), (Tab::Gear, "Gear"), (Tab::Setup, "Setup")] {
+            for (t, name) in [(Tab::Ask, "Ask"), (Tab::Guides, "Guides"), (Tab::Build, "Build"), (Tab::Setup, "Setup")] {
                 ui.selectable_value(&mut self.tab, t, name);
             }
         });
     }
 
+    fn build_ui(&mut self, ui: &mut Ui) {
+        ui.horizontal(|ui| for (p, name) in [(Page::Next, "Next"), (Page::Passives, "Passives"), (Page::Gems, "Gems"), (Page::Gear, "Gear")] { ui.selectable_value(&mut self.page, p, name); });
+        egui::ScrollArea::vertical().auto_shrink(false).id_salt(self.page as u8).show(ui, |ui| {
+            let Some(a) = &self.advice else {
+                ui.label("To see what separates your character from a build, load the build and read your character. Setup has both.");
+                return;
+            };
+            match self.page {
+                Page::Next => next(ui, a),
+                Page::Passives => passives(ui, a),
+                Page::Gems => gems(ui, a),
+                Page::Gear => a.gear.iter().for_each(|t| gear(ui, t, true)),
+            }
+        });
+    }
+
     fn setup(&mut self, ui: &mut Ui) {
-        heading(ui, "1. Build to follow");
+        self.setup_claude(ui);
+        heading(ui, "Build to follow (optional)");
         if self.goal.is_some() { ui.label(RichText::new(format!("Following: {}", self.s.goal_name)).color(GOOD)); }
         ui.label(RichText::new("Paste a Path of Building code, the contents of a Build Planner (.build) file, or a Maxroll, pobb.in or pob.codes link.").color(DIM));
         ui.add(egui::TextEdit::multiline(&mut self.paste).desired_rows(2).desired_width(f32::INFINITY).hint_text("Paste here"));
@@ -253,7 +292,7 @@ impl App {
         }
 
         ui.add_space(8.0);
-        heading(ui, "2. Your character");
+        heading(ui, "Your character");
         ui.label(RichText::new("The address of your character's page on poe.ninja.").color(DIM));
         if ui.add(egui::TextEdit::singleline(&mut self.s.profile).desired_width(f32::INFINITY).hint_text("https://poe.ninja/poe2/profile/…/character/…")).lost_focus() {
             self.s.profile = self.s.profile.trim().split(['?', '#']).next().unwrap_or("").trim_end_matches("/passive-tree").to_string();
@@ -263,9 +302,9 @@ impl App {
         ui.label(format!("Press {key} to open that page. Refresh your character there, copy its Path of Building code, and press {key} again."));
 
         ui.add_space(8.0);
-        heading(ui, "3. Keys");
-        let before = (self.s.refresh_key.clone(), self.s.hide_key.clone());
-        for (what, key) in [("Refresh", &mut self.s.refresh_key), ("Show or hide", &mut self.s.hide_key)] {
+        heading(ui, "Keys");
+        let before = [self.s.refresh_key.clone(), self.s.hide_key.clone(), self.s.shot_key.clone()];
+        for (what, key) in [("Refresh", &mut self.s.refresh_key), ("Show or hide", &mut self.s.hide_key), ("Add the copied screenshot", &mut self.s.shot_key)] {
             ui.horizontal(|ui| {
                 egui::ComboBox::from_id_salt(what).width(90.0).selected_text(key.clone()).show_ui(ui, |ui| {
                     for k in keys::KEYS { ui.selectable_value(key, k.to_string(), k); }
@@ -273,11 +312,12 @@ impl App {
                 ui.label(what);
             });
         }
-        if before != (self.s.refresh_key.clone(), self.s.hide_key.clone()) {
-            if self.s.refresh_key == self.s.hide_key {
-                (self.s.refresh_key, self.s.hide_key) = before;
+        let after = [self.s.refresh_key.clone(), self.s.hide_key.clone(), self.s.shot_key.clone()];
+        if before != after {
+            if after[0] == after[1] || after[1] == after[2] || after[0] == after[2] {
+                [self.s.refresh_key, self.s.hide_key, self.s.shot_key] = before;
                 self.fail("Each key can only do one thing.");
-            } else { self.status = Default::default(); self.keys.rebind(&self.s.refresh_key, &self.s.hide_key); self.save(); }
+            } else { self.status = Default::default(); self.keys.rebind([&after[0], &after[1], &after[2]]); self.save(); }
         }
         ui.add_space(10.0);
         ui.label(RichText::new("The game must be in Windowed Fullscreen for this window to show over it.").color(DIM));
@@ -297,8 +337,8 @@ impl App {
     }
 }
 
-fn heading(ui: &mut Ui, t: &str) { ui.label(RichText::new(t).color(GOLD).strong().size(16.0)); }
-fn card(ui: &mut Ui, add: impl FnOnce(&mut Ui)) {
+pub fn heading(ui: &mut Ui, t: &str) { ui.label(RichText::new(t).color(GOLD).strong().size(16.0)); }
+pub fn card(ui: &mut Ui, add: impl FnOnce(&mut Ui)) {
     egui::Frame::new().fill(CARD).corner_radius(4).inner_margin(8).show(ui, |ui| { ui.set_width(ui.available_width()); ui.spacing_mut().item_spacing.y = 3.0; add(ui) });
 }
 
