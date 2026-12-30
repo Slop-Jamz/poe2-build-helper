@@ -28,6 +28,7 @@ What you know:
 - <build_guide> is the web page of the build they follow, and often its text, which they copied version by version. It is the main reference for what to wear, socket, level and take next. Base upgrade, gem and passive advice on it, name the part you used, and pick the version that fits their level and gear. If there is no copied text, read the page yourself before answering about the build. If the page comes back without the part you need, say which part and ask them to add it under Setup, Build guide. If you advise something the guide doesn't, say so and why.
 - <exchange_rates> is what currencies are worth right now. Use it for every conversion instead of searching. It doesn't cover items for sale.
 - The player's notes are standing rules. Follow them over anything a guide says.
+- The newest <game_state> replaces every older one, and everything you or the player said earlier about an item. Before suggesting a change to an item, read its line in the newest one: its runes, quality and mods are what is there now. Never tell them to replace a rune or item that isn't listed there. If they say they changed something that it doesn't show, poe.ninja hadn't updated yet: say so, and go by what they told you.
 - When they say they bought, equipped or socketed something that the game state doesn't show yet, take their word for it and count it in.
 - Path of Exile 2 changes with every patch, and prices change daily. Search the web before you state a price, a drop source, an item's possible modifiers or a passive's effect that you aren't sure of for the current patch. Prefer guides for the current patch and say when a source is older.
 - You can't see the trade site's live listings. Never invent a listing or its price.
@@ -270,8 +271,10 @@ pub fn state(me: Option<&Build>, goal: Option<(&str, &Advice)>, s: &settings::Se
             if let Some(was) = crate::build::parse(&s.before).ok().map(|b| totals(&b)).filter(|w| !w.is_empty() && *w != now) {
                 o += &format!("Totals before that{}: {was}\n", if s.before_when.is_empty() { String::new() } else { format!(", read {}", s.before_when) });
             }
+            let changes = changes(&s.before, b);
+            if !changes.is_empty() { o += &format!("Changed since the read before:\n{changes}"); }
             if let Some(g) = b.gear.get(b.active.2) {
-                o += "Gear:\n";
+                o += "Gear worn now. Anything else mentioned earlier in this chat has been replaced:\n";
                 for (slot, i) in &g.slots { o += &format!("- {slot}: {}\n", item(i)); }
             }
             if let Some(k) = b.skills.get(b.active.1) {
@@ -317,7 +320,34 @@ fn totals(b: &Build) -> String {
     SHOW.iter().filter_map(|(k, name)| b.stats.get(*k).filter(|v| **v != 0.0 || matches!(*k, "ChaosResist" | "SpiritUnreserved")).map(|v| format!("{name} {v:.0}"))).collect::<Vec<_>>().join(", ")
 }
 
-fn item(i: &Item) -> String {
+/// What the player changed between two reads, one per line.
+pub fn changes(before: &str, now: &Build) -> String {
+    let Ok(old) = crate::build::parse(before) else { return String::new() };
+    let (Some(a), Some(b)) = (old.gear.get(old.active.2), now.gear.get(now.active.2)) else { return String::new() };
+    let mut o = String::new();
+    // Jewels are numbered by where they sit, so they are compared as a group
+    let jewel = |s: &str| s.starts_with("Jewel ");
+    for (slot, i) in b.slots.iter().filter(|(s, _)| !jewel(s)) {
+        match a.slots.get(slot) {
+            None => o += &format!("- {slot}: now {}\n", i.title()),
+            Some(w) if w.name != i.name || w.base != i.base => o += &format!("- {slot}: {} replaced {}\n", i.title(), w.title()),
+            Some(w) if w != i => {
+                let gone = |x: &Item, y: &Item| x.mods.iter().chain(&x.facts).filter(|m| !y.mods.contains(m) && !y.facts.contains(m)).cloned().collect::<Vec<_>>().join("; ");
+                let (lost, got) = (gone(w, i), gone(i, w));
+                if !lost.is_empty() || !got.is_empty() { o += &format!("- {slot}, {}: was {}, now {}\n", i.title(), if lost.is_empty() { "without it" } else { &lost }, if got.is_empty() { "without it" } else { &got }); }
+            }
+            _ => {}
+        }
+    }
+    for (slot, w) in a.slots.iter().filter(|(s, _)| !jewel(s) && !b.slots.contains_key(*s)) { o += &format!("- {slot}: {} taken off\n", w.title()); }
+    let of = |g: &crate::build::GearSet| g.slots.iter().filter(|(s, _)| jewel(s)).map(|(_, i)| i.clone()).collect::<Vec<_>>();
+    let (x, y) = (of(a), of(b));
+    for j in y.iter().filter(|j| !x.contains(j)) { o += &format!("- Jewel: {} added\n", j.title()); }
+    for j in x.iter().filter(|j| !y.contains(j)) { o += &format!("- Jewel: {} taken out\n", j.title()); }
+    o
+}
+
+pub fn item(i: &Item) -> String {
     let mut o = i.title();
     if !i.facts.is_empty() { o += &format!(" ({})", i.facts.join(", ")); }
     if !i.mods.is_empty() {

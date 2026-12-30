@@ -273,3 +273,18 @@ fn currency_adds_up() {
     assert_eq!((r.worth(3392.0), r.worth(50.0), r.worth(3.0)), ("8.48 Divine".into(), "2.5 Chaos".into(), "3 Exalted".into()));
     assert_eq!(rates::num(1367731.2), "1,367,731");
 }
+
+#[test]
+fn new_runes_and_jewels_are_noticed() {
+    let code = |rune: &str, line: &str| xml(79, &ranger(5), &[], "", &format!("<Item id=\"1\">Rarity: RARE\nHate Shroud\nCorsair Coat\nSockets: S S\nRune: {rune}\nRune: None\nImplicits: 1\n{{enchant}}{{rune}}{line}\n+7(5-8) to Strength</Item><Item id=\"3\">Rarity: RARE\nArmageddon Shine\nEmerald\nImplicits: 0\n12% increased Attack Damage</Item><ItemSet id=\"2\"><Slot name=\"Body Armour\" itemId=\"1\"/></ItemSet>"))
+        .replace("</Spec>", "<Sockets><Socket nodeId=\"5\" itemId=\"3\"/><Socket nodeId=\"6\" itemId=\"0\"/></Sockets></Spec>");
+    let old = code("Storm Rune", "+36% to Lightning Resistance");
+    let now = build::parse(&code("Body Rune", "+75 to maximum Life")).unwrap();
+    let g = &now.gear[now.active.2].slots;
+    assert_eq!(g["Jewel 1"].name, "Armageddon Shine");
+    assert_eq!(g["Body Armour"].mods, ["+75 to maximum Life", "+7 to Strength"]);
+    let c = crate::chat::changes(&old, &now);
+    assert_eq!(c, "- Body Armour, Hate Shroud, Corsair Coat: was +36% to Lightning Resistance; 2 rune sockets, holding Storm Rune, 1 empty, now +75 to maximum Life; 2 rune sockets, holding Body Rune, 1 empty\n");
+    let s = crate::settings::Settings { before: old, ..Default::default() };
+    assert!(crate::chat::state(Some(&now), None, &s, "").contains(&c));
+}
