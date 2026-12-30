@@ -1079,7 +1079,7 @@
       "G5_14"
      ],
      "about": "Made from a woman's flesh",
-     "text": "Innocence says that the Seed was born of his own mother's flesh, and that her body is immune to Corruption because of it. Whoever eats of her shares that. The Twilight Order used her remains to protect its Saviour."
+     "text": "Innocence says that the Seed was born of his own mother's flesh, and that her body is immune to Corruption because of it. Whoever eats of her shares that for a while. The Twilight Order used her remains to protect its Saviour."
     }
    ]
   },
@@ -1110,7 +1110,7 @@
       "G6_town"
      ],
      "about": "It has swallowed Oriath",
-     "text": "When Lumerius fell, Oriana ordered the Beast released. The world around Oriath has been warped into its image. The Hooded One says that it reflects the desires of its master, and that behind every cataclysm there was a human who meant to control it."
+     "text": "When Lumerius fell, Oriana ordered the Beast released. The world around Oriath has been warped into its image. The Hooded One says that it reflects the desires of its master, and that behind every cataclysm it caused there was a human who meant to control it."
     }
    ]
   },
@@ -1414,7 +1414,7 @@
       "G5_1"
      ],
      "about": "She brought the Maraketh to war",
-     "text": "Asala gathered the clans of the Maraketh and sailed for Oriath, though her people are not at home on the water. She calls it a war for the very soul of Wraeclast."
+     "text": "Asala and the Maraketh sailed for Oriath, though her people are not at home on the water. She calls it a war for the very soul of Wraeclast."
     },
     {
      "at": [
@@ -2507,7 +2507,7 @@
       "G6_5"
      ],
      "about": "A Vaal scientist out of his time",
-     "text": "The Beast held Doryani in a nightmare in which he remade the Vaal as undying machines. It disturbed him to see where his own ambitions led. He admits that he had wanted progress for its own sake, beyond what was necessary."
+     "text": "The Beast held Doryani in a nightmare in which he remade the Vaal as undying machines. It disturbed him to see where his own ambitions led. He admits that he may have wanted progress for its own sake, beyond what was necessary."
     }
    ]
   },
@@ -2665,13 +2665,6 @@
      ],
      "about": "A Kalguuran port",
      "text": "A trading town that the Kalguurans built in Karui waters. It was an outpost for many years before their King gave it a charter. Dannig, a smith, leads it. The local Karui call its people guests, and Tavakai says that their welcome is wearing thin."
-    },
-    {
-     "at": [
-      "G6_1"
-     ],
-     "about": "A Kalguuran port, in ruins",
-     "text": "The town was destroyed when the Beast was let loose. Its runic wards held off the Corruption but not the shockwave. Its people survived, without sickness or madness."
     }
    ]
   },
@@ -2751,7 +2744,7 @@
       "G5_1"
      ],
      "about": "A Chieftain in shame",
-     "text": "The exile brought him back to his senses. He is ashamed of what he did under the fever, and has promised to pay for it until his last breath. The Karui sail to Oriath at his word."
+     "text": "The exile defeated him, and the Hooded One cured his fever with the Weapon. He is ashamed of what he did, and has promised to pay for it until his last breath. The Karui sail to Oriath at his word."
     },
     {
      "at": [
@@ -3061,7 +3054,7 @@
     },
     {
      "at": [
-      "G5_8_1"
+      "G5_14"
      ],
      "about": "They rule what is left of Oriath",
      "text": "The Order began soon after Oriath was settled, and grew out of hatred for Innocence. He admits that they were right to doubt him, since he forced his way to godhood and punished those who would not conform. He still says that they must be stopped."
@@ -3096,6 +3089,13 @@
       "G5_1"
      ],
      "about": "The fallen city of Innocence",
+     "text": "An island city, once the seat of the god Innocence. It grew into a cruel theocracy that kept Karui slaves. Twenty years ago Kitava woke here and laid it waste. The Twilight Order holds the ruins now."
+    },
+    {
+     "at": [
+      "G5_8_1"
+     ],
+     "about": "The fallen city of Innocence",
      "text": "An island city that the followers of Innocence founded after the great fire. It grew into a cruel theocracy that kept Karui slaves. Twenty years ago Kitava woke here and laid it waste. The Twilight Order holds the ruins now."
     }
    ]
@@ -3111,7 +3111,7 @@
       "G5_town"
      ],
      "about": "The Hooded One's brother",
-     "text": "Once the god of Oriath. After helping to stop Kitava he went away, ashamed of the evils that he and his Templars had done. Now he has come back to his temple, and nobody knows why."
+     "text": "Once the god of Oriath. After helping to stop Kitava he went away, ashamed of the evils that he and his Templars had done. Now he has come back to his temple, and the Hooded One does not know why."
     },
     {
      "at": [
@@ -3158,7 +3158,7 @@
       "G5_town"
      ],
      "about": "He walked away from the Order",
-     "text": "An old fighter whom the exile cut down from the gallows. He believed in the Twilight Order for years, and began to doubt it once he saw the lives it cost. He shares his hideaway with Elwynian, who is not his daughter, though they look after each other."
+     "text": "An old fighter whom the exile freed after the Twilight Order had strung him up to die. He believed in the Order for years, and began to doubt it once he saw the lives it cost. He shares his hideaway with Elwynian, who is not his daughter, though they look after each other."
     },
     {
      "at": [
@@ -3198,8 +3198,8 @@
      "at": [
       "G5_town"
      ],
-     "about": "The night the slaves' god came",
-     "text": "Oriathans had raided the islands, killed the men and stolen the children. Some of those slaves turned to Kitava, who gave them the strength to break free. But his hunger had no end, and he devoured friend and foe. The city never recovered."
+     "about": "When the slaves' god came",
+     "text": "Oriathans had raided the islands, killed the men and stolen the children. Many of those slaves turned to Kitava, who gave them the strength to break free. But his hunger had no end, and nobody was safe from him. The city never recovered."
     }
    ]
   },
@@ -3235,10 +3235,17 @@
       "G5_6"
      ],
      "about": "Where Oriath cheered for blood",
-     "text": "Oriath's great arena made so much gold that rich patrons raised statues to their fighters. Cedrus saw his first tournament here as a child. The exile came to win back his favorite sword, Veronica, which he had named after his late wife.",
+     "text": "Oriath's great arena made so much gold that rich patrons raised statues to their fighters. Cedrus saw his first tournament here as a child. A cyclops from Trarthus is still inside, with one of Cedrus's blades, Veronica, stuck in him.",
      "also": [
       "Veronica"
      ]
+    },
+    {
+     "at": [
+      "G5_7"
+     ],
+     "about": "Where Oriath cheered for blood",
+     "text": "Oriath's great arena made so much gold that rich patrons raised statues to their fighters. Cedrus saw his first tournament here as a child. The exile won back his favorite blade, Veronica, which he had named after his late wife."
     }
    ]
   },
@@ -3291,7 +3298,7 @@
    "stages": [
     {
      "at": [
-      "G5_8_1"
+      "G5_12"
      ],
      "about": "A High Templar drawn to Corruption",
      "text": "He sent hundreds of exiles to Wraeclast, where his thaumaturge Piety experimented on them. Elwynian calls him a narcissist, and his old home is still decorated to his own taste. He was killed, and his successor soon after.",
@@ -3311,7 +3318,7 @@
    "stages": [
     {
      "at": [
-      "G5_11"
+      "G5_12"
      ],
      "about": "People turned into servants",
      "text": "They were people once, until gems were set into their flesh. Now they can only follow orders. Their last one was to protect the nobles when Oriath fell. They were overwhelmed, but they saved Elwynian, and will not harm her even now."
@@ -3330,6 +3337,13 @@
     {
      "at": [
       "G5_8_1"
+     ],
+     "about": "A plague in the tombs",
+     "text": "A plague that has overrun the old tombs of the Templars. Cedrus says that High Templar Dominus left it behind, and Elwynian that his pride got the better of him."
+    },
+    {
+     "at": [
+      "G5_13"
      ],
      "about": "A plague that thinks",
      "text": "One of the men whom Dominus sent out came back covered in it. Dominus locked him in the crypts and went on taking samples. Creatures that catch it seek out others to infect, as though something were pulling their strings."
@@ -3366,7 +3380,7 @@
       "G5_13"
      ],
      "about": "A school for saviours",
-     "text": "A compound where nine children of the Twilight Order were raised from infancy, cut off from the world. One of them was to be chosen as its Saviour. Some families gave up their children gladly. Cedrus heard that others did not."
+     "text": "A compound of the Twilight Order where its future Saviour was raised, kept apart from the outside world. Cedrus spent much time there over the years, and says that the Pontifex talked Oriana into it."
     },
     {
      "at": [
@@ -3390,7 +3404,7 @@
       "G5_14"
      ],
      "about": "The child who got away",
-     "text": "One of the nine children of the Cradle. The headmaster called her impudent and unfocused, and thought that she was unfit to be there. Paulius, the guard of all nine, kept her in his sight at all times. She fought beside the exile against him, and found the others dead."
+     "text": "One of the nine children of the Cradle. The headmaster called her impudent and unfocused, and thought that she was unfit to be there. Paulius, the guard of all nine, kept her in his sight at all times. When she found the others dead she blamed the exile, and had Paulius fight to the death for her."
     }
    ]
   },
@@ -3415,9 +3429,7 @@
    "id": "lumerius",
    "name": "Lumerius",
    "kind": "person",
-   "also": [
-    "Lumerius the Pure"
-   ],
+   "also": [],
    "stages": [
     {
      "at": [
@@ -3428,10 +3440,23 @@
     },
     {
      "at": [
+      "G5_15"
+     ],
+     "about": "The chosen Saviour",
+     "text": "Oriana's son, a model student of the Cradle, chosen as the Saviour of the Twilight Order. The remains of Innocence's mother have made him immune to Corruption. Cedrus knew him as a boy and thinks that he was much too good for all this.",
+     "also": [
+      "Lumerius the Pure"
+     ]
+    },
+    {
+     "at": [
       "G6_town"
      ],
      "about": "The Saviour who died",
-     "text": "Oriana's son, the chosen Saviour of the Twilight Order. He believed that he would free the world from its gods. The exile killed him in the square that bears his title, and his last words told his mother that he had failed her."
+     "text": "Oriana's son, the chosen Saviour of the Twilight Order. He believed that he would free the world from its gods. The exile killed him in the square that bears his title, and his last words told his mother that he had failed her.",
+     "also": [
+      "Lumerius the Pure"
+     ]
     }
    ]
   },
@@ -3445,10 +3470,10 @@
    "stages": [
     {
      "at": [
-      "G6_1"
+      "G6_5"
      ],
      "about": "Dreams taken to their worst end",
-     "text": "The Beast caught the survivors of Oriath in dreams of its own making. The Hooded One says that it takes what people want and carries it to its darkest extreme. What they see is not real, but to the one inside it feels more real than anything."
+     "text": "The Beast caught Oriana, Doryani, Tavakai and Asala in dreams of its own making. The Hooded One says that it takes what people want and carries it to its darkest extreme. What they see is not real, but to the one inside it feels more real than anything."
     }
    ]
   },
@@ -3468,5 +3493,5 @@
    ]
   }
  ],
- "later": "QWNvbHl0ZQpBZHZlcnRpc2VtZW50CkFtYmVyCkFuY2llbnRzCkFuZ2UKQXJjaGVycwpBcm1zCkFydGlmaWNlcgpBc2NlbmRhbmNpZXMKQXVndXN0CkF1cmlhCkF1c3RlcnVzCkF1dGhvcgpBd2FrZW5lcgpCZW5jaGVzCkJlbmVkaWN0dXMKQmxhbmsKQnJhc3RpbnVzCkJyaW5nZXIKQ2FzdGVycwpDZXJlbW9ueQpDaGFuZ2Vsb2cKQ2hhcnRlcgpDaGF5dWxhCkNoaXR1cwpDaHVyY2gKQ2xhcml0eQpDb2Nrcm9hY2gKQ29sbGVjdApDb21tYW5kZXIKQ29tbXVuaXR5CkNvbXBsZXRlZApDb21wcmVoZW5zaXZlCkNvbnF1ZXJvcnMKQ29udGluZ2VuY3kKQ3JvdWNoaW5nCkN5Y2xvcHMKRGFnZ2VyCkRlYXIKRGVjaW1hdGlvbgpEZWZsZWN0aW9uCkRlcmFuZ2VkCkRleHRlcml0eQpEaWFtb3JhCkRpc2NpcGxlCkR5aW5nCkVhdGVyCkVtcGVyb3IKRW5zbGF2ZW1lbnQKRW50ZXJpbmcKRXRlcm5pdHkKRXZhc2lvbgpFeGlsZXMKRXhwbG9zaW9ucwpGYWNzaW1pbGUKRmFsbGluZwpGb3JnZW1hc3RlcgpGcmFjdHVyZWQKR2FsbGVyeQpHYXJyaXNvbmVkCkdsb2JhbApHdWFyZGlhbgpIYXZvYwpIZXJhbGQKSGVyb2VzCkhvbHRlbgpJZG9sCkluc2NyaWJlZApJbnNvbGVuY2UKSW50ZWxsaWdlbmNlCkludGVybHVkZXMKS2FvbQpLaGFyaQpLaXJhYwpLcnV0b2cKTGVvbmEKTGV2ZWxpbmcKTG9vdApMb3JkCk1hZG1hbgpNYXJ0eXIKTWF0cm9uCk1lZGljaW5lCk1la3R1bApNaW5kbGVzcwpNaW5pb24KTmdha3VyYW1ha29pCk5nYW1haHUKT2JsaXZpb24KT2R5ZwpPbW5pcGhvYmlhClBhbHN0ZXJvbgpQZWFybApQZWFybGVzY2VudApQZXJpb2RpYwpQaGFub3MKUG9zdHMKUG90aW9uClByb2RpZ2l1bQpQcm9qZWN0aWxlcwpQcm90ZWN0b3IKUHVzdHVsZQpQdXRyZXNjZW5jZQpSYWtpYXRhClJhbmdlZApSYXRlClJlY3RvcgpSZWZvcmdpbmcKUmVmdWdlClJlbW5hbnQKUmVwb3NpdGlvbgpSZXN0b3JpbmcKUmV2aWV3ZWQKUm9hY2gKUm9vdGRyZWRnZQpSb3RhdGUKUm95YWwKU2FjcmlmaWNpYWwKU2FsdmFnZQpTYW5ndWFyClNhdmluZwpTY2F0dGVyClNjb3VyZ2UKU2NyeWluZwpTZWFyb3QKU2VyZ2VhbnQKU2VydmFudHMKU2V0dGxlbWVudApTZXR0bGVycwpTaWNhcml1cwpTaWVnZQpTaWx2ZXJmaXN0ClNpcmVuClNpcm8KU2lydXMKU2xpdGhlcmluZwpTdHJhbmRlZApTdHVuClRhd2hvYQpUZW1wb3JhcnkKVGhyYXNoaW5nClRocmF4ClRvbWUKVG9waWNzClRvcnR1cmVkClRvcnZpYW4KVHJhcnRodXMKVHJlYXN1cmVzClRyaWJhbApUdWplbgpVbHRpbWF0dW0KVW5pcXVlcwpVcGRhdGVkClVyc2VhClZhcmFzaHRhClZhcnJpYwpWZXJtaW4KVmlhbApWaXJ0dWUKVm9pZApXYWxrZXIKV2FyZGVuClh5Y2x1Y2lhbgpZdXJpYW4KWmljb2F0bA=="
+ "later": "QWNvbHl0ZQpBZHZlcnRpc2VtZW50CkFtYmVyCkFuY2llbnRzCkFuZ2UKQXJjaGVycwpBcm1zCkFydGlmaWNlcgpBc2NlbmRhbmNpZXMKQXVndXN0CkF1cmlhCkF1c3RlcnVzCkF1dGhvcgpBd2FrZW5lcgpCZW5jaGVzCkJlbmVkaWN0dXMKQmxhbmsKQnJhc3RpbnVzCkJyaW5nZXIKQ2FzdGVycwpDZXJlbW9ueQpDaGFuZ2Vsb2cKQ2hhcnRlcgpDaGF5dWxhCkNoaXR1cwpDaHVyY2gKQ2xhcml0eQpDb2Nrcm9hY2gKQ29sbGVjdApDb21tYW5kZXIKQ29tbXVuaXR5CkNvbXBsZXRlZApDb21wcmVoZW5zaXZlCkNvbnF1ZXJvcnMKQ29udGluZ2VuY3kKQ3JvdWNoaW5nCkN5Y2xvcHMKRGFnZ2VyCkRlYXIKRGVjaW1hdGlvbgpEZWZsZWN0aW9uCkRlcmFuZ2VkCkRleHRlcml0eQpEaWFtb3JhCkRpc2NpcGxlCkR5aW5nCkVhdGVyCkVtcGVyb3IKRW5zbGF2ZW1lbnQKRW50ZXJpbmcKRXRlcm5pdHkKRXZhc2lvbgpFeGlsZXMKRXhwbG9zaW9ucwpGYWNzaW1pbGUKRmFsbGluZwpGb3JnZW1hc3RlcgpGcmFjdHVyZWQKR2FsbGVyeQpHYXJyaXNvbmVkCkdsb2JhbApHdWFyZGlhbgpIYXZvYwpIZXJhbGQKSGVyb2VzCkhvbHRlbgpJZG9sCkluc2NyaWJlZApJbnNvbGVuY2UKSW50ZWxsaWdlbmNlCkludGVybHVkZXMKS2FvbQpLaGFyaQpLaXJhYwpLcnV0b2cKTGVvbmEKTGV2ZWxpbmcKTG9vdApMb3JkCk1hZG1hbgpNYXJ0eXIKTWF0cm9uCk1lZGljaW5lCk1la3R1bApNaW5kbGVzcwpNaW5pb24KTmdha3VyYW1ha29pCk5nYW1haHUKT2JsaXZpb24KT2R5ZwpPbW5pcGhvYmlhClBhbHN0ZXJvbgpQZWFybApQZWFybGVzY2VudApQZXJpb2RpYwpQaGFub3MKUG9zdHMKUG90aW9uClByb2RpZ2l1bQpQcm9qZWN0aWxlcwpQcm90ZWN0b3IKUHVzdHVsZQpQdXRyZXNjZW5jZQpSYWtpYXRhClJhbmdlZApSYXRlClJlY3RvcgpSZWZvcmdpbmcKUmVmdWdlClJlbW5hbnQKUmVwb3NpdGlvbgpSZXN0b3JpbmcKUmV2aWV3ZWQKUm9hY2gKUm9vdGRyZWRnZQpSb3RhdGUKUm95YWwKU2FjcmlmaWNpYWwKU2FsdmFnZQpTYW5ndWFyClNhdmluZwpTY2F0dGVyClNjb3VyZ2UKU2NyeWluZwpTZWFyb3QKU2VyZ2VhbnQKU2VydmFudHMKU2V0dGxlbWVudApTZXR0bGVycwpTaWNhcml1cwpTaWVnZQpTaWx2ZXJmaXN0ClNpcmVuClNpcm8KU2lydXMKU2xpdGhlcmluZwpTdHJhbmRlZApTdHVuClRhd2hvYQpUZW1wb3JhcnkKVGhyYXNoaW5nClRocmF4ClRvbWUKVG9waWNzClRvcnR1cmVkClRvcnZpYW4KVHJlYXN1cmVzClRyaWJhbApUdWplbgpVbHRpbWF0dW0KVW5pcXVlcwpVcGRhdGVkClVyc2VhClZhcmFzaHRhClZhcnJpYwpWZXJtaW4KVmlhbApWaXJ0dWUKVm9pZApXYWxrZXIKV2FyZGVuClh5Y2x1Y2lhbgpZdXJpYW4KWmljb2F0bA=="
 }
