@@ -186,7 +186,9 @@ fn read(log: &Path, at: u64) -> std::io::Result<(BTreeSet<String>, u64)> {
 }
 
 /// The log, in the folder the player gave, or where Steam or the game's own installer put it.
+/// BUILDHELPER_LOG points a test at another file, or at none.
 pub fn log_file(folder: &str) -> Option<PathBuf> {
+    if let Some(p) = std::env::var_os("BUILDHELPER_LOG") { return Some(PathBuf::from(p)).filter(|p| p.is_file()); }
     let mut dirs: Vec<PathBuf> = vec![];
     if !folder.trim().is_empty() { dirs.push(folder.trim().trim_matches('"').into()); }
     if let Some(d) = registry("Software\\GrindingGearGames\\Path of Exile 2", "InstallLocation") { dirs.push(d.into()); }

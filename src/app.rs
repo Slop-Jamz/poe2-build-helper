@@ -452,7 +452,6 @@ impl App {
         ui.label(format!("Press {key} to open that page. Refresh your character there, copy its Path of Building code, and press {key} again."));
 
         ui.add_space(8.0);
-        self.setup_lore(ui);
         heading(ui, "Keys");
         let before = [self.s.refresh_key.clone(), self.s.hide_key.clone(), self.s.shot_key.clone()];
         for (what, key) in [("Refresh", &mut self.s.refresh_key), ("Show or hide", &mut self.s.hide_key), ("Add the copied screenshot", &mut self.s.shot_key)] {
@@ -470,6 +469,8 @@ impl App {
                 self.fail("Each key can only do one thing.");
             } else { self.status = Default::default(); self.keys.rebind([&after[0], &after[1], &after[2]]); self.save(); }
         }
+        ui.add_space(8.0);
+        self.setup_lore(ui);
         ui.add_space(8.0);
         self.setup_look(ui);
         ui.add_space(10.0);
