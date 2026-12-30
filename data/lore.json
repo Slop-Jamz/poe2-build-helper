@@ -703,7 +703,7 @@
     },
     {
      "at": [
-      "G1_11"
+      "G1_13_1"
      ],
      "about": "Ruler of Ogham, and a thief",
      "text": "The Count met the Hooded One in the Grelwood, stole the Seed of Corruption from him, and used the sword Agnar to bind him to the Tree of Souls. The Hooded One says that he cannot know how dangerous the Seed is."
@@ -804,13 +804,6 @@
    "stages": [
     {
      "at": [
-      "G1_5"
-     ],
-     "about": "A tree that can hold a soul",
-     "text": "A great tree in the Grelwood with a shade hanging from it. Una says that only the Count's sword can bind a soul to the tree, by the ancient runes on its blade. Only ancient runes can undo that."
-    },
-    {
-     "at": [
       "G1_6"
      ],
      "about": "A tree that can hold a soul",
@@ -828,13 +821,6 @@
    "stages": [
     {
      "at": [
-      "G1_5"
-     ],
-     "about": "A shade bound to a tree",
-     "text": "A shade in a hood, hanging from the Tree of Souls. Una takes him for the source of her shadowed dreams. She thinks he may know something, since the Count went to such trouble to bind him."
-    },
-    {
-     "at": [
       "G1_6"
      ],
      "about": "A shade cut down from the tree",
@@ -842,10 +828,10 @@
     },
     {
      "at": [
-      "G1_11"
+      "G1_13_1"
      ],
      "about": "A stranger with glowing blue eyes",
-     "text": "He says that he has walked this world a long time. He kept the Seed of Corruption hidden from humanity until Count Geonor stole it and bound him to the Tree of Souls. The exile freed him. Finn complains that the glow of his eyes makes it hard to sleep."
+     "text": "He says that he stayed hidden for twenty years, to keep the Seed of Corruption from ambitious men. Count Geonor stole it and bound him to the Tree of Souls, until the exile freed him. Finn complains that the glow of his eyes makes it hard to sleep."
     },
     {
      "at": [
@@ -1050,7 +1036,7 @@
    "stages": [
     {
      "at": [
-      "G1_5"
+      "G1_6"
      ],
      "about": "The Count's greatsword",
      "text": "An ancient runed greatsword. Legend says it was made for the first clan leader, who led his people to Ogham with it, and that the Greatwolf himself inspired it. Leaders have handed it down ever since. Its runes can bind a soul to the Tree of Souls."
@@ -1075,10 +1061,10 @@
     },
     {
      "at": [
-      "G1_11"
+      "G1_13_1"
      ],
      "about": "The sickness has a name",
-     "text": "What Clearfell calls a sickness, the Hooded One calls Corruption. It bends living things into unnatural shapes and makes the minds of men feverish. In Ogham it spreads from the Seed that Count Geonor stole."
+     "text": "What Clearfell calls a sickness, the Hooded One calls Corruption. He says that sickness comes first and madness after it. In Ogham it spreads from the Seed that Count Geonor stole."
     }
    ]
   },
@@ -1093,10 +1079,10 @@
    "stages": [
     {
      "at": [
-      "G1_11"
+      "G1_13_1"
      ],
      "about": "What Count Geonor stole",
-     "text": "The Hooded One kept it hidden from humanity until Count Geonor took it. Where it takes root, life twists and minds grow feverish. He calls it the true danger behind everything that is wrong in Ogham."
+     "text": "The Hooded One kept it hidden from humanity until Count Geonor took it. He says that it brings sickness first and then madness, and that the Count cannot know how dangerous it is."
     },
     {
      "at": [
@@ -1110,7 +1096,7 @@
       "G2_1"
      ],
      "about": "It grew, and it was taken",
-     "text": "Count Geonor fed it on the dead and the condemned until it had to be kept in a cage. Countess Oriana took it with her when she fled towards the Vastiri Desert."
+     "text": "Count Geonor fed it on the dead and the condemned, and it began to grow. At the end he called for its cage to be opened. Countess Oriana took it with her when she fled towards the Vastiri Desert."
     },
     {
      "at": [
@@ -1290,8 +1276,8 @@
      "at": [
       "G1_13_1"
      ],
-     "about": "The king the cult called up",
-     "text": "The king that Freythorn's cult served and called up out of the mist. Finn admits that he might have followed him too, for the promise of a decent meal. The Azmeri fought a king of that name in the wild woods, long ago."
+     "about": "The king the cult served",
+     "text": "The king that Freythorn's cult served. He was real, as Finn found out. Finn admits that he might have followed him too, for the promise of a decent meal. The Azmeri have long fought a king of that name in the wild woods."
     }
    ]
   },
@@ -1796,7 +1782,7 @@
       "G2_4_1"
      ],
      "about": "The last djinn",
-     "text": "A minor spirit from an old tale, said to dance in the ruins of Keth. It is the last of the djinn, and served the water. The tale was Zarka's favorite as a girl."
+     "text": "Zarka tells of a minor spirit said to dance in the ruins of Keth. In her tale it is the last of the djinn, and served the water. It was her favorite as a girl."
     }
    ]
   },
@@ -2701,7 +2687,7 @@
       "G4_8b"
      ],
      "about": "A warrior people of the sea",
-     "text": "Tribes of warriors and sailors who honor their ancestors above all. They welcome those they respect and are wary of strangers, with good reason. The Vaal harassed them, and the Eternal Empire and Oriath took them as slaves."
+     "text": "Tribes of warriors and sailors who honor their ancestors. They welcome those they respect and are wary of strangers, with good reason. The Vaal harassed them, and the Eternal Empire and Oriath took them as slaves."
     }
    ]
   },
@@ -2928,7 +2914,7 @@
       "G5_1"
      ],
      "about": "Dead for a long time",
-     "text": "The real Freya Hartlin died long ago. The voice among the totems at Journey's End was the prisoner they held, who used her name to be let out. Captain Hartlin, who haunts the island, was her son."
+     "text": "The real Freya Hartlin died long ago. The voice among the totems at Journey's End was the prisoner they held, who used her name to be let out. Captain Hartlin, who haunted the island, was her son."
     }
    ]
   },
@@ -3423,10 +3409,7 @@
       "G5_12"
      ],
      "about": "A High Templar drawn to Corruption",
-     "text": "He sent hundreds of exiles to Wraeclast, where his thaumaturge Piety experimented on them. Elwynian calls him a narcissist, and his old home is still decorated to his own taste. He was killed, and his successor soon after.",
-     "also": [
-      "Piety"
-     ]
+     "text": "He sent hundreds of exiles to Wraeclast, where his thaumaturge Piety experimented on them. Elwynian calls him a narcissist, and his old home is still decorated to his own taste. He was killed, and his successor soon after."
     }
    ]
   },
@@ -3467,7 +3450,7 @@
      "at": [
       "G5_13"
      ],
-     "about": "A plague that thinks",
+     "about": "A plague that spreads itself",
      "text": "One of the men whom Dominus sent out came back covered in it. Dominus locked him in the crypts and went on taking samples. Creatures that catch it seek out others to infect, as though something were pulling their strings."
     }
    ]
@@ -3615,5 +3598,5 @@
    ]
   }
  ],
- "later": "ZSBBYmFuZG9uZWQgUHJpc29uCmEgQWdnb3JhdAphIEFnbmFyCmUgQWxsIFRoYXQgUmVtYWlucwphIEFsdmEKYSBBbHZhIFZhbGFpCmEgQW1uYWFoCmUgQXBleCBvZiBGaWx0aAphIEFyYXN0YXMKYSBBcmFzdGFzLCBsYXRlcgphIEFyZHVyYQphIEFyZHVyYSBDYXJhdmFuCmEgQXNhbGEKYSBBc2FsYSdzIERyZWFtCmEgQXNpbmlhCmEgQXR6aXJpCmEgQXphawphIEF6YWsgQm9nCmEgQXphcmlhbgphIEF6bWVyaQphIEJhbGJhbGEKbSBCZWFzdAplIEJlYXN0J3MgbmlnaHRtYXJlCmUgQmVhc3QncyBuaWdodG1hcmVzCmUgQmxhY2sgQ2hhbWJlcnMKYSBCbGFja2phdwptIEJsaWdodAplIEJsaWdodGVkIENyeXB0CmUgQm9nIFdpdGNoCmUgQm9uZSBQaXRzCmUgQnVyaWVkIFNocmluZXMKYSBDYXB0YWluIEhhcnRsaW4KbSBDYXRhY2x5c20KYSBDZWNpbGlhCmEgQ2VkcnVzCmUgQ2VtZXRlcnkgb2YgdGhlIEV0ZXJuYWxzCmEgQ2hpbWVyYWwKYSBDaGltZXJhbCBXZXRsYW5kcwphIENoaW1lcmFscwptIENpc3Rlcm5zCmEgQ2xlYXJmZWxsCmEgQ2xlYXJmZWxsIEVuY2FtcG1lbnQKbSBDb2xvc3N1cwplIENvcnJ1cHRlZCBFeHBhbnNlCm0gQ29ycnVwdGlvbgphIENvdW50IEdlb25vcgptIENvdW50ZXNzCmEgQ291bnRlc3MgT3JpYW5hCm0gQ3JhZGxlCmUgQ3JhZGxlIG9mIHRoZSBOaW5lCm0gRGVjZWl2ZXIKYSBEZWx3eW4KZSBEZW4gb2YgUGxlYXN1cmUKYSBEZXNoYXIKbSBEZXZvdXJlcgptIERpdmluaXR5CmUgRG9tYWluIG9mIHRoZSBCZWFzdAphIERvbWludXMKZSBEb29tIG9mIHRoZSBEZXNlcnQKYSBEb3J5YW5pCmEgRG9yeWFuaSdzIERyZWFtCmEgRHJhdmVuCm0gRHJlYWRub3VnaHQKZSBEcm93bmVkIENpdHkKYSBFa2JhYgplIEVsCmEgRWx3eW5pYW4KbSBFbXBpcmUKYSBFc3NpZQplIEVzdGF0ZSBvZiB0aGUgSGlnaCBUZW1wbGFyCmUgRXRlcm5hbCBFbXBpcmUKZSBFdGVybmFsIFBhbnRoZW9uCmUgRXRlcm5hbCBQcmFldG9yCm0gRXRlcm5hbHMKbSBFeGNhdmF0aW9uCmEgRXllIG9mIEhpbmVrb3JhCmEgRXpvbXl0ZQphIEV6b215dGVzCmEgRmFsbCBvZiBPcmlhdGgKZSBGYWxsZW4gRXN0YXRlcwphIEZhcmlkdW4KYSBGaW5uCmUgRmlyc3QgT25lcwplIEZvcnNha2VuIFNvbgphIEZyZXlhCmEgRnJleWEgSGFydGxpbgphIEZyZXl0aG9ybgphIEdhcmRlbnMgb2YgQ2VjaWxpYQphIEdhcnVraGFuCm0gR2F0ZXdheQphIEdlb25vcgphIEdvZHNsYXllcgplIEdyYW5kIEFyZW5hCmUgR3JlYXQgV2FzdGluZwphIEdyZWF0d29sZgphIEdyZWx3b29kCmUgR3JpbSBUYW5nbGUKYSBIYWxhbmkgR2F0ZXMKZSBIYWxsb3dlZCBUb21icwplIEhhbGxzIG9mIHRoZSBEZWFkCmEgSGFydGxpbgplIEhlYXJ0IG9mIHRoZSBUcmliZQptIEhpZGVhd2F5CmUgSGlnaCBQcmllc3Qgb2YgdGhlIFN1bgphIEhpZ2ggVGVtcGxhciBEb21pbnVzCmEgSGluZWtvcmEKZSBIb29kZWQgT25lCm0gSG9ybgphIEhvcm4gb2YgdGhlIFZhc3RpcmkKZSBIdW50aW5nIEdyb3VuZHMKYSBJY2hsb3RsCmEgSWduYWdkdWsKZSBJbmZlc3RlZCBCYXJyZW5zCmUgSW5ub2NlbmNlCmUgSXJvbiBDb3VudAplIElzbGUgb2YgS2luCmUgSXNsZSBvZiBTaHJpa2VzCmEgSmFtYW5yYQphIEppcXVhbmkKYSBKaXF1YW5pJ3MgTWFjaGluYXJpdW0KYSBKaXF1YW5pJ3MgU2FuY3R1bQplIEpvdXJuZXkncyBFbmQKZSBKdW5nbGUgUnVpbnMKYSBLYWxndXVyCmEgS2FsZ3V1cmFuCmEgS2FsZ3V1cmFucwphIEthbWFzYQphIEthbnUKYSBLYXJ1aQphIEtlZGdlIEJheQphIEtldGgKYSBLZXR6dWxpCm0gS2luZm9sawplIEtpbmcgaW4gdGhlIE1pc3RzCmEgS2luZ3NtYXJjaAphIEtpdGF2YQphIExhY2hsYW5uCmEgTGFjaGxhbm4gb2YgRW5kbGVzcyBMYW1lbnQKYSBMYWlsdW1hCmEgTGVpdGlzCmUgTG9zdCBDaXR5CmEgTHVtZXJpdXMKYSBMdW1lcml1cyB0aGUgUHVyZQphIE1ha29ydQphIE1hbGFjaGFpCm0gTWFub3IKZSBNYW5vciBSYW1wYXJ0cwphIE1hcmFrZXRoCmUgTWFzdG9kb24gQmFkbGFuZHMKYSBNYXRpa2kKYSBNYXRsYW4gV2F0ZXJ3YXlzCmUgTWF1c29sZXVtIG9mIHRoZSBQcmFldG9yCmEgTWF3ZHVuCmEgTWF3ZHVuIE1pbmUKYSBNYXdkdW4gUXVhcnJ5Cm0gTWlsbGVyCmUgTW9sdGVuIFZhdWx0CmUgTW90aGVyIG9mIERlYXRoCmUgTXVkIEJ1cnJvdwphIE5hcHVhdHppCmEgTmFzaW1hCmEgTmF2YWxpCmUgTmVjcm9tYW5jZXIgb2YgV2VlcGluZyBCbGFjawphIE5lcm8KZSBOZXh1cyBvZiBOaWdodG1hcmUKYSBOZ2FrYW51CmEgTmdha2FudSwgbGF0ZXIKYSBOZ2FtYWthbnVpCm0gTmluZQplIE5vYmxlIFRlcnJhY2VzCmEgT2doYW0KYSBPZ2hhbSBGYXJtbGFuZHMKYSBPZ2hhbSBNYW5vcgphIE9naGFtIFZpbGxhZ2UKYSBPcmJhbGEKYSBPcmlhbmEKYSBPcmlhbmEncyBEcmVhbQphIE9yaWF0aAphIE9yaWF0aCBIYXJib3VyCmEgT3JvawphIE9zd2FsZAplIFBhdGggb2YgTW91cm5pbmcKYSBQYXVsaXVzCmUgUGVyZW5uaWFsIEtpbmcKbSBQaWV0eQplIFBsYXphIG9mIFBhdHJvbnMKYSBQb250aWZleAplIFByYWV0b3IncyBDb25zb3J0Cm0gUHJlY3Vyc29yCm0gUHJlY3Vyc29ycwplIFByb2Nlc3Npb24gSGFsbAplIFB1cml0eSBSZWJlbGxpb24KYSBRdWVlbiBBdHppcmkKZSBRdWVlbiBvZiBGaWx0aAphIFJhZmUKZSBSZWQgVmFsZQphIFJlZC1leWVkIE5hc2ltYQphIFJlbmx5CmEgUmlnd2FsZAphIFJpZ3dhbGQsIHRoZSBXb2x2ZW4gS2luZwplIFJpc2VuIEtpbmcKYSBSaXN1Cm0gUml2ZXJiYW5rCmUgUnVzdCBLaW5nCmUgU2FuZHN3ZXB0IE1hcnNoCmEgU2FyZXNoCm0gU2VlZAplIFNlZWQgb2YgQ29ycnVwdGlvbgphIFNla2hlbWEKYSBTZWtoZW1hIEFzYWxhCmEgU2VraGVtYXMKYSBTZXJ2aQphIFNoYW1icmluCmUgU2hyaWtlIElzbGFuZAplIFNpbgplIFNpbmdpbmcgQ2F2ZXJucwphIFNsdW1ib3JuCmEgU2x1bXMgb2YgVGhlb3BvbGlzCmUgU29saXRhcnkgQ29uZmluZW1lbnQKZSBTb3VsIENvcmUKZSBTb3VsIENvcmVzCmEgU3BpcmVzIG9mIERlc2hhcgptIFNwaXJpdAplIFNxdWFyZSBvZiB0aGUgU2F2aW91cgphIFRhdmFrYWkKYSBUYXZha2FpJ3MgRHJlYW0KYSBUZWthcnUKbSBUZW1wbGFyCm0gVGVtcGxhcnMKZSBUZW1wbGUgb2YgQ2hhb3MKYSBUZW1wbGUgb2YgS29wZWMKYSBUaGVvcG9saXMKZSBUaXRhbiBHcm90dG8KbSBUaXRhbnMKZSBUb21iIG9mIHRoZSBDb25zb3J0Cm0gVHJhaXRvcgplIFRyYWl0b3IncyBQYXNzYWdlCmUgVHJlZSBvZiBTb3VscwplIFRyaWFsIG9mIHRoZSBBbmNlc3RvcnMKYSBUcmlhbCBvZiB0aGUgU2VraGVtYXMKZSBUcmlhbHMgb2YgdGhlIEFuY2VzdG9ycwphIFR1a29oYW1hCmUgVHdpbGlnaHQgT3JkZXIKYSBVbmEKbSBVbmRlcmNyb2Z0Cm0gVXRvcGlhCmEgVXR6YWFsCmEgVmFhbAphIFZhYWwgQ2F0YWNseXNtCmEgVmFhbCBFbXBpcmUKZSBWYWxsZXkgb2YgdGhlIFRpdGFucwphIFZhc3RpcmkKYSBWYXN0aXJpIERlc2VydAphIFZhc3RpcmkgT3V0c2tpcnRzCmEgVmFzdGlyaSBQbGFpbnMKZSBWZW5vbSBDcnlwdHMKYSBWZXJvbmljYQphIFZpcGVyIE5hcHVhdHppCmUgVm9sY2FuaWMgV2FycmVucwplIFdhdGVyIEdvZGRlc3MKbSBXYXkKbSBXZWFwb24KYSBXaGFrYXBhbnUKYSBXaGFrYXBhbnUgSXNsYW5kCmUgV29sdmVuIEtpbmcKYSBZYW1hCmEgWmFsbWFyYXRoCmEgWmFya2EKbSBaaWdndXJhdAplIFppZ2d1cmF0IEVuY2FtcG1lbnQKLSBibGlnaHQKYSBibG9vZCBmZXZlcgotIGNhcmF2YW4KLSBlbmNhbXBtZW50CmEgZ2VtbGluZ3MKLSBnb2RkZXNzIG9mIHdhdGVyCi0gaGFuZ2luZwotIGhhbmdpbmcgYXQgT2doYW0KLSBraW5mb2xrCi0gbWFkIENvdW50Ci0gbWFub3IKLSBtYXN0b2RvbgphIG1hc3RvZG9ucwotIG1pbGxlcgotIG1vdGhlciBvZiBJbm5vY2VuY2UgYW5kIFNpbgotIHNpY2tuZXNzCi0gd2F0ZXIgZ29kZGVzcwpBIEFuZ2UKQSBBdXJpYQpBIEF1cm9yYQpBIEF1c3RlcnVzCkEgQXdha2VuZXIKQSBCZW5lZGljdHVzCkEgQnJhbm9jCkEgQnJhc3RpbnVzCkEgQ2hheXVsYQpNIENoaWVmdGFpbgpBIENoaXR1cwpNIEN5Y2xvcHMKQSBEYW5uaWcKTSBEZWF0aGxvcmQKQSBEaWFtb3JhCkEgRWFtb24KTSBFZGljdApBIEVuc2hyaW5lZApBIEV6b215cgpNIEZhbmcKQSBGb3JnZW1hc3RlcgpBIEdpYW50cwpBIEhhbGFuaQpBIEhvbHRlbgpBIElrdGFiCkEgS2FvbQpBIEtlZGdlCkEgS2lyYWMKQSBLb3BlYwpBIEtydXRvZwpBIExlb25hCkEgTG9yYW5kaXMKQSBNYWNoaW5hcml1bQpBIE1hdGxhbgpBIE1la3R1bApBIE5nYWt1cmFtYWtvaQpBIE5nYW1haHUKQSBPZHlnCkEgT21uaXBob2JpYQpBIE9yaWF0aGFucwpBIE91dGNhc3RzCkEgUGFsc3Rlcm9uCkEgUGhhbm9zCkEgUHJvZGlnaXVtCkEgUmFraWF0YQpBIFJvb3RkcmVkZ2UKQSBSdW1vcgpBIFNhbmd1YXIKTSBTYXZpb3VyCkEgU2Vhcm90Ck0gU2hyaWtlCkEgU2ljYXJpdXMKQSBTaWx2ZXJmaXN0Ck0gU2lyZW4KQSBTaXJvCkEgU2lydXMKQSBUYXNhbGlvCkEgVGF3aG9hCk0gVGhhdW1hdHVyZ2UKQSBUaHJheApBIFRvcnZpYW4KQSBUcmFydGh1cwpBIFR1amVuCk0gVHdpbGlnaHQKQSBVcnNlYQpBIFZhbGFpCkEgVmFyYXNodGEKQSBWYXJyaWMKTSBWaXBlcgpBIFZvbGwKQSBXYXJyaW5nCkEgWHljbHVjaWFuCkEgWXVyaWFuCkEgWmljb2F0bA=="
+ "later": "ZSBBYmFuZG9uZWQgUHJpc29uCmEgQWdnb3JhdAphIEFnbmFyCmUgQWxsIFRoYXQgUmVtYWlucwphIEFsdmEKYSBBbHZhIFZhbGFpCmEgQW1uYWFoCmUgQXBleCBvZiBGaWx0aAphIEFyYXN0YXMKYSBBcmFzdGFzLCBsYXRlcgphIEFyZHVyYQphIEFyZHVyYSBDYXJhdmFuCmEgQXNhbGEKYSBBc2FsYSdzIERyZWFtCmEgQXNpbmlhCmEgQXR6aXJpCmEgQXphawphIEF6YWsgQm9nCmEgQXphcmlhbgphIEF6bWVyaQphIEJhbGJhbGEKbSBCZWFzdAplIEJlYXN0J3MgbmlnaHRtYXJlCmUgQmVhc3QncyBuaWdodG1hcmVzCmUgQmxhY2sgQ2hhbWJlcnMKYSBCbGFja2phdwptIEJsaWdodAplIEJsaWdodGVkIENyeXB0CmUgQm9nIFdpdGNoCmUgQm9uZSBQaXRzCmUgQnVyaWVkIFNocmluZXMKYSBDYXB0YWluIEhhcnRsaW4KbSBDYXRhY2x5c20KYSBDZWNpbGlhCmEgQ2VkcnVzCmUgQ2VtZXRlcnkgb2YgdGhlIEV0ZXJuYWxzCmEgQ2hpbWVyYWwKYSBDaGltZXJhbCBXZXRsYW5kcwphIENoaW1lcmFscwptIENpc3Rlcm5zCmEgQ2xlYXJmZWxsCmEgQ2xlYXJmZWxsIEVuY2FtcG1lbnQKbSBDb2xvc3N1cwplIENvcnJ1cHRlZCBFeHBhbnNlCm0gQ29ycnVwdGlvbgphIENvdW50IEdlb25vcgptIENvdW50ZXNzCmEgQ291bnRlc3MgT3JpYW5hCm0gQ3JhZGxlCmUgQ3JhZGxlIG9mIHRoZSBOaW5lCm0gRGVjZWl2ZXIKYSBEZWx3eW4KZSBEZW4gb2YgUGxlYXN1cmUKYSBEZXNoYXIKbSBEZXZvdXJlcgptIERpdmluaXR5CmUgRG9tYWluIG9mIHRoZSBCZWFzdAphIERvbWludXMKZSBEb29tIG9mIHRoZSBEZXNlcnQKYSBEb3J5YW5pCmEgRG9yeWFuaSdzIERyZWFtCmEgRHJhdmVuCm0gRHJlYWRub3VnaHQKZSBEcm93bmVkIENpdHkKYSBFa2JhYgplIEVsCmEgRWx3eW5pYW4KbSBFbXBpcmUKYSBFc3NpZQplIEVzdGF0ZSBvZiB0aGUgSGlnaCBUZW1wbGFyCmUgRXRlcm5hbCBFbXBpcmUKZSBFdGVybmFsIFBhbnRoZW9uCmUgRXRlcm5hbCBQcmFldG9yCm0gRXRlcm5hbHMKbSBFeGNhdmF0aW9uCmEgRXllIG9mIEhpbmVrb3JhCmEgRXpvbXl0ZQphIEV6b215dGVzCmEgRmFsbCBvZiBPcmlhdGgKZSBGYWxsZW4gRXN0YXRlcwphIEZhcmlkdW4KYSBGaW5uCmUgRmlyc3QgT25lcwplIEZvcnNha2VuIFNvbgphIEZyZXlhCmEgRnJleWEgSGFydGxpbgphIEZyZXl0aG9ybgphIEdhcmRlbnMgb2YgQ2VjaWxpYQphIEdhcnVraGFuCm0gR2F0ZXdheQphIEdlb25vcgphIEdvZHNsYXllcgplIEdyYW5kIEFyZW5hCmUgR3JlYXQgV2FzdGluZwphIEdyZWF0d29sZgphIEdyZWx3b29kCmUgR3JpbSBUYW5nbGUKYSBIYWxhbmkgR2F0ZXMKZSBIYWxsb3dlZCBUb21icwplIEhhbGxzIG9mIHRoZSBEZWFkCmEgSGFydGxpbgplIEhlYXJ0IG9mIHRoZSBUcmliZQptIEhpZGVhd2F5CmUgSGlnaCBQcmllc3Qgb2YgdGhlIFN1bgphIEhpZ2ggVGVtcGxhciBEb21pbnVzCmEgSGluZWtvcmEKZSBIb29kZWQgT25lCm0gSG9ybgphIEhvcm4gb2YgdGhlIFZhc3RpcmkKZSBIdW50aW5nIEdyb3VuZHMKYSBJY2hsb3RsCmEgSWduYWdkdWsKZSBJbmZlc3RlZCBCYXJyZW5zCmUgSW5ub2NlbmNlCmUgSXJvbiBDb3VudAplIElzbGUgb2YgS2luCmUgSXNsZSBvZiBTaHJpa2VzCmEgSmFtYW5yYQphIEppcXVhbmkKYSBKaXF1YW5pJ3MgTWFjaGluYXJpdW0KYSBKaXF1YW5pJ3MgU2FuY3R1bQplIEpvdXJuZXkncyBFbmQKZSBKdW5nbGUgUnVpbnMKYSBLYWxndXVyCmEgS2FsZ3V1cmFuCmEgS2FsZ3V1cmFucwphIEthbWFzYQphIEthbnUKYSBLYXJ1aQphIEtlZGdlIEJheQphIEtldGgKYSBLZXR6dWxpCm0gS2luZm9sawplIEtpbmcgaW4gdGhlIE1pc3RzCmEgS2luZ3NtYXJjaAphIEtpdGF2YQphIExhY2hsYW5uCmEgTGFjaGxhbm4gb2YgRW5kbGVzcyBMYW1lbnQKYSBMYWlsdW1hCmEgTGVpdGlzCmUgTG9zdCBDaXR5CmEgTHVtZXJpdXMKYSBMdW1lcml1cyB0aGUgUHVyZQphIE1ha29ydQphIE1hbGFjaGFpCm0gTWFub3IKZSBNYW5vciBSYW1wYXJ0cwphIE1hcmFrZXRoCmUgTWFzdG9kb24gQmFkbGFuZHMKYSBNYXRpa2kKYSBNYXRsYW4gV2F0ZXJ3YXlzCmUgTWF1c29sZXVtIG9mIHRoZSBQcmFldG9yCmEgTWF3ZHVuCmEgTWF3ZHVuIE1pbmUKYSBNYXdkdW4gUXVhcnJ5Cm0gTWlsbGVyCmUgTW9sdGVuIFZhdWx0CmUgTW90aGVyIG9mIERlYXRoCmUgTXVkIEJ1cnJvdwphIE5hcHVhdHppCmEgTmFzaW1hCmEgTmF2YWxpCmUgTmVjcm9tYW5jZXIgb2YgV2VlcGluZyBCbGFjawphIE5lcm8KZSBOZXh1cyBvZiBOaWdodG1hcmUKYSBOZ2FrYW51CmEgTmdha2FudSwgbGF0ZXIKYSBOZ2FtYWthbnVpCm0gTmluZQplIE5vYmxlIFRlcnJhY2VzCmEgT2doYW0KYSBPZ2hhbSBGYXJtbGFuZHMKYSBPZ2hhbSBNYW5vcgphIE9naGFtIFZpbGxhZ2UKYSBPcmJhbGEKYSBPcmlhbmEKYSBPcmlhbmEncyBEcmVhbQphIE9yaWF0aAphIE9yaWF0aCBIYXJib3VyCmEgT3JvawphIE9zd2FsZAplIFBhdGggb2YgTW91cm5pbmcKYSBQYXVsaXVzCmUgUGVyZW5uaWFsIEtpbmcKZSBQbGF6YSBvZiBQYXRyb25zCmEgUG9udGlmZXgKZSBQcmFldG9yJ3MgQ29uc29ydAptIFByZWN1cnNvcgptIFByZWN1cnNvcnMKZSBQcm9jZXNzaW9uIEhhbGwKZSBQdXJpdHkgUmViZWxsaW9uCmEgUXVlZW4gQXR6aXJpCmUgUXVlZW4gb2YgRmlsdGgKYSBSYWZlCmUgUmVkIFZhbGUKYSBSZWQtZXllZCBOYXNpbWEKYSBSZW5seQphIFJpZ3dhbGQKYSBSaWd3YWxkLCB0aGUgV29sdmVuIEtpbmcKZSBSaXNlbiBLaW5nCmEgUmlzdQptIFJpdmVyYmFuawplIFJ1c3QgS2luZwplIFNhbmRzd2VwdCBNYXJzaAphIFNhcmVzaAptIFNlZWQKZSBTZWVkIG9mIENvcnJ1cHRpb24KYSBTZWtoZW1hCmEgU2VraGVtYSBBc2FsYQphIFNla2hlbWFzCmEgU2VydmkKYSBTaGFtYnJpbgplIFNocmlrZSBJc2xhbmQKZSBTaW4KZSBTaW5naW5nIENhdmVybnMKYSBTbHVtYm9ybgphIFNsdW1zIG9mIFRoZW9wb2xpcwplIFNvbGl0YXJ5IENvbmZpbmVtZW50CmUgU291bCBDb3JlCmUgU291bCBDb3JlcwphIFNwaXJlcyBvZiBEZXNoYXIKbSBTcGlyaXQKZSBTcXVhcmUgb2YgdGhlIFNhdmlvdXIKYSBUYXZha2FpCmEgVGF2YWthaSdzIERyZWFtCmEgVGVrYXJ1Cm0gVGVtcGxhcgptIFRlbXBsYXJzCmUgVGVtcGxlIG9mIENoYW9zCmEgVGVtcGxlIG9mIEtvcGVjCmEgVGhlb3BvbGlzCmUgVGl0YW4gR3JvdHRvCm0gVGl0YW5zCmUgVG9tYiBvZiB0aGUgQ29uc29ydAptIFRyYWl0b3IKZSBUcmFpdG9yJ3MgUGFzc2FnZQplIFRyZWUgb2YgU291bHMKZSBUcmlhbCBvZiB0aGUgQW5jZXN0b3JzCmEgVHJpYWwgb2YgdGhlIFNla2hlbWFzCmUgVHJpYWxzIG9mIHRoZSBBbmNlc3RvcnMKYSBUdWtvaGFtYQplIFR3aWxpZ2h0IE9yZGVyCmEgVW5hCm0gVW5kZXJjcm9mdAptIFV0b3BpYQphIFV0emFhbAphIFZhYWwKYSBWYWFsIENhdGFjbHlzbQphIFZhYWwgRW1waXJlCmUgVmFsbGV5IG9mIHRoZSBUaXRhbnMKYSBWYXN0aXJpCmEgVmFzdGlyaSBEZXNlcnQKYSBWYXN0aXJpIE91dHNraXJ0cwphIFZhc3RpcmkgUGxhaW5zCmUgVmVub20gQ3J5cHRzCmEgVmVyb25pY2EKYSBWaXBlciBOYXB1YXR6aQplIFZvbGNhbmljIFdhcnJlbnMKZSBXYXRlciBHb2RkZXNzCm0gV2F5Cm0gV2VhcG9uCmEgV2hha2FwYW51CmEgV2hha2FwYW51IElzbGFuZAplIFdvbHZlbiBLaW5nCmEgWWFtYQphIFphbG1hcmF0aAphIFphcmthCm0gWmlnZ3VyYXQKZSBaaWdndXJhdCBFbmNhbXBtZW50Ci0gYmxpZ2h0CmEgYmxvb2QgZmV2ZXIKLSBjYXJhdmFuCi0gZW5jYW1wbWVudAphIGdlbWxpbmdzCi0gZ29kZGVzcyBvZiB3YXRlcgotIGhhbmdpbmcKLSBoYW5naW5nIGF0IE9naGFtCi0ga2luZm9sawotIG1hZCBDb3VudAotIG1hbm9yCi0gbWFzdG9kb24KYSBtYXN0b2RvbnMKLSBtaWxsZXIKLSBtb3RoZXIgb2YgSW5ub2NlbmNlIGFuZCBTaW4KLSBzaWNrbmVzcwotIHdhdGVyIGdvZGRlc3MKQSBBbmdlCkEgQXVyaWEKQSBBdXJvcmEKQSBBdXN0ZXJ1cwpBIEF3YWtlbmVyCkEgQmVuZWRpY3R1cwpBIEJyYW5vYwpBIEJyYXN0aW51cwpBIENoYXl1bGEKTSBDaGllZnRhaW4KQSBDaGl0dXMKTSBDeWNsb3BzCkEgRGFubmlnCk0gRGVhdGhsb3JkCkEgRGlhbW9yYQpBIEVhbW9uCk0gRWRpY3QKQSBFbnNocmluZWQKQSBFem9teXIKTSBGYW5nCkEgRm9yZ2VtYXN0ZXIKQSBHaWFudHMKQSBIYWxhbmkKQSBIb2x0ZW4KQSBJa3RhYgpBIEthb20KQSBLZWRnZQpBIEtpcmFjCkEgS29wZWMKQSBLcnV0b2cKQSBMZW9uYQpBIExvcmFuZGlzCkEgTWFjaGluYXJpdW0KQSBNYXRsYW4KQSBNZWt0dWwKQSBOZ2FrdXJhbWFrb2kKQSBOZ2FtYWh1CkEgT2R5ZwpBIE9tbmlwaG9iaWEKQSBPcmlhdGhhbnMKQSBPdXRjYXN0cwpBIFBhbHN0ZXJvbgpBIFBoYW5vcwpNIFBpZXR5CkEgUHJvZGlnaXVtCkEgUmFraWF0YQpBIFJvb3RkcmVkZ2UKQSBSdW1vcgpBIFNhbmd1YXIKTSBTYXZpb3VyCkEgU2Vhcm90Ck0gU2hyaWtlCkEgU2ljYXJpdXMKQSBTaWx2ZXJmaXN0Ck0gU2lyZW4KQSBTaXJvCkEgU2lydXMKQSBUYXNhbGlvCkEgVGF3aG9hCk0gVGhhdW1hdHVyZ2UKQSBUaHJheApBIFRvcnZpYW4KQSBUcmFydGh1cwpBIFR1amVuCk0gVHdpbGlnaHQKQSBVcnNlYQpBIFZhbGFpCkEgVmFyYXNodGEKQSBWYXJyaWMKTSBWaXBlcgpBIFZvbGwKQSBXYXJyaW5nCkEgWHljbHVjaWFuCkEgWXVyaWFuCkEgWmljb2F0bA=="
 }
