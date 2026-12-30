@@ -30,15 +30,42 @@ pub struct Settings {
     pub notes: String,
     /// Empty is Claude Code's own choice.
     pub model: String,
+    /// One of skin::Skin::ALL. A name, so a skin this version doesn't have can't spoil the rest of the file.
+    pub skin: String,
+    /// A file in the fonts folder. Empty is the skin's own lettering.
+    pub font: String,
+    /// A shadow around the window.
+    pub shadow: bool,
+    /// Whether the worn skin is lit by the colours on the screen around the window, and by the mouse.
+    pub light: bool,
+    /// How that light looks.
+    pub tune: crate::light::Tune,
+    /// Whether a blurred picture of what is behind the window shows through it, in any skin.
+    pub blur: bool,
+    pub glass: crate::frost::Glass,
+    /// The most frames a second the window draws.
+    pub fps: u16,
+    /// The mouse pointer over the window, empty for the usual one, and its size in percent.
+    pub pointer: String,
+    pub pointer_scale: u16,
+    /// That size as it used to be saved, when 100% was twice as large. Only read.
+    #[serde(rename = "pointer_size", skip_serializing)]
+    pub old_pointer_size: Option<u16>,
+    /// How many times a second the light and the blur look at the screen.
+    pub looks: u16,
     /// Ticked guide steps, as "guide / section / step".
     pub ticked: BTreeSet<String>,
 }
 
 impl Default for Settings {
     fn default() -> Self {
-        Settings { profile: String::new(), goal: String::new(), goal_name: String::new(), pick: (0, 0, 0), me: String::new(), before: String::new(), before_when: String::new(), refresh_key: "F7".into(), hide_key: "F8".into(), shot_key: "F9".into(), me_when: String::new(), currency: String::new(), guide_url: String::new(), notes: String::new(), model: String::new(), ticked: BTreeSet::new() }
+        Settings { profile: String::new(), goal: String::new(), goal_name: String::new(), pick: (0, 0, 0), me: String::new(), before: String::new(), before_when: String::new(), refresh_key: "F7".into(), hide_key: "F8".into(), shot_key: "F9".into(), me_when: String::new(), currency: String::new(), guide_url: String::new(), notes: String::new(), model: String::new(), skin: "exile".into(), font: String::new(), shadow: true, light: false, tune: Default::default(), blur: false, glass: Default::default(), fps: 60, pointer: String::new(), pointer_scale: 100, old_pointer_size: None, looks: 10, ticked: BTreeSet::new() }
     }
 }
+
+/// The least and most of `fps` and of `looks`.
+pub const FPS: (u16, u16) = (15, 240);
+pub const LOOKS: (u16, u16) = (1, 30);
 
 /// BUILDHELPER_DIR points a test at another folder.
 pub fn dir() -> PathBuf {
@@ -49,7 +76,14 @@ pub fn dir() -> PathBuf {
 }
 
 pub fn load() -> Settings {
-    std::fs::read_to_string(dir().join("settings.json")).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_default()
+    std::fs::read_to_string(dir().join("settings.json")).ok().and_then(|t| read(&t)).unwrap_or_default()
+}
+
+fn read(text: &str) -> Option<Settings> {
+    let mut s: Settings = serde_json::from_str(text).ok()?;
+    // The pointer stays as large as it was. The old size isn't saved again, so this is done once
+    if let Some(old) = s.old_pointer_size.take() { s.pointer_scale = old.saturating_mul(2).clamp(crate::cursor::SIZES.0, crate::cursor::SIZES.1); }
+    Some(s)
 }
 
 pub fn save(s: &Settings) -> Result<(), String> {
@@ -80,4 +114,28 @@ pub fn valid_page(url: &str) -> bool {
 /// Only a poe.ninja character page may be opened.
 pub fn valid_profile(url: &str) -> bool {
     url.strip_prefix("https://poe.ninja/poe2/profile/").is_some_and(|r| r.contains("/character/") && !r.contains(char::is_whitespace) && !r.contains('"'))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_old_pointer_keeps_its_size() {
+        let s = read(r#"{"pointer":"shell","pointer_size":50}"#).unwrap();
+        assert_eq!(s.pointer_scale, 100);
+        let again = serde_json::to_string(&s).unwrap();
+        assert!(!again.contains("pointer_size"));
+        assert_eq!(read(&again).unwrap().pointer_scale, 100);
+        assert_eq!(read(r#"{"pointer_size":200}"#).unwrap().pointer_scale, 400);
+        assert_eq!(read("{}").unwrap().pointer_scale, 100);
+    }
+
+    #[test]
+    fn new_defaults_leave_saved_settings_alone() {
+        let s = read("{}").unwrap();
+        assert_eq!((s.light, s.tune.glow, s.tune.dark, s.fps, s.looks), (false, 50, 100, 60, 10));
+        let s = read(r#"{"light":true,"tune":{"glow":100,"dark":65},"fps":172,"looks":30}"#).unwrap();
+        assert_eq!((s.light, s.tune.glow, s.tune.dark, s.fps, s.looks), (true, 100, 65, 172, 30));
+    }
 }

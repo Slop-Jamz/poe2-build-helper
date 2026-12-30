@@ -5,8 +5,11 @@ use crate::chat;
 use crate::compare::{self, Advice, GearTip, GemTip, Step};
 use crate::data::{Kind, tree};
 use crate::keys::{self, Event, Keys};
+use crate::light::Light;
 use crate::rates::Keeper;
 use crate::settings::{self, Settings};
+use crate::shadow;
+use crate::skin::{self, Skin, Worn};
 use crate::written::Written;
 use eframe::egui::{self, Color32, RichText, Ui};
 use std::sync::mpsc::{Receiver, channel};
@@ -16,7 +19,6 @@ pub const DIM: Color32 = Color32::from_rgb(158, 151, 138);
 pub const TEXT: Color32 = Color32::from_rgb(232, 226, 214);
 pub const GOOD: Color32 = Color32::from_rgb(140, 196, 126);
 pub const WARN: Color32 = Color32::from_rgb(232, 142, 96);
-const BACK: Color32 = Color32::from_rgba_premultiplied(18, 16, 14, 238);
 pub const CARD: Color32 = Color32::from_rgb(33, 30, 26);
 
 #[derive(PartialEq, Clone, Copy)]
@@ -39,6 +41,8 @@ pub struct App {
     pub convert: String,
     pub written: Written,
     keys: Keys,
+    window: isize,
+    light: std::sync::Arc<Light>,
     /// The last thing that happened, and whether it went wrong.
     status: (String, bool),
     paste: String,
@@ -49,16 +53,25 @@ pub struct App {
 
 impl App {
     pub fn new(cc: &eframe::CreationContext) -> App {
-        style(&cc.egui_ctx);
         let s = settings::load();
+        // Before the skin, which looks for it
+        crate::cap(s.fps);
+        crate::cursor::start(handle(cc));
+        let light = Light::new(&cc.egui_ctx, handle(cc));
+        light.set(s.light && Skin::named(&s.skin).worn(), s.tune);
+        light.set_looks(s.looks);
+        if s.blur { light.set_frost(true, s.glass); }
+        let lettered = skin::wear(&cc.egui_ctx, Skin::named(&s.skin), &s.font);
+        shadow::start(handle(cc), s.shadow);
         let ctx = cc.egui_ctx.clone();
-        let keys = Keys::start(handle(cc), [&s.refresh_key, &s.hide_key, &s.shot_key], move || ctx.request_repaint());
+        let keys = Keys::start(handle(cc), [&s.refresh_key, &s.hide_key, &s.shot_key], { let l = light.clone(); move || l.catch() }, move || ctx.request_repaint());
         let read = |t: &str| (!t.is_empty()).then(|| build::parse(t).ok()).flatten();
         let mut app = App {
-            goal: read(&s.goal), me: read(&s.me), s, advice: None, tab: Tab::Ask, page: Page::Worn, ask: Ask::new(), shelf: Shelf::new(), rates: Keeper::new(), convert: String::new(), written: Written::load(), keys, status: Default::default(),
+            goal: read(&s.goal), me: read(&s.me), s, advice: None, tab: Tab::Ask, page: Page::Worn, ask: Ask::new(), shelf: Shelf::new(), rates: Keeper::new(), convert: String::new(), written: Written::load(), keys, window: handle(cc), light, status: Default::default(),
             paste: String::new(), waiting: false, download: None,
         };
         app.update_advice();
+        if !lettered { app.fail(format!("Couldn't use the font {}. It may have been moved or damaged.", skin::font_name(&app.s.font))); }
         app
     }
 
@@ -180,20 +193,6 @@ fn handle(cc: &eframe::CreationContext) -> isize {
 #[cfg(not(windows))]
 fn handle(_: &eframe::CreationContext) -> isize { 0 }
 
-fn style(ctx: &egui::Context) {
-    ctx.set_theme(egui::Theme::Dark);
-    ctx.all_styles_mut(|s| {
-        s.visuals.override_text_color = Some(TEXT);
-        s.visuals.panel_fill = Color32::TRANSPARENT;
-        s.visuals.selection.bg_fill = Color32::from_rgb(92, 72, 34);
-        s.visuals.selection.stroke.color = TEXT;
-        s.visuals.extreme_bg_color = Color32::from_rgb(12, 11, 10);
-        s.spacing.item_spacing = egui::vec2(8.0, 6.0);
-        s.spacing.button_padding = egui::vec2(9.0, 4.0);
-        for f in s.text_styles.values_mut() { f.size += 1.0; }
-    });
-}
-
 impl eframe::App for App {
     fn clear_color(&self, _: &egui::Visuals) -> [f32; 4] { [0.0; 4] }
 
@@ -210,22 +209,25 @@ impl eframe::App for App {
             self.download = None;
             match result { Ok(code) => self.set_goal(code, name), Err(e) => self.fail(e) }
         }
-        let frame = egui::Frame::new().fill(BACK).stroke(egui::Stroke::new(1.0_f32, Color32::from_rgb(84, 68, 40))).corner_radius(6).inner_margin(12);
+        skin::back(ctx);
+        let frame = egui::Frame::new().inner_margin(skin::margin(ctx));
         egui::CentralPanel::default().frame(frame).show(ctx, |ui| {
             self.header(ui);
             if !self.status.0.is_empty() {
                 ui.label(RichText::new(&self.status.0).color(if self.status.1 { WARN } else { GOLD }));
             }
-            ui.separator();
+            ui.rule();
             match self.tab {
                 Tab::Ask => self.ask_ui(ui),
                 Tab::Guides => self.guides_ui(ui),
                 Tab::Rates => self.rates_ui(ui),
                 Tab::Build => self.build_ui(ui),
-                Tab::Setup => { egui::ScrollArea::vertical().auto_shrink(false).show(ui, |ui| self.setup(ui)); }
+                Tab::Setup => { egui::ScrollArea::vertical().auto_shrink(false).id_salt("setup").show(ui, |ui| self.setup(ui)); }
             }
         });
+        skin::front(ctx);
         resize_grip(ctx);
+        crate::cursor::show(ctx, crate::cursor::Kind::named(&self.s.pointer), self.s.pointer_scale);
         // Links in answers open in the browser, and only web pages do
         ctx.output_mut(|o| o.commands.retain(|c| match c {
             egui::OutputCommand::OpenUrl(u) => { if u.url.starts_with("https://") || u.url.starts_with("http://") { keys::open_page(&u.url); } false }
@@ -244,26 +246,34 @@ fn resize_grip(ctx: &egui::Context) {
 
 impl App {
     fn header(&mut self, ui: &mut Ui) {
-        let bar = ui.horizontal(|ui| {
-            ui.add(egui::Label::new(RichText::new("Build Helper").color(GOLD).strong().size(17.0)).selectable(false));
+        // The whole top of the window moves it, down to under the tabs, but for the buttons. Where those are is known
+        // from the last frame
+        let (id, window) = (ui.id().with("move"), ui.ctx().content_rect());
+        let (bottom, buttons): (f32, Vec<egui::Rect>) = ui.ctx().data(|d| d.get_temp(id)).unwrap_or_default();
+        let on_button = ui.input(|i| i.pointer.latest_pos()).is_some_and(|p| buttons.iter().any(|b| b.expand(2.0).contains(p)));
+        let strip = egui::Rect::from_min_max(window.min, egui::pos2(window.right(), bottom));
+        if bottom > 0.0 && !on_button && ui.interact(strip, id, egui::Sense::drag()).drag_started() { ui.ctx().send_viewport_cmd(egui::ViewportCommand::StartDrag); }
+        let mut buttons = vec![];
+        ui.horizontal(|ui| {
+            skin::title(ui, "Build Helper");
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if ui.button("Quit").clicked() { ui.ctx().send_viewport_cmd(egui::ViewportCommand::Close); }
-                if ui.button(format!("Hide ({})", self.s.hide_key)).clicked() { self.keys.hide(); }
+                let quit = ui.act("Quit");
+                if quit.clicked() { ui.ctx().send_viewport_cmd(egui::ViewportCommand::Close); }
+                let hide = ui.act(format!("Hide ({})", self.s.hide_key));
+                if hide.clicked() { self.keys.hide(); }
+                buttons.extend([quit.rect, hide.rect]);
             });
         });
-        // Whatever the buttons leave free moves the window
-        let mut free = bar.response.rect;
-        free.set_right(free.right() - 150.0);
-        if ui.interact(free, ui.id().with("move"), egui::Sense::drag()).drag_started() { ui.ctx().send_viewport_cmd(egui::ViewportCommand::StartDrag); }
-        ui.horizontal(|ui| {
+        let tabs = ui.horizontal_wrapped(|ui| {
             for (t, name) in [(Tab::Ask, "Ask"), (Tab::Guides, "Guides"), (Tab::Rates, "Rates"), (Tab::Build, "Build"), (Tab::Setup, "Setup")] {
-                ui.selectable_value(&mut self.tab, t, name);
+                buttons.push(ui.tab(&mut self.tab, t, name).rect);
             }
         });
+        ui.ctx().data_mut(|d| d.insert_temp(id, (tabs.response.rect.bottom() + 3.0, buttons)));
     }
 
     fn build_ui(&mut self, ui: &mut Ui) {
-        ui.horizontal(|ui| for (p, name) in [(Page::Worn, "My items"), (Page::Next, "Next"), (Page::Passives, "Passives"), (Page::Gems, "Gems"), (Page::Gear, "Gear")] { ui.selectable_value(&mut self.page, p, name); });
+        ui.horizontal_wrapped(|ui| for (p, name) in [(Page::Worn, "My items"), (Page::Next, "Next"), (Page::Passives, "Passives"), (Page::Gems, "Gems"), (Page::Gear, "Gear")] { ui.tab(&mut self.page, p, name); });
         egui::ScrollArea::vertical().auto_shrink(false).id_salt(self.page as u8).show(ui, |ui| {
             if self.page == Page::Worn { return self.worn(ui); }
             let Some(a) = &self.advice else {
@@ -296,17 +306,115 @@ impl App {
         }
     }
 
+    /// The mouse pointer and its size. True when there is something to save.
+    fn setup_pointer(&mut self, ui: &mut Ui) -> bool {
+        use crate::cursor::{Kind, SIZES};
+        let mut done = false;
+        ui.horizontal(|ui| {
+            ui.label("Mouse pointer").on_hover_text("The pointer while it is over this window. The gold ones take the light from the game too, if that is on.");
+            let was = self.s.pointer.clone();
+            let name = Kind::ALL.iter().find(|k| k.1 == was).map_or("None", |k| k.2);
+            ui.pick(egui::ComboBox::from_id_salt("pointer").width(150.0).selected_text(name), |ui| {
+                ui.selectable_value(&mut self.s.pointer, String::new(), "None");
+                for (_, id, name) in Kind::ALL { ui.selectable_value(&mut self.s.pointer, id.to_string(), name); }
+            });
+            done = self.s.pointer != was;
+        });
+        if Kind::named(&self.s.pointer).is_some() {
+            ui.horizontal(|ui| {
+                ui.label("Pointer size");
+                let r = ui.add(egui::Slider::new(&mut self.s.pointer_scale, SIZES.0..=SIZES.1).suffix("%"));
+                done |= r.drag_stopped() || (r.changed() && !r.dragged());
+            });
+        }
+        done
+    }
+
+    /// How often the window draws, and how often its light and blur look at the screen. True when there is something to save.
+    fn setup_speed(&mut self, ui: &mut Ui) -> bool {
+        let mut done = false;
+        let seen = self.s.blur || (self.s.light && Skin::named(&self.s.skin).worn());
+        egui::Grid::new("speed").num_columns(2).spacing([10.0, 4.0]).show(ui, |ui| {
+            use crate::settings::{FPS, LOOKS};
+            let mut row = |name, about: &str, (least, most), unit, at: &mut u16| {
+                ui.label(name).on_hover_text(about);
+                let r = ui.add(egui::Slider::new(at, least..=most).suffix(unit)).on_hover_text(about);
+                done |= r.drag_stopped() || (r.changed() && !r.dragged());
+                ui.end_row();
+            };
+            if seen { row("Updates", "How many times a second the light and the blur look at the screen. They fade smoothly from one look to the next, so a few are enough", LOOKS, " a second", &mut self.s.looks); }
+            row("Frame rate cap", "The most frames a second this window draws. Higher is smoother and uses more of the processor and graphics card. Nothing is drawn while nothing changes", FPS, " fps", &mut self.s.fps);
+        });
+        done
+    }
+
+    fn setup_look(&mut self, ui: &mut Ui) {
+        heading(ui, "Look");
+        let skin = Skin::named(&self.s.skin);
+        let mut chosen = skin;
+        let mut shadow = self.s.shadow;
+        ui.horizontal(|ui| {
+            ui.label("Skin");
+            let name = |s: Skin| Skin::ALL.iter().find(|x| x.0 == s).map_or("", |x| x.2);
+            ui.pick(egui::ComboBox::from_id_salt("skin").width(120.0).selected_text(name(skin)), |ui| {
+                for (s, _, name) in Skin::ALL { ui.selectable_value(&mut chosen, s, name); }
+            });
+            ui.checkbox(&mut shadow, "Drop shadow");
+        });
+        if chosen != skin {
+            self.s.skin = Skin::ALL.iter().find(|x| x.0 == chosen).map_or("", |x| x.1).into();
+            skin::wear(ui.ctx(), chosen, &self.s.font);
+            self.save();
+        }
+        // The original look has no bumps for light to catch
+        if chosen.worn() && ui.checkbox(&mut self.s.light, "Light from the game").on_hover_text("Lights the metal and stone with the colors on your screen just around this window, as they change, and a little with your mouse. While this window shows, it looks at the screen as often as Updates says. The game's policy for tools says once per key press, so turn it on at your own risk. Nothing is saved or sent.").changed() { self.save(); }
+        if chosen.worn() && self.s.light && self.s.tune.controls(ui) { self.save(); }
+        self.light.set(self.s.light && chosen.worn(), self.s.tune);
+        if ui.checkbox(&mut self.s.blur, "Gaussian blur").on_hover_text("Makes this window like frosted glass, with a blurred view of the game behind it. While it is on, this window is missing from screenshots, recordings and screen sharing. While this window shows, it looks at the screen as often as Updates says. The game's policy for tools says once per key press, so turn it on at your own risk. Nothing is saved or sent.").changed() { self.save(); }
+        if self.s.blur && self.s.glass.controls(ui) { self.save(); }
+        if !self.light.set_frost(self.s.blur, self.s.glass) { self.s.blur = false; self.save(); self.fail("The blur needs Windows 10 version 2004 or later."); }
+        if self.setup_pointer(ui) { self.save(); }
+        if self.setup_speed(ui) { self.save(); }
+        crate::cap(self.s.fps);
+        self.light.set_looks(self.s.looks);
+        let mut font = self.s.font.clone();
+        ui.horizontal(|ui| {
+            const OWN: &str = "The skin's own";
+            ui.label("Font");
+            ui.pick(egui::ComboBox::from_id_salt("font").width(150.0).selected_text(if font.is_empty() { OWN.into() } else { skin::font_name(&font) }), |ui| {
+                ui.selectable_value(&mut font, String::new(), OWN);
+                for (id, name, _) in skin::BUILT_IN { ui.selectable_value(&mut font, id.to_string(), name); }
+                for (file, name) in skin::own_fonts() { ui.selectable_value(&mut font, file, name); }
+            });
+            if ui.act("Fonts folder").on_hover_text("Put .ttf or .otf files here and they are listed").clicked() {
+                let p = skin::font_folder();
+                if std::fs::create_dir_all(&p).is_err() || !keys::open_page(&p.to_string_lossy()) { self.fail("Couldn't open the fonts folder."); }
+            }
+        });
+        if font != self.s.font {
+            if skin::wear(ui.ctx(), chosen, &font) { self.s.font = font; self.save(); } else {
+                skin::wear(ui.ctx(), chosen, &self.s.font);
+                self.fail(format!("{} isn't a font this can use.", skin::font_name(&font)));
+            }
+        }
+        if shadow != self.s.shadow {
+            self.s.shadow = shadow;
+            shadow::set(self.window, shadow);
+            self.save();
+        }
+    }
+
     fn setup(&mut self, ui: &mut Ui) {
         self.setup_claude(ui);
         self.setup_guide(ui);
         heading(ui, "Compare with a build (optional)");
         if self.goal.is_some() { ui.label(RichText::new(format!("Following: {}", self.s.goal_name)).color(GOOD)); }
         ui.label(RichText::new("Paste a Path of Building code, the contents of a Build Planner (.build) file, or a Maxroll, pobb.in or pob.codes link.").color(DIM));
-        ui.add(egui::TextEdit::multiline(&mut self.paste).desired_rows(2).desired_width(f32::INFINITY).hint_text("Paste here"));
+        ui.field(egui::TextEdit::multiline(&mut self.paste).desired_rows(2).desired_width(f32::INFINITY).hint_text("Paste here"));
         ui.horizontal(|ui| {
             let ready = !self.paste.trim().is_empty() && self.download.is_none();
-            if ui.add_enabled(ready, egui::Button::new("Load build")).clicked() { self.load_goal(&ui.ctx().clone()); }
-            if ui.button("Load newest .build file").on_hover_text("From the game's Build Planner folder").clicked() { self.paste_newest_file(); }
+            if ui.act_if(ready, "Load build").clicked() { self.load_goal(&ui.ctx().clone()); }
+            if ui.act("Load newest .build file").on_hover_text("From the game's Build Planner folder").clicked() { self.paste_newest_file(); }
         });
         if let Some(g) = &self.goal {
             let mut pick = self.s.pick;
@@ -319,7 +427,7 @@ impl App {
                 if titles.len() < 2 { continue; }
                 ui.horizontal(|ui| {
                     ui.label(format!("{what} version"));
-                    egui::ComboBox::from_id_salt(what).width(200.0).selected_text(titles.get(*i).cloned().unwrap_or_default()).show_ui(ui, |ui| {
+                    ui.pick(egui::ComboBox::from_id_salt(what).width(200.0).selected_text(titles.get(*i).cloned().unwrap_or_default()), |ui| {
                         for (n, t) in titles.iter().enumerate() { ui.selectable_value(i, n, t); }
                     });
                 });
@@ -330,7 +438,7 @@ impl App {
         ui.add_space(8.0);
         heading(ui, "Your character");
         ui.label(RichText::new("The address of your character's page on poe.ninja.").color(DIM));
-        if ui.add(egui::TextEdit::singleline(&mut self.s.profile).desired_width(f32::INFINITY).hint_text("https://poe.ninja/poe2/profile/…/character/…")).lost_focus() {
+        if ui.field(egui::TextEdit::singleline(&mut self.s.profile).desired_width(f32::INFINITY).hint_text("https://poe.ninja/poe2/profile/…/character/…")).lost_focus() {
             self.s.profile = self.s.profile.trim().split(['?', '#']).next().unwrap_or("").trim_end_matches("/passive-tree").to_string();
             if self.s.profile.is_empty() || settings::valid_profile(&self.s.profile) { self.save(); } else { self.fail("That isn't a poe.ninja Path of Exile 2 character link."); }
         }
@@ -342,7 +450,7 @@ impl App {
         let before = [self.s.refresh_key.clone(), self.s.hide_key.clone(), self.s.shot_key.clone()];
         for (what, key) in [("Refresh", &mut self.s.refresh_key), ("Show or hide", &mut self.s.hide_key), ("Add the copied screenshot", &mut self.s.shot_key)] {
             ui.horizontal(|ui| {
-                egui::ComboBox::from_id_salt(what).width(90.0).selected_text(key.clone()).show_ui(ui, |ui| {
+                ui.pick(egui::ComboBox::from_id_salt(what).width(90.0).selected_text(key.clone()), |ui| {
                     for k in keys::KEYS { ui.selectable_value(key, k.to_string(), k); }
                 });
                 ui.label(what);
@@ -355,6 +463,8 @@ impl App {
                 self.fail("Each key can only do one thing.");
             } else { self.status = Default::default(); self.keys.rebind([&after[0], &after[1], &after[2]]); self.save(); }
         }
+        ui.add_space(8.0);
+        self.setup_look(ui);
         ui.add_space(10.0);
         ui.label(RichText::new("The game must be in Windowed Fullscreen for this window to show over it.").color(DIM));
         ui.label(RichText::new(format!("Passive tree {}. This product isn't affiliated with or endorsed by Grinding Gear Games in any way.", tree().version)).color(DIM).small());
@@ -373,9 +483,9 @@ impl App {
     }
 }
 
-pub fn heading(ui: &mut Ui, t: &str) { ui.label(RichText::new(t).color(GOLD).strong().size(16.0)); }
+pub use crate::skin::heading;
 pub fn card(ui: &mut Ui, add: impl FnOnce(&mut Ui)) {
-    egui::Frame::new().fill(CARD).corner_radius(4).inner_margin(8).show(ui, |ui| { ui.set_width(ui.available_width()); ui.spacing_mut().item_spacing.y = 3.0; add(ui) });
+    skin::card(ui, false, |ui| { ui.spacing_mut().item_spacing.y = 3.0; add(ui) });
 }
 
 fn next(ui: &mut Ui, a: &Advice) {

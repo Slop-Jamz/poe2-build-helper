@@ -49,7 +49,8 @@ mod imp {
     fn window(h: isize) -> HWND { HWND(h as *mut _) }
 
     impl Keys {
-        pub fn start(h: isize, all: [&str; 3], wake: impl Fn() + Send + 'static) -> Keys {
+        /// `shown` is called when the show key is pressed, just before the window appears.
+        pub fn start(h: isize, all: [&str; 3], shown: impl Fn() + Send + 'static, wake: impl Fn() + Send + 'static) -> Keys {
             let (tx, events) = channel();
             let (binds, new_binds) = channel::<[String; 3]>();
             let (id_tx, id_rx) = channel();
@@ -66,7 +67,7 @@ mod imp {
                         (REBIND, _) => bind(&new_binds, &tx),
                         (WM_HOTKEY, REFRESH) => { tx.send(Event::Refresh(clipboard())).ok(); show(h); }
                         (WM_HOTKEY, SHOT) => { tx.send(Event::Shot(super::picture())).ok(); show(h); }
-                        (WM_HOTKEY, HIDE) => if IsWindowVisible(window(h)).as_bool() { super::imp::hide(h) } else { show(h) },
+                        (WM_HOTKEY, HIDE) => if IsWindowVisible(window(h)).as_bool() { super::imp::hide(h) } else { shown(); show(h) },
                         _ => continue,
                     }
                     wake();
@@ -133,7 +134,7 @@ mod imp {
     use std::sync::mpsc::{Receiver, channel};
     pub struct Keys { pub events: Receiver<Event> }
     impl Keys {
-        pub fn start(_: isize, _: [&str; 3], _: impl Fn() + Send + 'static) -> Keys { Keys { events: channel().1 } }
+        pub fn start(_: isize, _: [&str; 3], _: impl Fn() + Send + 'static, _: impl Fn() + Send + 'static) -> Keys { Keys { events: channel().1 } }
         pub fn rebind(&self, _: [&str; 3]) {}
         pub fn hide(&self) {}
     }

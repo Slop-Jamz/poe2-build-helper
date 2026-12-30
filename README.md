@@ -23,15 +23,17 @@ A small window over Path of Exile 2 where you ask Claude about your own characte
 - **Rates:** what each currency is worth, from [poe2scout.com](https://poe2scout.com), and a converter. Fetched at most once an hour while you use the program.
 - **Build:** optional. Load a build from a Path of Building code, a `.build` file, or a Maxroll, pobb.in or pob.codes link to see what separates your character from it.
 
-The keys can be changed in **Setup**.
+The keys can be changed in **Setup**. So can the look: **Skin** switches between worn bronze, unearthed gold and the original, **Mouse pointer** has four arrowheads of old gold to use over the window in place of the usual pointer, **Font** has Thornwrought, a worn gothic font made for this program, and lists any `.ttf` or `.otf` file you put in the fonts folder, **Drop shadow** turns the shadow around the window on or off, and **Light from the game** (off unless you turn it on) lights the metal and stone with the colors on the screen around the window, as they change, and with your mouse. While it is on, sliders under it set the glow, colors, darkness, reach and more. **Gaussian blur** (also off unless you turn it on, in either skin) makes the window like frosted glass, with a blurred view of the game behind it. In worn bronze and unearthed gold only the frame stays worn then, and all inside it is flat. While it is on, Windows leaves this window out of screenshots, recordings and screen sharing. **Frame rate cap** limits how often the window draws.
 
 ## What it does and doesn't touch
 
-It reads the clipboard once for each press of a key or button. It never reads or changes the game, sends it input, or refreshes poe.ninja for you. Your settings, chat and guides are in `%APPDATA%\poe2-build-helper`. Your questions and screenshots go to Claude.
+It reads the clipboard once for each press of a key or button. With **Light from the game** or **Gaussian blur** on, it also looks at the screen around and behind the window ten times a second, or as often as you set with **Updates**, while the window shows. It keeps only average colors for the light, and a small blurred picture for the blur, and never saves or sends them. The [game's policy for tools](https://www.pathofexile.com/developer/docs#policy) says a tool may read the screen once per key press, so turn them on at your own risk. It never reads or changes the game, sends it input, or refreshes poe.ninja for you. Your settings, chat and guides are in `%APPDATA%\poe2-build-helper`. Your questions and screenshots go to Claude.
 
 ## Building it
 
 `cargo build --release` on Windows, or add `--target x86_64-pc-windows-gnu` with MinGW elsewhere. Tests: `cargo test`.
+
+The Thornwrought font is drawn by `fonts/make_font.py`: run `python fonts/make_font.py fonts/thornwrought.ttf` (needs numpy) after changing it.
 
 After a game patch, update the passives and gems from a [Path of Building 2](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2) checkout: `python data/make_data.py <checkout> 1_0`.
 
