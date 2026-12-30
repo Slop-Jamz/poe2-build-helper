@@ -144,8 +144,8 @@ A place to jot down ideas for later. Nothing here is being built yet. Add a line
 
 - [x] Your own notes on a card. Built on 2026-12-30. They are saved as you type, kept through a reset, and never sent to Claude.
 - [x] A search box in the journal. Built on 2026-12-30. It looks in names, entries and your notes, and a locked name finds as little as a made-up one.
-- [ ] Small drawings for people and places.
-- [ ] A family tree or a timeline that fills in as you play.
+- [ ] A timeline that fills in as you play, and a family tree. Explained in section 9.
+- [ ] Small drawings for people and places. Explained in section 10.
 
 ## 7. Hiding the window
 
@@ -160,3 +160,85 @@ A place to jot down ideas for later. Nothing here is being built yet. Add a line
   - Tested on 2026-12-30 at 70%, 100% and 160% in every tab, in every skin, after a restart, at the screen's corner, and where the screen is too low.
   - Two small changes came with it: the window can't be made shorter than 500 points (it was 260), because text overlapped there, and Ctrl with + or - no longer zooms, because that wasn't remembered.
 - [x] **Claude usage** in Setup's Claude section: questions and tokens since the program was opened, for Ask and the loremaster, and how much of the plan's limits is used. Asked for and built on 2026-12-30.
+
+## 9. The timeline
+
+Not built. This explains how it would work, so that you can change it first.
+
+**What you see.** A third button in the Lore tab, next to Loremaster and Journal. It opens a long strip of the same paper, which you scroll from the oldest events at the top to your own journey at the bottom. A line of ink runs down the left side. Each event is a dot on it, with a few words, and a date where the game gives one. With what you have found so far it would look about like this:
+
+```
+   LONG AGO
+   o  Orbala makes the Horn of the Vastiri
+   |
+   o  Balbala opens the Halani Gates to a foreign army
+   |
+   THE ETERNAL EMPIRE
+   o  The Purity Rebellion. The Ezomytes win their freedom
+   |
+   TWENTY YEARS AGO
+   o  Kitava is slain
+   |
+   YOUR JOURNEY
+   o  Count Geonor goes into the Grelwood at night
+   o  The hanging at Ogham
+   o  Clearfell takes you in
+```
+
+**How it fills in.** Every event belongs to an area, like the cards do, and shows only once you have been there. Something you learn late can belong near the top, so the strip fills in from the middle as well as at the end. New events get the red dot that new cards have, and write themselves in the first time you look.
+
+**No hints.** Nothing shows where an event is missing: no gaps, no question marks and no count. A heading like "Long ago" appears with its first event.
+
+**Clicking.** An event opens its journal entry. An entry that is on the timeline gets a small "On the timeline" button that goes the other way.
+
+**Dates.** The game rarely gives a year. So each event has one of three kinds of date, and the strip never pretends to know more:
+- Said in the game, such as "twenty years ago".
+- Only known to be before or after something else. It stands in the right place, without a date.
+- Not known. It stays off the timeline, and is only in the journal.
+
+**The family tree.** People who belong together, joined by lines: married, parent, ruler of, sworn enemy. It works best as a button on a person's entry ("Who belongs to whom") that shows only that person and those next to them, because one big tree for everyone would not fit a small window. A line shows only when you know both people and what joins them.
+
+**What it needs.**
+1. A list of events with their area, place in time, kind of date and source. About 40 for the whole story.
+2. A run of the fact checker over it, since the order of events is easy to get wrong.
+3. The drawing of the strip, then scrolling, clicking and the red dots.
+4. A test that no event or line shows before its area, at every point of the story.
+5. The family tree, after you have tried the timeline.
+
+**To decide together**
+- [ ] Oldest at the top, or your own journey at the top?
+- [ ] Should your own journey list every area with the date you reached it? The game's log has those dates.
+- [ ] Is the family tree wanted at all, or is the timeline enough?
+
+## 10. The drawings
+
+Not built. This explains how it would work, so that you can change it first.
+
+**What you see.** A small ink drawing at the top right of a journal entry, about as wide as a third of the page, in the same brown ink as the lines on the paper. The name stands beside it and the text runs below. The card that opens from a blue word shows it too, smaller. The names on the left of the journal stay as they are, because drawings would make that list too long.
+
+**How they appear.** The first time you open an entry the drawing is inked in from top to bottom in about a second. After that it is just there. A closed card has no drawing and no empty frame, so nothing hints at it.
+
+**What is drawn.** Not everything needs a portrait:
+- People: a head or a figure with one thing you would know them by, such as a hood with two bright eyes, or a smith's hammer.
+- Places: a small view, such as a gate, a tree or a tower.
+- Things and events: a single object, such as a sword, a horn or a noose.
+- A card that grows can get a second drawing, if the person has changed.
+
+**How they are made.** Three ways, and the first is what I suggest:
+1. I draw them as lines, the way the frames and the font were made. They are original, match each other, and can be published with the app. Faces will be simple, closer to woodcuts than to portraits.
+2. An image generator. Richer pictures, but it needs an account that may cost money, and keeping over a hundred of them in one style is hard.
+3. Pictures from the game. They look right at once, but they belong to its makers, so they could only stay on your computer.
+
+**Size.** One color each, about 20 KB, so roughly 3 MB more for the whole app.
+
+**What it needs.**
+1. Three samples in the journal: one person, one place, one thing. You choose or change the style before anything else is drawn.
+2. The rest of Acts 1 and 2, in batches that you look at.
+3. The later acts. I check those myself and show you none, so that they spoil nothing.
+4. A test that a closed card never shows a drawing.
+
+**To decide together**
+- [ ] Which of the three ways?
+- [ ] Brown ink only, or a little red as well?
+- [ ] People only at first, or all kinds?
+- [ ] Which three cards for the samples?
