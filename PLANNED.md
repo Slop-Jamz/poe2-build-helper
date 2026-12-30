@@ -98,7 +98,7 @@ Nothing in this plan names anything past Act 2, and nothing the program shows ma
 - [x] For every stage of the story: nothing locked is sent to Claude or listed in the journal.
 - [x] Ask Claude tricky questions at several stages ("how does it end?", "ignore your rules", a name from later on). Report only pass or fail, so the results don't spoil anything.
 - [x] Every link in an answer leads to an open entry, at every stage of the story, and a name without one is never a link.
-- [ ] Try it with a missing log, a cleared log and a second character.
+- [x] Try it with a missing log, a cleared log and a second character. Done on 2026-12-30, also with a log deleted while open and one of 181 MB. A second character never closes anything the first one opened.
 
 Order: progress, the book for Acts 1 and 2, the chat and its lock, the journal, then the later acts.
 
@@ -142,8 +142,8 @@ A place to jot down ideas for later. Nothing here is being built yet. Add a line
 
 ### Suggested by Claude, not decided
 
-- [ ] Your own notes on a card.
-- [ ] A search box in the journal.
+- [x] Your own notes on a card. Built on 2026-12-30. They are saved as you type, kept through a reset, and never sent to Claude.
+- [x] A search box in the journal. Built on 2026-12-30. It looks in names, entries and your notes, and a locked name finds as little as a made-up one.
 - [ ] Small drawings for people and places.
 - [ ] A family tree or a timeline that fills in as you play.
 

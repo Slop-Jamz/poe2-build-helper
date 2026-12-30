@@ -2,7 +2,7 @@
 //! cards. Blue words open a card without asking Claude.
 use crate::app::{App, DIM, GOLD, TEXT, Tab, heading};
 use crate::chat::{Chat, Event, Message, Running, Voice};
-use crate::lore::{BOOK, Kind, Known, Watch, log_file, mid};
+use crate::lore::{BOOK, Kind, Known, Notes, Watch, log_file, mid};
 use crate::quill::Quill;
 use crate::skin::{self, Worn};
 use eframe::egui::{self, Color32, Key, RichText, Ui, vec2};
@@ -50,17 +50,22 @@ pub struct Lore {
     /// The cards that are open over the window, the last on top.
     cards: Vec<String>,
     kind: Option<Kind>,
+    /// What is looked for in the journal.
+    search: String,
+    notes: Notes,
     entry: Option<String>,
     further: bool,
     /// Whether Setup is asking if the lore should be reset, and whether the log is being read because it was.
     resetting: bool,
     rereading: bool,
+    /// Setup scrolls to Lore in the next frame.
+    find: bool,
 }
 
 impl Lore {
     pub fn new(ctx: &egui::Context) -> Lore {
         let known = Known::load();
-        let mut l = Lore { first: known.seen.is_empty(), known, watch: None, page: Page::Master, chat: Chat::load(&LOREMASTER), draft: String::new(), running: None, retried: false, quill: None, to_end: true, shown: Default::default(), md: CommonMarkCache::default(), cards: vec![], kind: None, entry: None, further: false, resetting: false, rereading: false };
+        let mut l = Lore { first: known.seen.is_empty(), known, watch: None, page: Page::Master, chat: Chat::load(&LOREMASTER), draft: String::new(), running: None, retried: false, quill: None, to_end: true, shown: Default::default(), md: CommonMarkCache::default(), cards: vec![], kind: None, search: String::new(), notes: Notes::load(), entry: None, further: false, resetting: false, rereading: false, find: false };
         l.follow(ctx);
         l.hook();
         l
@@ -97,9 +102,9 @@ fn stamp(ui: &mut Ui, text: &str) -> egui::Response { ui.add(egui::Button::new(R
 impl App {
     /// Takes in what Claude and the game's log have said since the last frame.
     pub fn hear_lore(&mut self) {
-        while let Some((found, at)) = self.lore.watch.as_ref().and_then(|w| w.news.try_recv().ok()) {
-            let grown = self.lore.known.enter(found);
-            self.lore.known.read_to(at);
+        while let Some(mut n) = self.lore.watch.as_ref().and_then(|w| w.news.try_recv().ok()) {
+            let grown = self.lore.known.enter(std::mem::take(&mut n.found));
+            self.lore.known.read_to(n);
             if self.lore.first { self.lore.known.fresh.clear(); }
             else if !grown.is_empty() { self.say(if grown.len() > 3 { format!("{} entries in your journal have opened or grown.", grown.len()) } else { format!("New in your journal: {}.", grown.join(", ")) }); }
             self.lore.first = false;
@@ -196,6 +201,7 @@ impl App {
                     if self.lore.known.seen.is_empty() { self.lore.known.set(0); self.lore.hook(); }
                     self.keep_lore();
                     self.tab = Tab::Setup;
+                    self.lore.find = true;
                     self.say("Choose where you are under Lore, below.");
                 }
             });
@@ -207,7 +213,7 @@ impl App {
     fn start_log(&mut self) {
         self.lore.first = self.lore.known.seen.is_empty();
         self.lore.follow(&self.ctx.clone());
-        if self.lore.watch.is_none() && self.lore.known.log { self.tab = Tab::Setup; self.fail("Couldn't find the game's log. Paste the game's folder under Lore, below, or set your progress by hand."); }
+        if self.lore.watch.is_none() && self.lore.known.log { self.tab = Tab::Setup; self.lore.find = true; self.fail("Couldn't find the game's log. Paste the game's folder under Lore, below, or set your progress by hand."); }
         self.keep_lore();
     }
 
@@ -317,11 +323,11 @@ impl App {
             ui.add_space(4.0);
         });
         skin::penned(ui);
-        let mut list: Vec<_> = known.open().into_iter().filter(|(c, _)| self.lore.kind.is_none_or(|k| c.kind == k)).collect();
-        list.sort_by_key(|(c, _)| plain(&c.name).to_lowercase());
-        if list.is_empty() { ui.label("Nothing is written here."); return; }
+        if known.open().is_empty() { ui.label("Nothing is written here."); return; }
+        let mut list = known.search(&self.lore.notes, &self.lore.search);
+        list.retain(|(c, _)| self.lore.kind.is_none_or(|k| c.kind == k));
         // An entry may have closed, if progress was set back
-        if self.lore.entry.as_ref().is_none_or(|e| known.card(e).is_none()) { self.lore.entry = Some(list[0].0.id.clone()); }
+        if let Some(first) = list.first() && self.lore.entry.as_ref().is_none_or(|e| known.card(e).is_none()) { self.lore.entry = Some(first.0.id.clone()); }
         let at = self.lore.entry.clone().unwrap_or_default();
         let all = ui.available_rect_before_wrap();
         let fold = all.left() + (all.width() * 0.36).clamp(96.0, 190.0);
@@ -329,12 +335,23 @@ impl App {
         ui.painter().add(fold_shade(fold, all.y_range()));
         let mut go = None;
         let mut left = ui.new_child(egui::UiBuilder::new().max_rect(egui::Rect::from_min_max(all.min, egui::pos2(fold - 10.0, all.bottom()))));
-        egui::ScrollArea::vertical().auto_shrink(false).id_salt("names").show(&mut left, |ui| for (c, _) in &list {
+        let looked = skin::jotted(&mut left, egui::TextEdit::singleline(&mut self.lore.search).desired_width(f32::INFINITY).char_limit(60), "Search").on_hover_text("Finds words in names, entries and your notes");
+        left.add_space(2.0);
+        egui::ScrollArea::vertical().auto_shrink(false).id_salt("names").show(&mut left, |ui| {
+            if list.is_empty() { ui.label(RichText::new("Nothing is written about that.").color(skin::FADED)); }
+            for (c, _) in &list {
             let text = RichText::new(plain(&c.name)).color(if c.id == at { skin::RED_INK } else { skin::BLUE_INK });
             let r = ui.add(egui::Label::new(if c.id == at { text.strong() } else { text }).sense(egui::Sense::click()).selectable(false));
             if known.fresh.contains(&c.id) { ui.painter().circle_filled(egui::pos2(r.rect.right() + 6.0, r.rect.center().y), 2.5, skin::RED_INK); }
             if r.on_hover_cursor(egui::CursorIcon::PointingHand).clicked() { go = Some(c.id.clone()); }
+            }
         });
+        // The first that was found opens by itself
+        if looked.changed() && !self.lore.search.trim().is_empty() {
+            let mut found = known.search(&self.lore.notes, &self.lore.search);
+            found.retain(|(c, _)| self.lore.kind.is_none_or(|k| c.kind == k));
+            if let Some((c, _)) = found.first() { go = Some(c.id.clone()); }
+        }
         let mut right = ui.new_child(egui::UiBuilder::new().max_rect(egui::Rect::from_min_max(egui::pos2(fold + 12.0, all.top()), all.max)));
         let mut ask = None;
         egui::ScrollArea::vertical().auto_shrink(false).id_salt(("entry", &at)).show(&mut right, |ui| if let Some(id) = self.entry(ui, &at, &mut ask) { go = Some(id); });
@@ -356,6 +373,12 @@ impl App {
         if ui.add_enabled_ui(!busy, |ui| stamp(ui, "Ask about this")).inner.on_hover_text("Asks the loremaster, who is Claude").clicked() {
             *ask = Some(match c.kind { Kind::Person => format!("Tell me about {}. Who is this?", mid(&c.name)), _ => format!("Tell me about {}.", mid(&c.name)) });
         }
+        ui.add_space(10.0);
+        ui.label(RichText::new("Your notes").color(skin::FADED));
+        let mut note = self.lore.notes.of(id).to_string();
+        let r = skin::jotted(ui, egui::TextEdit::multiline(&mut note).id_salt(("note", id)).desired_rows(2).desired_width(f32::INFINITY).char_limit(4000), "Write anything here");
+        // At once, so that nothing is lost however the program ends
+        if r.on_hover_text("Only for you. It stays on this computer, a reset keeps it, and the loremaster doesn't see it").changed() && let Err(e) = self.lore.notes.write(id, note) { self.fail(e); }
         go
     }
 
@@ -395,6 +418,7 @@ impl App {
 
     /// Where the player is, in Setup.
     pub fn setup_lore(&mut self, ui: &mut Ui) {
+        if std::mem::take(&mut self.lore.find) { ui.scroll_to_cursor_animation(Some(egui::Align::Min), egui::style::ScrollAnimation::none()); }
         heading(ui, "Lore");
         ui.label(RichText::new("The loremaster and the journal open up as you go through the story.").color(DIM));
         if ui.checkbox(&mut self.lore.known.log, "Follow my progress in the game's log").on_hover_text("Reads only the lines that name an area you entered. It passes over everything else, your chat included, and sends none of it anywhere").changed() { self.lore.known.asked = true; self.start_log(); }
@@ -463,7 +487,7 @@ impl App {
 fn place(i: usize) -> String { let a = &BOOK.areas[i]; if a.1.starts_with("Act ") { a.1.clone() } else { format!("Act {}, {}", a.2, a.1) } }
 
 /// "The Red Vale" is under R.
-fn plain(name: &str) -> &str { name.strip_prefix("The ").unwrap_or(name) }
+fn plain(name: &str) -> String { let n = name.strip_prefix("The ").unwrap_or(name); n[..1].to_uppercase() + &n[1..] }
 
 /// The shade where the two pages of a book meet.
 fn fold_shade(x: f32, y: egui::Rangef) -> egui::Shape {

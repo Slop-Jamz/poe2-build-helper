@@ -3,7 +3,7 @@
 use crate::settings;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
-use std::io::{BufRead, BufReader, Seek, SeekFrom};
+use std::io::{BufRead, BufReader, Read, Seek, SeekFrom};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, channel};
@@ -50,11 +50,35 @@ pub struct Known {
     pub asked: bool,
     /// The game's folder, if it isn't found by itself.
     pub folder: String,
-    /// How much of the log has been read.
+    /// How much of the log has been read, and how that log began. Another beginning means that it was cleared.
     at: u64,
+    head: String,
     /// Cards that have opened or grown and not been looked at.
     pub fresh: BTreeSet<String>,
 }
+
+/// What the player wrote on the cards, by card, in lore-notes.json. It is apart from their progress, so a reset leaves
+/// it alone, and Claude is never sent any of it.
+#[derive(Default)]
+pub struct Notes(std::collections::BTreeMap<String, String>);
+
+impl Notes {
+    const FILE: &str = "lore-notes.json";
+    pub fn load() -> Notes {
+        let p = settings::dir().join(Self::FILE);
+        let Ok(t) = std::fs::read(&p) else { return Notes::default() };
+        // A file that can't be read is kept under another name, not written over
+        Notes(serde_json::from_slice(&t).unwrap_or_else(|_| { let _ = std::fs::copy(&p, p.with_extension("damaged.json")); Default::default() }))
+    }
+    pub fn of(&self, card: &str) -> &str { self.0.get(card).map_or("", String::as_str) }
+    pub fn write(&mut self, card: &str, text: String) -> Result<(), String> {
+        if text.trim().is_empty() { self.0.remove(card); } else { self.0.insert(card.into(), text); }
+        settings::write(Self::FILE, &serde_json::to_vec_pretty(&self.0).unwrap_or_default()).map_err(|e| format!("Couldn't save your note: {e}"))
+    }
+}
+
+/// For comparing: small letters, and one kind of apostrophe.
+fn flat(t: &str) -> String { t.to_lowercase().replace('’', "'") }
 
 /// The act of an area's code, as in G2_town.
 fn act(code: &str) -> Option<u32> { code.strip_prefix('G')?.split_once('_')?.0.parse().ok() }
@@ -77,6 +101,19 @@ impl Known {
 
     pub fn open(&self) -> Vec<(&'static Card, &'static Stage)> { BOOK.cards.iter().filter_map(|c| Some((c, self.stage(c)?))).collect() }
     pub fn card(&self, id: &str) -> Option<(&'static Card, &'static Stage)> { let c = BOOK.cards.iter().find(|c| c.id == id)?; Some((c, self.stage(c)?)) }
+
+    /// The open cards that have every one of these words, or the start of it, in what can be read on them. Those with it in their name
+    /// come first. A name that is locked finds as little as one that doesn't exist.
+    pub fn search(&self, notes: &Notes, words: &str) -> Vec<(&'static Card, &'static Stage)> {
+        let words = flat(words);
+        let mut found: Vec<_> = self.open().into_iter().filter_map(|(c, s)| {
+            let name = flat(&c.name);
+            let all = [name.as_str(), &flat(&c.also.join(" ")), &flat(&s.about), &flat(&s.text), &flat(notes.of(&c.id))].join("\n");
+            words.split_whitespace().all(|w| all.contains(w)).then(|| (!name.contains(words.trim()), flat(bare(&c.name)), (c, s)))
+        }).collect();
+        found.sort_by(|a, b| (a.0, &a.1).cmp(&(b.0, &b.1)));
+        found.into_iter().map(|f| f.2).collect()
+    }
 
     /// Adds areas and returns the names of the cards that opened or grew.
     pub fn enter(&mut self, codes: impl IntoIterator<Item = String>) -> Vec<&'static str> {
@@ -169,17 +206,27 @@ fn area_in(line: &[u8]) -> Option<String> {
     act(code).map(|_| code.to_string())
 }
 
-/// The areas entered since `at`, and where to go on from. A log that was cleared is read from its start.
-fn read(log: &Path, at: u64) -> std::io::Result<(BTreeSet<String>, u64)> {
+/// The areas entered since a place in the log.
+#[derive(Default)]
+pub struct News { pub found: BTreeSet<String>, at: u64, head: String }
+
+/// The areas entered since `at`, and where to go on from. A log that was cleared is read from its start, even if it
+/// has grown past `at` since.
+fn read(log: &Path, at: u64, head: &str) -> std::io::Result<News> {
     let mut f = std::fs::File::open(log)?;
-    let mut at = if f.metadata()?.len() < at { 0 } else { at };
+    let mut start = vec![];
+    // Only its date, time and count, and nothing of what the line says
+    (&mut f).take(28).read_to_end(&mut start)?;
+    let start = String::from_utf8_lossy(&start).into_owned();
+    // While it was shorter than that, the beginning itself may have grown
+    let mut at = if f.metadata()?.len() < at || !start.starts_with(head) { 0 } else { at };
     f.seek(SeekFrom::Start(at))?;
     let (mut lines, mut line, mut found) = (BufReader::with_capacity(1 << 20, f), vec![], BTreeSet::new());
     loop {
         line.clear();
         let n = lines.read_until(b'\n', &mut line)?;
         // Half a line is read again once it is whole
-        if n == 0 || !line.ends_with(b"\n") { return Ok((found, at)); }
+        if n == 0 || !line.ends_with(b"\n") { return Ok(News { found, at, head: start }); }
         at += n as u64;
         found.extend(area_in(&line));
     }
@@ -217,22 +264,22 @@ fn registry(key: &str, value: &str) -> Option<String> {
 fn registry(_: &str, _: &str) -> Option<String> { None }
 
 /// Follows the log until it is dropped.
-pub struct Watch { pub news: Receiver<(BTreeSet<String>, u64)>, stop: Arc<AtomicBool> }
+pub struct Watch { pub news: Receiver<News>, stop: Arc<AtomicBool> }
 
 impl Watch {
     pub fn start(log: PathBuf, k: &Known, wake: impl Fn() + Send + 'static) -> Watch {
         let (tx, news) = channel();
         let stop = Arc::new(AtomicBool::new(false));
-        let (mut at, quit) = (k.at, stop.clone());
+        let (mut at, mut head, quit) = (k.at, k.head.clone(), stop.clone());
         std::thread::spawn(move || {
             let mut size = u64::MAX;
             while !quit.load(Ordering::Relaxed) {
                 // Its size alone says whether there is anything to read
                 let now = std::fs::metadata(&log).map_or(size, |m| m.len());
-                if now != size && let Ok((found, to)) = read(&log, at) {
+                if now != size && let Ok(n) = read(&log, at, &head) {
                     let first = size == u64::MAX;
-                    (size, at) = (now, to);
-                    if first || !found.is_empty() { if tx.send((found, at)).is_err() { return; } wake(); }
+                    (size, at, head) = (now, n.at, n.head.clone());
+                    if first || !n.found.is_empty() { if tx.send(n).is_err() { return; } wake(); }
                 }
                 for _ in 0..12 { if quit.load(Ordering::Relaxed) { return; } std::thread::sleep(std::time::Duration::from_millis(250)); }
             }
@@ -243,9 +290,10 @@ impl Watch {
 impl Drop for Watch { fn drop(&mut self) { self.stop.store(true, Ordering::Relaxed); } }
 
 impl Known {
-    pub fn read_to(&mut self, at: u64) { self.at = at; }
+    /// Remembers how far the log was read.
+    pub fn read_to(&mut self, n: News) { (self.at, self.head) = (n.at, n.head); }
     /// Locks everything again and forgets how far the player is. The next look at the log starts at its beginning.
-    pub fn reset(&mut self) { self.seen.clear(); self.fresh.clear(); self.at = 0; }
+    pub fn reset(&mut self) { self.seen.clear(); self.fresh.clear(); self.at = 0; self.head.clear(); }
 }
 
 #[cfg(test)]
@@ -300,6 +348,22 @@ mod tests {
     }
 
     #[test]
+    fn searching_finds_only_what_is_open() {
+        let (k, mut n) = (upto(3), Notes::default());
+        let ids = |k: &Known, n: &Notes, w: &str| k.search(n, w).iter().map(|(c, _)| c.id.clone()).collect::<Vec<_>>();
+        // In the name first, then in the text
+        assert_eq!(ids(&k, &n, "  GEONOR ")[0], "geonor");
+        assert!(ids(&k, &n, "geonor").len() > 1);
+        assert!(ids(&k, &n, "jamanra").is_empty() && ids(&k, &n, "qwertyx").is_empty());
+        n.0.insert("geonor".into(), "Owes me a rope".into());
+        n.0.insert("jamanra".into(), "a rope too".into());
+        assert_eq!(ids(&k, &n, "rope owes"), ["geonor"]);
+        assert_eq!(ids(&k, &n, "").len(), k.open().len());
+        // At every point of the story
+        for i in 0..BOOK.areas.len() { let k = upto(i); for l in k.locked().iter().take(40) { for (c, _) in k.search(&Notes::default(), l) { assert!(k.card(&c.id).is_some()); } } }
+    }
+
+    #[test]
     fn names_become_links_once() {
         let k = upto(17);
         assert_eq!(k.linked("**Una** met Una. Unable.", ""), "**[Una](lore:una)** met Una. Unable.");
@@ -325,16 +389,24 @@ mod tests {
         let p = std::env::temp_dir().join(format!("bh-log-{}.txt", std::process::id()));
         let l = |a: &str| format!("2026/12/30 01:10:14 1 2 [DEBUG Client 3] Generating level 1 area \"{a}\" with seed 1\r\n");
         std::fs::write(&p, format!("{}{}", l("G1_1"), &l("G1_2")[..70])).unwrap();
-        let (found, at) = read(&p, 0).unwrap();
-        assert_eq!((found.len(), at), (1, l("G1_1").len() as u64));
+        let n = read(&p, 0, "").unwrap();
+        assert_eq!((n.found.len(), n.at), (1, l("G1_1").len() as u64));
         std::fs::write(&p, l("G1_1") + &l("G1_2")).unwrap();
-        let (found, at) = read(&p, at).unwrap();
-        assert!(found.contains("G1_2") && found.len() == 1);
+        let n = read(&p, n.at, &n.head).unwrap();
+        assert!(n.found.contains("G1_2") && n.found.len() == 1);
         // Cleared
         std::fs::write(&p, l("G1_3")).unwrap();
-        assert!(read(&p, at).unwrap().0.contains("G1_3"));
+        assert!(read(&p, n.at, &n.head).unwrap().found.contains("G1_3"));
+        // Cleared, and longer than before by now
+        std::fs::write(&p, (l("G1_4") + &l("G1_5").repeat(9)).replace("01:10:14", "05:00:00")).unwrap();
+        assert!(read(&p, n.at, &n.head).unwrap().found.contains("G1_4"));
+        // Progress that was saved before the beginning was
+        assert!(!read(&p, n.at, "").unwrap().found.contains("G1_4"));
+        // Emptied
+        std::fs::write(&p, "").unwrap();
+        assert_eq!(read(&p, n.at, &n.head).unwrap().at, 0);
         std::fs::remove_file(&p).unwrap();
-        assert!(read(&p, 0).is_err());
+        assert!(read(&p, 0, "").is_err());
     }
 
     #[test]

@@ -449,6 +449,8 @@ pub fn inked(ui: &mut Ui) {
     ui.spacing_mut().scroll.bar_width = 5.0;
     let v = ui.visuals_mut();
     v.selection.bg_fill = Color32::from_rgb(196, 160, 104);
+    v.selection.stroke.color = INK;
+    v.text_cursor.stroke.color = INK;
     v.extreme_bg_color = Color32::from_rgb(120, 92, 58);
     for w in [&mut v.widgets.noninteractive, &mut v.widgets.inactive, &mut v.widgets.hovered, &mut v.widgets.active, &mut v.widgets.open] {
         w.fg_stroke.color = INK;
@@ -457,6 +459,11 @@ pub fn inked(ui: &mut Ui) {
         w.weak_bg_fill = Color32::from_rgba_unmultiplied(120, 80, 40, 36);
     }
     v.widgets.hovered.weak_bg_fill = Color32::from_rgba_unmultiplied(120, 80, 40, 90);
+}
+
+/// A place to write on paper.
+pub fn jotted(ui: &mut Ui, edit: egui::TextEdit, hint: &str) -> Response {
+    ui.add(edit.hint_text(RichText::new(hint).color(FADED)).text_color(INK).background_color(Color32::from_rgba_unmultiplied(120, 80, 40, 30)).margin(egui::Margin::symmetric(6, 4)))
 }
 
 /// A heading on paper.
