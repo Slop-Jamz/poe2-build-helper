@@ -23,7 +23,7 @@ pub const CARD: Color32 = Color32::from_rgb(33, 30, 26);
 pub enum Tab { Ask, Guides, Rates, Build, Setup }
 
 #[derive(PartialEq, Clone, Copy)]
-enum Page { Next, Passives, Gems, Gear }
+enum Page { Worn, Next, Passives, Gems, Gear }
 
 pub struct App {
     pub s: Settings,
@@ -55,7 +55,7 @@ impl App {
         let keys = Keys::start(handle(cc), [&s.refresh_key, &s.hide_key, &s.shot_key], move || ctx.request_repaint());
         let read = |t: &str| (!t.is_empty()).then(|| build::parse(t).ok()).flatten();
         let mut app = App {
-            goal: read(&s.goal), me: read(&s.me), s, advice: None, tab: Tab::Ask, page: Page::Next, ask: Ask::new(), shelf: Shelf::new(), rates: Keeper::new(), convert: String::new(), written: Written::load(), keys, status: Default::default(),
+            goal: read(&s.goal), me: read(&s.me), s, advice: None, tab: Tab::Ask, page: Page::Worn, ask: Ask::new(), shelf: Shelf::new(), rates: Keeper::new(), convert: String::new(), written: Written::load(), keys, status: Default::default(),
             paste: String::new(), waiting: false, download: None,
         };
         app.update_advice();
@@ -99,7 +99,14 @@ impl App {
         match build::parse(&text) {
             Ok(b) => {
                 let level = if b.level > 0 { format!("level {} ", b.level) } else { String::new() };
-                self.say(format!("Read your {level}{}.", if b.ascendancy.is_empty() { "character" } else { &b.ascendancy }));
+                let fresh = self.s.me != text;
+                let changed = if fresh { chat::changes(&self.s.me, &b).lines().count() } else { 0 };
+                self.say(format!("Read your {level}{}. {}", if b.ascendancy.is_empty() { "character" } else { &b.ascendancy }, match changed {
+                    _ if self.s.me.is_empty() || !fresh => String::new(),
+                    0 => "No item changes since last time. If you changed one, poe.ninja may not have it yet: change areas in game, then refresh there again.".into(),
+                    1 => "1 item change, listed under Build, My items.".into(),
+                    n => format!("{n} item changes, listed under Build, My items."),
+                }));
                 self.me = Some(b);
                 if self.s.me != text {
                     self.s.before = std::mem::replace(&mut self.s.me, text);
@@ -256,19 +263,37 @@ impl App {
     }
 
     fn build_ui(&mut self, ui: &mut Ui) {
-        ui.horizontal(|ui| for (p, name) in [(Page::Next, "Next"), (Page::Passives, "Passives"), (Page::Gems, "Gems"), (Page::Gear, "Gear")] { ui.selectable_value(&mut self.page, p, name); });
+        ui.horizontal(|ui| for (p, name) in [(Page::Worn, "My items"), (Page::Next, "Next"), (Page::Passives, "Passives"), (Page::Gems, "Gems"), (Page::Gear, "Gear")] { ui.selectable_value(&mut self.page, p, name); });
         egui::ScrollArea::vertical().auto_shrink(false).id_salt(self.page as u8).show(ui, |ui| {
+            if self.page == Page::Worn { return self.worn(ui); }
             let Some(a) = &self.advice else {
                 ui.label("To see what separates your character from a build, load the build and read your character. Setup has both.");
                 return;
             };
             match self.page {
+                Page::Worn => {}
                 Page::Next => next(ui, a),
                 Page::Passives => passives(ui, a),
                 Page::Gems => gems(ui, a),
                 Page::Gear => a.gear.iter().for_each(|t| gear(ui, t, true)),
             }
         });
+    }
+
+    /// Everything read about what is worn, so it can be checked against the game.
+    fn worn(&self, ui: &mut Ui) {
+        let Some(b) = &self.me else { ui.label(format!("Press {} to read your character.", self.s.refresh_key)); return; };
+        ui.label(RichText::new(format!("This is what Claude sees{}. If something here is out of date, refresh on poe.ninja and copy the code again.", if self.s.me_when.is_empty() { String::new() } else { format!(", read {}", self.s.me_when) })).color(DIM));
+        let changes = chat::changes(&self.s.before, b);
+        if !changes.is_empty() { card(ui, |ui| { ui.label(RichText::new("Changed since the read before").color(GOLD)); ui.label(changes.trim_end()); }); }
+        for (slot, i) in b.gear.get(b.active.2).iter().flat_map(|g| &g.slots) {
+            card(ui, |ui| {
+                ui.label(RichText::new(slot).color(DIM).small());
+                ui.label(RichText::new(i.title()).color(GOLD));
+                if !i.facts.is_empty() { ui.label(RichText::new(i.facts.join(", ")).color(DIM)); }
+                for (n, m) in i.mods.iter().enumerate() { ui.label(match i.kinds.get(n) { Some(k) if !k.is_empty() => format!("{m} ({k})"), _ => m.clone() }); }
+            });
+        }
     }
 
     fn setup(&mut self, ui: &mut Ui) {

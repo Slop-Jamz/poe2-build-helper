@@ -28,6 +28,8 @@ pub struct PassiveSet {
     pub nodes: BTreeMap<u32, u8>,
     /// Passives this program doesn't know, usually from another game version.
     pub unknown: usize,
+    /// The item in each jewel socket, by passive.
+    jewels: Vec<(u32, String)>,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -52,6 +54,15 @@ pub struct Item {
 }
 
 impl Item {
+    /// Path of Building lists every rune's "Bonded" effects, even for characters they do nothing for.
+    fn drop_bonded(&mut self) {
+        if self.mods.iter().any(|m| m.to_lowercase().contains("benefits of their bonded modifiers")) { return; }
+        let keep: Vec<bool> = self.mods.iter().map(|m| !m.starts_with("Bonded:")).collect();
+        let (mut a, mut b) = (keep.iter(), keep.iter());
+        self.mods.retain(|_| *a.next().unwrap_or(&true));
+        self.kinds.retain(|_| *b.next().unwrap_or(&true));
+    }
+
     pub fn title(&self) -> String {
         if self.base.is_empty() || self.name == self.base { self.name.clone() } else { format!("{}, {}", self.name, self.base) }
     }
@@ -112,6 +123,9 @@ fn parse_xml(xml: &str) -> Result<Build, String> {
                 for w in children(spec, tag) { for id in ids(w.attribute("nodes")) { add_node(&mut set, id, which); } }
             }
             if b.ascendancy.is_empty() { b.ascendancy = tree().ascendancy(spec.attribute("ascendancyInternalId").unwrap_or("")); }
+            for s in children(spec, "Sockets").flat_map(|s| children(s, "Socket")) {
+                if let Some(id) = s.attribute("itemId").filter(|i| *i != "0") { set.jewels.push((num(s, "nodeId"), id.to_string())); }
+            }
             b.trees.push(set);
         }
         b.active.0 = num::<usize>(t, "activeSpec").saturating_sub(1).min(b.trees.len().saturating_sub(1));
@@ -140,6 +154,13 @@ fn parse_xml(xml: &str) -> Result<Build, String> {
             b.gear.push(GearSet { title: title(set, b.gear.len()), slots: slots(set) });
         }
         if b.gear.is_empty() { b.gear.push(GearSet { title: "Default".into(), slots: slots(i) }); }
+        // Jewels belong to the passive tree, so they aren't among the slots
+        let jewels: Vec<Item> = b.trees.get(b.active.0).into_iter().flat_map(|t| &t.jewels).filter_map(|(_, id)| items.get(id.as_str()).cloned()).collect();
+        if let Some(g) = b.gear.get_mut(b.active.2) { for (n, j) in jewels.into_iter().enumerate() { g.slots.insert(format!("Jewel {}", n + 1), j); } }
+    }
+    // The Shaman's passive is what makes these work. Some items do it for the idols in them.
+    if !b.trees.get(b.active.0).is_some_and(|t| t.nodes.keys().any(|n| tree().nodes[n].stats.iter().any(|s| s.contains("benefits of Bonded modifiers")))) {
+        for i in b.gear.iter_mut().flat_map(|g| g.slots.values_mut()) { i.drop_bonded(); }
     }
     if b.trees.iter().all(|t| t.nodes.is_empty()) && b.skills.iter().all(|s| s.skills.is_empty()) {
         return Err("That build is empty.".into());
@@ -218,12 +239,24 @@ fn kind(l: &str, implicit: bool) -> &'static str {
 fn facts(rarity: &str, rest: &[&str], from: usize) -> Vec<String> {
     let mut o = vec![rarity.to_lowercase()];
     let value = |k: &str| rest.iter().find_map(|l| l.strip_prefix(k)).map(str::trim).filter(|v| !v.is_empty() && *v != "0");
-    for (k, name) in [("Item Level:", "item level"), ("Quality:", "quality"), ("Catalyst:", "catalyst"), ("CatalystQuality:", "catalyst quality"), ("Evasion:", "evasion"), ("Armour:", "armour"), ("Energy Shield:", "energy shield")] {
+    for (k, name) in [("Item Level:", "item level"), ("Quality:", "quality"), ("Evasion:", "evasion"), ("Armour:", "armour"), ("Energy Shield:", "energy shield")] {
         if let Some(v) = value(k) { o.push(format!("{name} {v}")); }
     }
+    if let Some(q) = value("CatalystQuality:") { o.push(format!("{} catalyst {q}%, which the listed mods don't include", value("Catalyst:").unwrap_or("unknown"))); }
     if let Some(s) = value("Sockets:") {
         let runes: Vec<&str> = rest.iter().filter_map(|l| l.strip_prefix("Rune:")).map(str::trim).filter(|r| *r != "None").collect();
-        o.push(format!("{} rune sockets, holding {}", s.split_whitespace().count(), if runes.is_empty() { "unknown runes or none".into() } else { runes.join(" and ") }));
+        let n = s.split_whitespace().filter(|s| *s == "S").count();
+        // Without names, the mods marked as coming from runes still say what is in there
+        let filled = rest[from..].iter().any(|l| tags(l).any(|t| t == "rune"));
+        let word = if n == 1 { "socket" } else { "sockets" };
+        if n > 0 {
+            o.push(match runes.len() {
+                0 if filled => format!("{n} rune {word}, filled, rune names not given"),
+                0 => format!("{n} rune {word}, empty"),
+                r if r < n => format!("{n} rune {word}, holding {}, {} empty", runes.join(" and "), n - r),
+                _ => format!("{n} rune {word}, holding {}", runes.join(" and ")),
+            });
+        }
     }
     for (l, name) in [("Corrupted", "corrupted"), ("Mirrored", "mirrored"), ("Sanctified", "sanctified")] { if rest.contains(&l) { o.push(format!("{name}, so it can't be crafted on")); } }
     if rarity == "RARE" {
@@ -260,6 +293,8 @@ fn item_mod(line: &str) -> Option<String> {
         let Some(close) = rest[open..].find(')').map(|c| c + open) else { break };
         let inside = &rest[open + 1..close];
         // The first dash that isn't a minus sign
+        // "+7(5-8)" already says what was rolled
+        if inside.contains('-') && inside.chars().all(|c| c.is_ascii_digit() || "-.".contains(c)) && out.ends_with(|c: char| c.is_ascii_digit()) { rest = &rest[close + 1..]; continue; }
         let split = inside.char_indices().skip(1).find(|(_, c)| *c == '-').map(|(i, _)| i);
         match split.and_then(|i| Some((inside[..i].parse::<f64>().ok()?, inside[i + 1..].parse::<f64>().ok()?))) {
             Some((lo, hi)) => {

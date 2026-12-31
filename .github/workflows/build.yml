@@ -15,6 +15,15 @@ jobs:
       - uses: actions/checkout@v7
       - run: cargo test --locked
       - run: cargo build --release --locked
+      # The file's fingerprint, to compare with a download, and a check that Windows' own antivirus accepts it
+      - shell: pwsh
+        run: |
+          $exe = Resolve-Path target/release/poe2-build-helper.exe
+          Get-FileHash $exe | Format-List
+          $mp = "$env:ProgramFiles\Windows Defender\MpCmdRun.exe"
+          & $mp -SignatureUpdate
+          & $mp -Scan -ScanType 3 -File $exe -DisableRemediation
+          if ($LASTEXITCODE) { throw "Defender did not pass the program ($LASTEXITCODE)" }
       - uses: actions/upload-artifact@v7
         with:
           name: poe2-build-helper
