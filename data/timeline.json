@@ -24,7 +24,7 @@
   {
    "id": "empire",
    "name": "The Eternal Empire",
-   "note": ""
+   "note": "The years are by the Empire's own count."
   },
   {
    "id": "twenty",
@@ -43,6 +43,15 @@
   }
  ],
  "events": [
+  {
+   "id": "tales-phaaryl",
+   "era": "tales",
+   "at": [
+    "G1_7"
+   ],
+   "text": "Corruption and darkness drive the Ezomyte clans out of their old home. They settle around Ogham.",
+   "card": "phaaryl"
+  },
   {
    "id": "tales-agnar",
    "era": "tales",
@@ -112,6 +121,18 @@
    "when": "the same time"
   },
   {
+   "id": "gods-winter",
+   "era": "gods",
+   "at": [
+    "G2_4_1",
+    "G2_5_1",
+    "G2_6"
+   ],
+   "text": "The Winter of the World begins. Zarka's tale gives it a thousand years.",
+   "card": "winter",
+   "when": "many thousands of years ago, says Zarka"
+  },
+  {
    "id": "gods-varashta",
    "era": "gods",
    "at": [
@@ -122,6 +143,17 @@
    "when": "in the Winter of the World"
   },
   {
+   "id": "gods-solerai",
+   "era": "gods",
+   "at": [
+    "G2_4_1",
+    "G2_5_1",
+    "G2_6"
+   ],
+   "text": "Solerai and Lundara unite the Maraketh, and the Winter ends.",
+   "card": "solerai"
+  },
+  {
    "id": "gods-lostcity",
    "era": "gods",
    "at": [
@@ -129,6 +161,18 @@
    ],
    "text": "The first stone of Keth is laid, where seven waters meet.",
    "card": "lostcity"
+  },
+  {
+   "id": "gods-orbalaspy",
+   "era": "gods",
+   "at": [
+    "G2_4_1",
+    "G2_5_1",
+    "G2_6"
+   ],
+   "text": "Orbala goes among the Vaal in a spy's clothes, and Lira Vaal burns.",
+   "card": "orbalaspy",
+   "when": "before she was a Sekhema"
   },
   {
    "id": "gods-orbala",
@@ -215,6 +259,18 @@
    ],
    "text": "Sin makes the first Beast, and the gods fall asleep.",
    "card": "beast"
+  },
+  {
+   "id": "gods-winter-2",
+   "era": "gods",
+   "at": [
+    "G2_4_1",
+    "G2_5_1",
+    "G2_6"
+   ],
+   "text": "The gods vanish. The Maraketh hold to their old ways without them.",
+   "card": "winter",
+   "when": "a thousand years after the Winter, says Zarka"
   },
   {
    "id": "gods-keth",
@@ -351,13 +407,24 @@
    "when": "1315, on its founding plaque"
   },
   {
+   "id": "empire-purity",
+   "era": "empire",
+   "at": [
+    "G1_1"
+   ],
+   "text": "Chitus becomes emperor.",
+   "card": "purity",
+   "when": "1319"
+  },
+  {
    "id": "empire-skothe",
    "era": "empire",
    "at": [
     "G1_5"
    ],
    "text": "Rigwald kills King Skothe, who bowed to the emperor.",
-   "card": "skothe"
+   "card": "skothe",
+   "when": "1333 or before"
   },
   {
    "id": "empire-greatwolf",
@@ -369,14 +436,14 @@
    "card": "greatwolf"
   },
   {
-   "id": "empire-purity",
+   "id": "empire-purity-2",
    "era": "empire",
    "at": [
     "G1_1"
    ],
    "text": "The Purity Rebellion. Emperor Chitus is killed, and High Templar Voll takes his crown.",
    "card": "purity",
-   "when": "about 300 years ago"
+   "when": "1333 to 1334, about 300 years ago"
   },
   {
    "id": "empire-redvale",
@@ -395,7 +462,7 @@
    ],
    "text": "The Eternal Empire is gone.",
    "card": "eternals",
-   "when": "about 300 years ago"
+   "when": "about 1339, some 300 years ago"
   },
   {
    "id": "empire-prison-2",
