@@ -8,7 +8,7 @@ use crate::skin::{self, Worn};
 use eframe::egui::{self, Color32, Key, RichText, Ui, vec2};
 use egui_commonmark::{CommonMarkCache, CommonMarkViewer};
 
-const LOREMASTER: Voice = Voice { rules: RULES, rules_file: "loremaster.txt", file: "lore-chat", web: false };
+const LOREMASTER: Voice = Voice { rules: RULES, rules_file: "loremaster.txt", file: "lore-chat", web: false, who: 1 };
 const RULES: &str = r#"You are an old scholar of Wraeclast, travelling with an exile and answering their questions from your book. You speak inside a small window over the game Path of Exile 2, and they are in the middle of playing.
 
 What you know:
@@ -154,7 +154,7 @@ impl App {
             match e {
                 Event::Session(id) => self.lore.chat.set_session(id),
                 // An answer asked for twice is still one question
-                Event::Used(t) => { self.used.asked[1] += !self.lore.retried as u32; self.used.add(1, t); }
+                Event::Used(t, all) => { self.used.asked[1] += !self.lore.retried as u32; let t = self.lore.chat.count(t, all); self.used.add(1, t); }
                 Event::Limits(l) => self.used.limits = l,
                 Event::Done(r) => {
                     self.lore.running = None;
@@ -215,7 +215,7 @@ impl App {
         let about = [("book", self.lore.known.book())];
         let wake = { let ctx = self.ctx.clone(); move || ctx.request_repaint_after(std::time::Duration::from_millis(200)) };
         match self.lore.chat.ask(&LOREMASTER, text, "", &about, &[], &self.s.model, wake) {
-            Ok(r) => self.lore.running = Some(r),
+            Ok(mut r) => { r.again = self.lore.retried; self.lore.running = Some(r); }
             Err(e) => self.fail(e),
         }
     }

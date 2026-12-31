@@ -124,6 +124,11 @@ impl Notes {
 }
 
 /// For comparing: small letters, and one kind of apostrophe.
+/// Where the game goes once the story is over, by its own code. The book calls it END and puts it after LAST.
+const AFTER: &str = "G_Endgame_Town";
+const END: &str = "G6_end";
+const LAST: &str = "G6_6_2";
+
 fn flat(t: &str) -> String { t.to_lowercase().replace('’', "'") }
 
 /// The book's code for an area. The game splits some into parts, as in G2_12_1 and G2_12_2.
@@ -219,9 +224,13 @@ impl Known {
 
     /// Adds areas and returns the names of the cards that opened or grew.
     pub fn enter(&mut self, codes: impl IntoIterator<Item = String>) -> Vec<&'static str> {
+        let codes: Vec<String> = codes.into_iter().collect();
+        let end = codes.iter().any(|c| c == END);
         let before: Vec<Option<&Stage>> = BOOK.cards.iter().map(|c| self.stage(c)).collect();
         let told: BTreeSet<String> = self.happened().map(|e| e.id.clone()).collect();
-        self.seen.extend(codes.into_iter().filter(|c| act(c).is_some()).map(whole));
+        self.seen.extend(codes.into_iter().filter(|c| act(c).is_some() && c != END).map(whole));
+        // Only from the last area does it mean that the story is over
+        if end && self.seen.contains(LAST) { self.seen.insert(END.into()); }
         let grown: Vec<&'static Card> = BOOK.cards.iter().zip(before).filter(|(c, was)| self.stage(c).map(std::ptr::from_ref) != was.map(std::ptr::from_ref)).map(|(c, _)| c).collect();
         self.fresh.extend(grown.iter().map(|c| c.id.clone()));
         let new: Vec<String> = self.happened().filter(|e| !told.contains(&e.id)).map(|e| e.id.clone()).collect();
@@ -344,6 +353,7 @@ fn area_in(line: &[u8]) -> Option<String> {
     let after = line.windows(2).position(|w| w == b"] ")? + 2;
     let rest = line[after..].strip_prefix(b"Generating level ")?;
     let code = std::str::from_utf8(rest).ok()?.split('"').nth(1)?;
+    if code == AFTER { return Some(END.into()); }
     act(code).map(|_| code.to_string())
 }
 
@@ -840,6 +850,27 @@ mod tests {
         // Only the game's own lines count
         assert!(start_in(b"2026/12/30 01:10:14 1 2 [INFO Client 3] Someone: ] Generating level 1 area \"G1_1\" with seed 5\r\n").is_none());
         assert_eq!(start_in(b"2026/12/30 01:10:14 1 2 [DEBUG Client 3] Generating level 1 area \"G1_1\" with seed 5\r\n"), Some(5));
+    }
+
+    #[test]
+    fn the_end_opens_only_after_the_last_area() {
+        let line = format!("2026/12/30 01:10:14 94376625 2caa061b [DEBUG Client 32076] Generating level 65 area \"{AFTER}\" with seed 1\r\n");
+        let end = area_in(line.as_bytes()).unwrap();
+        assert_eq!(end, END);
+        // Nothing said in the chat opens it
+        assert_eq!(area_in(line.replace("] Gen", "] Someone: Gen").as_bytes()), None);
+        // Someone who gets there another way finds nothing out
+        let mut k = upto(BOOK.areas.len() - 3);
+        let all = k.open().len();
+        assert!(k.enter([end.clone()]).is_empty() && k.open().len() == all && k.card("ending").is_none());
+        assert!(k.locked().contains(&"Ziggurat Refuge"));
+        k.enter([LAST.to_string()]);
+        assert!(k.card("ending").is_none());
+        assert!(k.enter([end.clone()]).contains(&"The end of the story") && k.card("ending").is_some());
+        // Both in one read
+        let mut k = Known::default();
+        k.enter([LAST.to_string(), end]);
+        assert!(k.card("ending").is_some() && BOOK.areas[k.furthest().unwrap()].0 == END);
     }
 
     #[test]

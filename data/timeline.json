@@ -956,6 +956,16 @@
    "text": "Oriana falls in a nightmare, still searching for her son.",
    "card": "oriana",
    "before": true
+  },
+  {
+   "id": "journey-ending",
+   "era": "journey",
+   "at": [
+    "G6_end"
+   ],
+   "text": "You bring down the Beast. The Hooded One destroys it for good, at the cost of his life.",
+   "card": "ending",
+   "before": true
   }
  ]
 }

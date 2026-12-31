@@ -98,7 +98,7 @@ impl App {
         while let Some(e) = self.ask.running.as_ref().and_then(|r| r.events.try_recv().ok()) {
             match e {
                 Event::Session(id) => self.ask.chat.set_session(id),
-                Event::Used(t) => { self.used.asked[0] += 1; self.used.add(0, t); }
+                Event::Used(t, all) => { self.used.asked[0] += 1; let t = self.ask.chat.count(t, all); self.used.add(0, t); }
                 Event::Limits(l) => self.used.limits = l,
                 Event::Text(t) => { self.ask.answer.push_str(&t); self.ask.doing = ""; }
                 Event::Working(w) => self.ask.doing = w,
@@ -390,11 +390,15 @@ impl App {
         let u = &self.used;
         ui.add_space(4.0);
         ui.label(RichText::new("Usage since you opened Build Helper").color(GOLD));
-        if u.asked == [0, 0] { ui.label(RichText::new("Nothing yet. Ask a question and it shows here.").color(DIM)); }
-        for (i, who) in ["Ask", "Loremaster"].into_iter().enumerate().filter(|(i, _)| u.asked[*i] > 0) {
-            let (n, t) = (u.asked[i], u.tokens[i]);
-            ui.label(format!("{who}: {n} {}, {} tokens", if n == 1 { "question" } else { "questions" }, short(t.read + t.wrote)))
-                .on_hover_text(format!("Claude read {} and wrote {}. It rereads the chat for every question, so a new chat uses less. Questions you stop aren't counted.", short(t.read), short(t.wrote)));
+        let all = u.all();
+        let (asked, sum) = (all[0].0 + all[1].0, all[0].1.and(all[1].1));
+        if asked == 0 { ui.label(RichText::new("Nothing yet. Ask a question and it shows here.").color(DIM)); } else {
+            let line = |ui: &mut Ui, who: &str, n: u32, t: chat::Tokens, dim: bool| {
+                let l = RichText::new(format!("{who}: {n} {}, {} tokens", if n == 1 { "question" } else { "questions" }, short(t.read + t.wrote)));
+                ui.label(if dim { l.color(DIM) } else { l }).on_hover_text(format!("Claude read {} and wrote {}. It rereads the chat for every question, so a new chat uses less. Searching the web counts too. A question you stop counts with what it had taken by then.", short(t.read), short(t.wrote)));
+            };
+            line(ui, "All together", asked, sum, false);
+            for (who, (n, t)) in ["Build helper, in Ask", "Loremaster"].into_iter().zip(all) { line(ui, who, n, t, true); }
         }
         if u.limits.is_empty() { ui.add_space(4.0); return; }
         ui.add_space(4.0);

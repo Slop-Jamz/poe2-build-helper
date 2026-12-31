@@ -78,6 +78,7 @@ Nothing in this plan names anything past Act 2, and nothing the program shows ma
 - [x] Acts 1 and 2 first, then Acts 3 to 6. Written on 2026-12-30: 138 cards for all six acts.
 - [x] 48 more cards from the texts you can read in the game, on 2026-12-31. A separate checker read them all, and its findings are fixed. That makes 186.
 - [x] Changes to 10 older cards that those texts suggest, on 2026-12-31. Checked too, and the findings are fixed.
+- [x] An ending card, on 2026-12-31. It opens when the game's log shows the area after the last fight, and only for a character that has been in the last area. Checked by a separate agent. Not tried in the real game.
 - [x] 9 more cards for gaps in Acts 1 and 2, more detail on 3 older cards, and the Empire's years on the timeline, on 2026-12-31. Checked by a separate agent.
 - [ ] Try the cards while playing, and note below what reads badly or opens at the wrong time.
 - [ ] The very end of the story has no area of its own, so no card tells it yet.
@@ -186,6 +187,7 @@ A place to jot down ideas for later. Nothing here is being built yet. Add a line
   - Tested on 2026-12-30 at 70%, 100% and 160% in every tab, in every skin, after a restart, at the screen's corner, and where the screen is too low.
   - Two small changes came with it: the window can't be made shorter than 500 points (it was 260), because text overlapped there, and Ctrl with + or - no longer zooms, because that wasn't remembered.
 - [x] **Claude usage** in Setup's Claude section: questions and tokens since the program was opened, for Ask and the loremaster, and how much of the plan's limits is used. Asked for and built on 2026-12-30.
+  - Since 2026-12-31 it adds both up, and counts what searching the web takes and questions that were stopped.
 
 ## 9. The timeline
 

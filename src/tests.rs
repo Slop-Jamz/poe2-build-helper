@@ -159,10 +159,10 @@ mod chatting {
 
     fn run(stream: &str) -> (Vec<String>, Option<Result<String, String>>, bool) {
         let (tx, rx) = std::sync::mpsc::channel();
-        let ended = chat::follow(stream.as_bytes(), &tx, &|| {}, &Default::default());
+        let ended = chat::follow(stream.as_bytes(), &tx, &|| {}, &Default::default(), &Default::default());
         drop(tx);
         let (mut seen, mut done) = (vec![], None);
-        for e in rx { match e { Event::Session(s) => seen.push(format!("s:{s}")), Event::Text(t) => seen.push(t), Event::Working(w) => seen.push(format!("w:{w}")), Event::Looked(p) => seen.push(p.line()), Event::Failed(id) => seen.push(format!("failed:{id}")), Event::Used(t) => seen.push(format!("used:{}/{}", t.read, t.wrote)), Event::Limits(l) => seen.extend(l.iter().map(|l| format!("{} {}", l.name, l.used))), Event::Done(d) => done = Some(d) } }
+        for e in rx { match e { Event::Session(s) => seen.push(format!("s:{s}")), Event::Text(t) => seen.push(t), Event::Working(w) => seen.push(format!("w:{w}")), Event::Looked(p) => seen.push(p.line()), Event::Failed(id) => seen.push(format!("failed:{id}")), Event::Used(t, all) => seen.push(format!("used:{}/{}{}", t.read, t.wrote, all.map_or(String::new(), |a| format!(" of {}/{}", a.read, a.wrote)))), Event::Limits(l) => seen.extend(l.iter().map(|l| format!("{} {}", l.name, l.used))), Event::Done(d) => done = Some(d) } }
         (seen, done, ended)
     }
 
@@ -184,9 +184,32 @@ mod chatting {
     fn counts_what_was_used() {
         let limits = r#"{"type":"rate_limit_event","rate_limit_info":{"unifiedWindows":{"five_hour":{"utilization":0.5,"resetsAt":9},"seven_day":{"utilization":0.25,"resetsAt":9}}}}"#;
         let result = r#"{"type":"result","subtype":"success","result":"x","usage":{"input_tokens":2,"cache_read_input_tokens":1470,"cache_creation_input_tokens":94,"output_tokens":45},"modelUsage":{"a":{"inputTokens":4,"cacheReadInputTokens":1470,"cacheCreationInputTokens":1565,"outputTokens":107}}}"#;
-        assert_eq!(run(&format!("{limits}\n{result}\n")).0, ["5-hour limit 0.5", "Weekly limit 0.25", "used:1566/45"]);
+        assert_eq!(run(&format!("{limits}\n{result}\n")).0, ["5-hour limit 0.5", "Weekly limit 0.25", "used:1566/45 of 3039/107"]);
         // Older Claude Code says less
         assert_eq!(run("{\"type\":\"rate_limit_event\",\"rate_limit_info\":{}}\n{\"type\":\"result\",\"subtype\":\"success\",\"result\":\"x\",\"usage\":{\"input_tokens\":3,\"cache_read_input_tokens\":4,\"output_tokens\":2}}\n").0, ["used:7/2"]);
+    }
+
+    #[test]
+    fn counts_searches_and_what_was_stopped() {
+        use chat::{Chat, Tokens};
+        let t = |read, wrote| Tokens { read, wrote };
+        // The first question of a chat, which searched the web, then another in the same chat
+        let mut c: Chat = serde_json::from_str(r#"{"counted":{"read":0,"wrote":0}}"#).unwrap();
+        assert_eq!(c.count(t(6024, 200), Some(t(19160, 1018))), t(19160, 1018));
+        assert_eq!(c.count(t(3848, 4), Some(t(23008, 1022))), t(3848, 4));
+        // After one that was stopped, or in a chat from before this was kept, only the answer's own count is sure
+        c.failed();
+        assert_eq!(c.count(t(10, 5), Some(t(90000, 9000))), t(10, 5));
+        assert_eq!(c.count(t(10, 5), Some(t(90020, 9006))), t(20, 6));
+        assert_eq!(Chat::default().count(t(10, 5), None), t(10, 5));
+        // An answer that was cut off: a finished part, and one that had only begun
+        let far = Default::default();
+        let s = concat!(
+            r#"{"type":"stream_event","event":{"type":"message_start","message":{"usage":{"input_tokens":2,"cache_creation_input_tokens":2330,"output_tokens":24}}}}"#, "\n",
+            r#"{"type":"stream_event","event":{"type":"message_delta","usage":{"input_tokens":2,"cache_creation_input_tokens":2330,"output_tokens":76}}}"#, "\n",
+            r#"{"type":"stream_event","event":{"type":"message_start","message":{"usage":{"input_tokens":3692,"output_tokens":8}}}}"#, "\n");
+        assert!(!chat::follow(s.as_bytes(), &std::sync::mpsc::channel().0, &|| {}, &Default::default(), &far));
+        assert_eq!(*far.lock().unwrap(), [t(2332, 76), t(3692, 8)]);
     }
 
     #[test]
