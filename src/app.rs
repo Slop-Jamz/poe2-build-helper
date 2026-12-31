@@ -82,6 +82,8 @@ impl App {
         cc.egui_ctx.set_zoom_factor(s.scale as f32 / 100.0);
         let lettered = skin::wear(&cc.egui_ctx, Skin::named(&s.skin), &s.font);
         shadow::start(handle(cc), s.shadow);
+        let (ctx, l) = (cc.egui_ctx.clone(), light.clone());
+        crate::charm::start(handle(cc), move || { l.catch(); ctx.request_repaint(); });
         let ctx = cc.egui_ctx.clone();
         let keys = Keys::start(handle(cc), [&s.refresh_key, &s.hide_key, &s.shot_key], { let l = light.clone(); move || l.catch() }, move || ctx.request_repaint());
         let mut app = App {
@@ -89,6 +91,7 @@ impl App {
             paste: String::new(), waiting: false, odd: String::new(), removing: false, download: None,
         };
         app.scaling = app.s.scale;
+        app.dress_widget();
         app.update_advice();
         if !lettered { app.fail(format!("Couldn't use the font {}. It may have been moved or damaged.", skin::font_name(&app.s.font))); }
         let trouble = settings::trouble();
@@ -98,6 +101,8 @@ impl App {
 
     pub fn say(&mut self, text: impl Into<String>) { self.status = (text.into(), false); }
     pub fn fail(&mut self, text: impl Into<String>) { self.status = (text.into(), true); }
+    /// The widget looks like the skin, and is as large as the scale says.
+    fn dress_widget(&self) { crate::charm::set(self.s.widget, Skin::named(&self.s.skin) == Skin::Emerald, self.s.scale); }
     pub fn save(&mut self) { if let Err(e) = settings::save(&self.s) { self.fail(e); } }
     fn update_advice(&mut self) {
         self.advice = match (&self.me, &self.goal) { (Some(m), Some(g)) => Some(compare::advise(m, g, self.s.who.pick)), _ => None };
@@ -531,6 +536,8 @@ impl App {
             self.save();
         }
         self.setup_scale(ui);
+        if ui.checkbox(&mut self.s.widget, "Widget while hidden").on_hover_text("When this window is hidden, a small medallion stays on the screen. Click it to open the window again, or drag it to where you want it.").changed() { self.save(); }
+        self.dress_widget();
         // The original look has no bumps for light to catch
         if chosen.worn() && ui.checkbox(&mut self.s.light, "Light from the game").on_hover_text("Lights the metal and stone with the colors on your screen just around this window, as they change, and a little with your mouse. While this window shows, it looks at the screen as often as Updates says. The game's policy for tools says once per key press, so turn it on at your own risk. Nothing is saved or sent.").changed() { self.save(); }
         if chosen.worn() && self.s.light && self.s.tune.controls(ui) { self.save(); }

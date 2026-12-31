@@ -96,7 +96,7 @@ mod imp {
     }
 
     /// Without taking the keyboard away from the game.
-    fn show(h: isize) {
+    pub fn show(h: isize) {
         unsafe {
             let _ = ShowWindow(window(h), SW_SHOWNOACTIVATE);
             let _ = SetWindowPos(window(h), Some(HWND_TOPMOST), 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
@@ -153,3 +153,5 @@ mod imp {
 }
 
 pub use imp::{Keys, open_page, place};
+#[cfg(windows)]
+pub use imp::show;

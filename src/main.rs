@@ -2,6 +2,7 @@
 mod app;
 mod ask;
 mod build;
+mod charm;
 mod chat;
 mod compare;
 mod cursor;

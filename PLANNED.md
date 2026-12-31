@@ -170,7 +170,9 @@ A place to jot down ideas for later. Nothing here is being built yet. Add a line
 
 ## 7. Hiding the window
 
-- [x] The **Hide (F8)** button at the top does the same as pressing F8. Asked for on 2026-12-30. It was already there, and was checked again that day by clicking it. F8 brings the window back, because a hidden window has no button to click.
+- [x] The **Hide (F8)** button at the top does the same as pressing F8. Asked for on 2026-12-30. It was already there, and was checked again that day by clicking it. F8 brings the window back.
+- [x] A small medallion stays on the screen while the window is hidden. Click it to open the window, or drag it anywhere. It remembers its place, never takes the keyboard from the game, and can be turned off in Setup, under Look. Asked for and built on 2026-12-31.
+- [ ] Try the medallion over the running game.
 
 ## 8. Setup
 
@@ -297,7 +299,7 @@ Built on 2026-12-31, and not tried with a real new character yet. Asked for on 2
 **Noticing a new character**
 - [x] The log shows The Riverbank as a level 1 area when a character starts. The app then asks "A new character?" on every tab, with "New character" and "Keep". It never switches by itself, and it doesn't ask while the picked character is still in the first area.
 - [x] Coming back to The Riverbank with the same character shouldn't ask again. In the log, what looks like the same character had the same map number ("seed") both times, so the app skips a number it has seen. If the number belongs to another character in the list, it offers to switch to that one.
-- [ ] Check the numbers with a real new character.
+- [ ] Check the numbers with a real new character. The user will do this later and asked to be reminded.
 - [x] Areas entered before you answer wait, and go to the character you choose.
 
 **What it can't do.** Tell when you go back to an older character. The lines about areas don't name the character. Names appear when someone levels up, but that seems to include other players. So you pick the character in the menu when you switch. If you forget, the areas go to the one that is picked, and setting "You are in" back in Setup closes them again.

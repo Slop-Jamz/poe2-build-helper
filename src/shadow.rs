@@ -105,16 +105,21 @@ mod imp {
     unsafe fn draw(s: HWND, (w, h): (i32, i32), scale: f32) -> bool {
         if w <= 0 || h <= 0 { return false; }
         let (_, w, h, px) = super::picture(w as usize, h as usize, scale);
+        unsafe { blend(s, (w as i32, h as i32), &px) }
+    }
+
+    /// Gives a layered window its size and its picture, whose colors are already multiplied by how solid they are.
+    pub unsafe fn blend(s: HWND, (w, h): (i32, i32), px: &[u32]) -> bool {
         unsafe {
             let dc = CreateCompatibleDC(None);
-            let info = BITMAPINFO { bmiHeader: BITMAPINFOHEADER { biSize: size_of::<BITMAPINFOHEADER>() as u32, biWidth: w as i32, biHeight: -(h as i32), biPlanes: 1, biBitCount: 32, ..Default::default() }, ..Default::default() };
+            let info = BITMAPINFO { bmiHeader: BITMAPINFOHEADER { biSize: size_of::<BITMAPINFOHEADER>() as u32, biWidth: w, biHeight: -h, biPlanes: 1, biBitCount: 32, ..Default::default() }, ..Default::default() };
             let mut bits = std::ptr::null_mut();
             let mut done = false;
             if let Ok(b) = CreateDIBSection(Some(dc), &info, DIB_RGB_COLORS, &mut bits, None, 0) {
                 std::ptr::copy_nonoverlapping(px.as_ptr(), bits as *mut u32, px.len());
                 let old = SelectObject(dc, b.into());
                 let blend = BLENDFUNCTION { BlendOp: AC_SRC_OVER as u8, SourceConstantAlpha: 255, AlphaFormat: AC_SRC_ALPHA as u8, ..Default::default() };
-                done = UpdateLayeredWindow(s, None, None, Some(&SIZE { cx: w as i32, cy: h as i32 }), Some(dc), Some(&POINT::default()), COLORREF(0), Some(&blend), ULW_ALPHA).is_ok();
+                done = UpdateLayeredWindow(s, None, None, Some(&SIZE { cx: w, cy: h }), Some(dc), Some(&POINT::default()), COLORREF(0), Some(&blend), ULW_ALPHA).is_ok();
                 SelectObject(dc, old);
                 let _ = DeleteObject(b.into());
             }
@@ -131,6 +136,8 @@ mod imp {
     pub fn unseen(_: bool) {}
 }
 pub use imp::{set, start, unseen};
+#[cfg(windows)]
+pub use imp::blend;
 
 #[cfg(test)]
 #[test]

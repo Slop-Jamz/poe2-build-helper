@@ -692,6 +692,56 @@ fn cast(gold: bool, w: usize, h: usize, scale: f32, period: f32, shape: impl Fn(
     Art { size: [w, h], px, bumps }
 }
 
+/// The medallion that stands in for the hidden window, `n` pixels wide, as blue, green, red and how solid it is. A
+/// twisted rim around a cut stone, brighter while the mouse is over it.
+pub fn medal(gold: bool, n: usize, over: bool) -> Vec<u32> {
+    // It is worked out this many times finer than it is shown
+    const FINE: usize = 3;
+    let scale = (n * FINE) as f32 / 60.0;
+    let art = cast(gold, n * FINE, n * FINE, scale, 60.0, |x, y| {
+        let (x, y) = (x - 30.0, y - 29.0);
+        let (r, turn) = (x.hypot(y), y.atan2(x) / std::f32::consts::TAU);
+        let mut p = Point::default();
+        // The dish that holds it all together
+        p.over(24.0 - r, 0.30);
+        p.ring(x, y, 24.3, 1.3, 0.75);
+        let strand = ((turn * 26.0 + (r - 21.0) * 0.16).rem_euclid(1.0) - 0.5) * 2.0;
+        p.over(2.6 - (r - 20.9).abs(), 0.42 + 0.85 * ridge(r, 20.9, 2.7) * ridge(strand, 0.0, 1.05));
+        p.ring(x, y, 16.2, 1.9, 1.15);
+        let g = 14.4 - r;
+        if g > 0.0 {
+            // Eight sides rising to a flat top
+            let side = ((turn * 8.0).rem_euclid(1.0) - 0.5) * std::f32::consts::TAU / 8.0;
+            p.gem = (g * 1.5).min(1.0);
+            p.high = 0.55 + (15.0 - r * side.cos()).min(6.2) * 0.17;
+        }
+        p
+    });
+    // The clear green one glows alike on every side, so its cut is shown by how much light each side gives back
+    let cut = |i: usize| {
+        let (x, y) = ((i % (n * FINE)) as f32 / scale - 29.75, (i / (n * FINE)) as f32 / scale - 28.75);
+        let (r, turn) = (x.hypot(y), y.atan2(x) / std::f32::consts::TAU);
+        if !gold || r > 14.4 { return 1.0; }
+        let mid = ((turn * 8.0).floor() + 0.5) / 8.0 * std::f32::consts::TAU;
+        let to = |a: f32| -(a.cos() * 0.57 + a.sin() * 0.82);
+        if r * (turn * std::f32::consts::TAU - mid).cos() < 8.8 { 0.80 - 0.022 * (x * 0.57 + y * 0.82) } else { 0.92 + 0.55 * to(mid) }
+    };
+    let far = |x: usize, y: usize| (x as f32 + 0.5 - n as f32 * 0.5).hypot(y as f32 + 0.5 - n as f32 * 0.52) * 60.0 / n as f32;
+    (0..n * n).map(|i| {
+        let (x, y) = (i % n, i / n);
+        let mut sum = [0.0f32; 4];
+        for k in 0..FINE * FINE { 
+            let i = (y * FINE + k / FINE) * n * FINE + x * FINE + k % FINE;
+            let (px, cut) = (art.px[i].to_array(), cut(i));
+            for (j, s) in sum.iter_mut().enumerate() { *s += px[j] as f32 * if j < 3 { cut } else { 1.0 } / (FINE * FINE) as f32; }
+        }
+        let shade = 150.0 * (1.0 - step(22.5, 29.0, far(x, y))) * (1.0 - sum[3] / 255.0);
+        let a = (sum[3] + shade).round().min(255.0);
+        let c = |v: f32| ((v * if over { 1.28 } else { 1.0 }).min(a)) as u32;
+        (a as u32) << 24 | c(sum[0]) << 16 | c(sum[1]) << 8 | c(sum[2])
+    }).collect()
+}
+
 /// The window's frame: a plaited band between two rims, with a set stone and scrolls at each corner. The gold one
 /// has a band of laurel, and leaves at its corners.
 fn frame(gold: bool) -> Art {
