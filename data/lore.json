@@ -994,7 +994,7 @@
       "G4_5_1"
      ],
      "about": "The empire that ruled the Ezomytes",
-     "text": "A great empire, long gone, that built a prison in the waters of the Karui. Its end came in a Cataclysm of its own, three hundred years ago. No ship came for the prison. As supplies ran out, the guards fed the prisoners meat that kept growing back."
+     "text": "A great empire, long gone, that built a prison in the waters of the Karui. Its end came in a Cataclysm of its own, three hundred years ago."
     },
     {
      "at": [
@@ -2838,7 +2838,7 @@
       "G4_town"
      ],
      "about": "A Kalguuran port",
-     "text": "A trading town that the Kalguurans built in Karui waters. It was an outpost for many years before their King gave it a charter. Dannig, a smith, leads it. He says that the Karui welcomed them at first, but that their Chieftain has slowed the trade."
+     "text": "A trading town that the Kalguurans built in Karui waters. It was an outpost for many years before their King gave it a charter. Dannig leads it. He says that the Karui welcomed them at first, but their Chieftain has since slowed the trade. The King also had a sacred whale hunted, and the Chieftain hasn't spoken to Dannig since."
     }
    ]
   },
@@ -3045,6 +3045,13 @@
      ],
      "about": "An old Karui with a big heart",
      "text": "An elder of the Tukohama tribe. He took his canoe out alone, followed a vision of his dead love, Rakana, into the fog and was wrecked. The exile rescued him, and he offers the blessing of his ancestors in thanks."
+    },
+    {
+     "at": [
+      "G4_11_1b"
+     ],
+     "about": "An elder who gave all of himself",
+     "text": "An elder of the Tukohama tribe, wrecked at sea and later freed by the exile. Kaimana says that he earned his title in the deadliest outbreak of blood fever ever known here. He held nothing back, and many live because of him. How he survived it himself is still a mystery to her."
     }
    ]
   },
@@ -3062,6 +3069,13 @@
      ],
      "about": "Its prisoners were never let out",
      "text": "The Eternal Empire built this island prison. Its Cataclysm came three hundred years ago, and nobody ever unlocked the cells. The inmates can still be heard pounding on the bars."
+    },
+    {
+     "at": [
+      "G4_5_2"
+     ],
+     "about": "Its prisoners were never let out",
+     "text": "The Eternal Empire built this island prison. When the Cataclysm came three hundred years ago, the guards were sure that a ship would come for them. None did. A diary says that as food ran out they cut meat from something that kept growing back, and fed it to the prisoners without telling them what it was."
     }
    ]
   },
@@ -3102,7 +3116,7 @@
       "G4_3_2"
      ],
      "about": "A paradise with a voice in its caves",
-     "text": "One of the most beautiful islands of Ngamakanui. A Karui tribe came here to settle, but Kanu has heard that anyone who does goes missing. A beautiful song comes from the caves beneath it, and lures in the unwary."
+     "text": "A Karui tribe came to this lovely island to settle, and found empty homes from others before them. Their carvings tell how people vanished under the full moon. Then everyone followed a song into a cave, except the writer, who could not hear it. Whole tribes had come to live here, and none ever left."
     }
    ]
   },
@@ -3200,6 +3214,13 @@
      ],
      "about": "A sickness of the Karui",
      "text": "More and more Karui who stray on the islands fall ill with it, and they are sent away to die alone. Tavakai believes that Corruption in the blood is the cause, and that the Weapon might cure it."
+    },
+    {
+     "at": [
+      "G4_11_1b"
+     ],
+     "about": "A sickness of the Karui",
+     "text": "It begins with a fever. Boils rise from under the skin, and then come madness and rage. The Tukohama send their sick away to die alone, because a whole family falls ill if one stays. Tavakai believes that Corruption in the blood is the cause. Kaimana has searched for a cure on his orders."
     }
    ]
   },
@@ -3209,6 +3230,13 @@
    "kind": "place",
    "also": [],
    "stages": [
+    {
+     "at": [
+      "G4_8a"
+     ],
+     "about": "The Twilight Order's island",
+     "text": "An island where the Twilight Order has its enclave. Servitor Marius greets strangers warmly and says that they arrive as strangers but stay as friends. Only those who pledge themselves to the Order may enter its hall. From anyone else he will take a tithe."
+    },
     {
      "at": [
       "G4_8b"
@@ -3378,6 +3406,13 @@
      ],
      "about": "She survived alone in the ruins",
      "text": "A girl of noble birth who lived in the ruins of Oriath with a thousand books and whatever she could find to eat. The Twilight Order 'rescued' her and would not let her leave. Cedrus was the one who listened to her. She trusts what people do, and not what they say."
+    },
+    {
+     "at": [
+      "G5_10"
+     ],
+     "about": "A noble's daughter",
+     "text": "She was a baby when Oriath fell, and her father died protecting her. She lived alone in the ruins until the Order caught her stealing food. She does not remember being noble. She wonders whether her family kept Karui slaves, and is ashamed even to think of it."
     }
    ]
   },
@@ -3489,6 +3524,13 @@
     "High Templar Dominus"
    ],
    "stages": [
+    {
+     "at": [
+      "G5_8_1"
+     ],
+     "about": "A High Templar who left a plague behind",
+     "text": "A High Templar of Oriath, and the cause of the blight in the old Templar tombs. Cedrus blames his greed for power. Elwynian, who has read about it for years, says that the full story is more complicated, but that pride was his undoing."
+    },
     {
      "at": [
       "G5_12"
@@ -4718,7 +4760,121 @@
      "text": "The exile brought the Beast down in the Nexus of Nightmare. The Hooded One would not spend another age hiding it, and called it his burden to bear. He returned it to its Seed and destroyed it, and it cost him his life. Doryani says that his sacrifice gives them a chance. The Beast is dead. Wraeclast lies in ruins."
     }
    ]
+  },
+  {
+   "id": "camps",
+   "name": "The jungle camps",
+   "kind": "place",
+   "also": [
+    "Gwendolyn Albright",
+    "Gwendolyn"
+   ],
+   "stages": [
+    {
+     "at": [
+      "G3_3"
+     ],
+     "about": "Treasure hunters deep in the jungle",
+     "text": "Oswald's expedition keeps three camps out in the jungle. Gwendolyn Albright holds one, and has not heard from the others in weeks. She says that the monsters used to attack only when someone walked into a den, and that now they seem to be hunting people. She does not trust all of the newcomers."
+    },
+    {
+     "at": [
+      "G3_2_1"
+     ],
+     "about": "Three camps out of a dozen",
+     "text": "The expedition once had a dozen camps in the jungle. Monsters and plants thinned out its people, the tribes drove them off, and three camps are left. Sebastian Carroway leads this one. He watched an old companion eat bad berries that melted his face, and he says that even that did not kill the man.",
+     "also": [
+      "Sebastian Carroway",
+      "Sebastian"
+     ]
+    },
+    {
+     "at": [
+      "G3_5"
+     ],
+     "about": "Three camps out of a dozen",
+     "text": "Yorick, a newcomer who cares more for Vaal history than for pay, was given the third camp, in the Chimeral Wetlands. A ravaged camp stands there. A logbook in it tells of a temple in the cliffs, where someone keeps watch and shouts insults. The writer meant to hurry back and tell Sebastian and Gwendolyn.",
+     "also": [
+      "Sebastian Carroway",
+      "Sebastian",
+      "Yorick"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dannig",
+   "name": "Dannig",
+   "kind": "person",
+   "also": [],
+   "stages": [
+    {
+     "at": [
+      "G4_town"
+     ],
+     "about": "Smith and leader of Kingsmarch",
+     "text": "He came to Wraeclast twenty years ago to learn what became of his people's first expedition. The search for the Triskelion Flame, an artifact that it brought along, is his life's work. Running Kingsmarch keeps him from it. Tujen, the harbormaster, says that Dannig could change the world if he only believed he could."
+    }
+   ]
+  },
+  {
+   "id": "karuigods",
+   "name": "The gods of the Karui",
+   "kind": "thing",
+   "also": [
+    "Ngamahu",
+    "Tawhoa",
+    "Tasalio"
+   ],
+   "stages": [
+    {
+     "at": [
+      "G4_4_3"
+     ],
+     "about": "Fire, forest and water",
+     "text": "The Karui dead speak of more gods than Tukohama and Hinekora. Ngamahu is the mother of Fire, which she only lends to the living. Tawhoa is both son and father of the Forest, and sees life and death across the ages. Tasalio is the Father of Water, and does not ask anyone to believe in him."
+    }
+   ]
+  },
+  {
+   "id": "kaimana",
+   "name": "Kaimana",
+   "kind": "person",
+   "also": [],
+   "stages": [
+    {
+     "at": [
+      "G4_11_1a"
+     ],
+     "about": "Medicine woman of the Tukohama tribe",
+     "text": "She calls herself a mystic, a mother and a doctor. Tavakai has ordered her to cure the blood fever, and she tries one mixture after another. She wants a piece of the great shark of Whakapanu Island, because its blood is said to be like no other. She believes that everything holds a hidden truth, alive or not."
+    },
+    {
+     "at": [
+      "G4_11_1b"
+     ],
+     "about": "She kept her wits",
+     "text": "When the blood fever swept through Ngakanu, the exile found Kaimana still sane. She could not say how long it would last. She begged the exile to stop Tavakai, the leader she had not thought it her place to question, and said that he was lost."
+    }
+   ]
+  },
+  {
+   "id": "pantheon",
+   "name": "The Eternal Pantheon",
+   "kind": "place",
+   "also": [
+    "Eternal Pantheon"
+   ],
+   "stages": [
+    {
+     "at": [
+      "G5_7"
+     ],
+     "about": "Where the Templar faith began",
+     "text": "Cedrus says that the Templar faith had its first site here, older than the first Beast's sleep. For years it had no neighbors. As the Eternal Empire took firmer hold of Oriath, it ringed the site with temples to lesser gods. That angered the Templars, and Elwynian says that it only made them more zealous. Demons overrun it now."
+    }
+   ]
   }
  ],
- "later": "ZSBBYmFuZG9uZWQgUHJpc29uCmEgQWRyYXBoZW1lCmEgQWZhcnVkCmEgQWdnb3JhdAphIEFnbmFyCmEgQWtveWEKYSBBbGR1cgplIEFsbCBUaGF0IFJlbWFpbnMKYSBBbHZhCmEgQWx2YSBWYWxhaQphIEFtbmFhaAplIEFwZXggb2YgRmlsdGgKYSBBcXVpbGEKYSBBcmFzdGFzCmEgQXJhc3RhcywgbGF0ZXIKYSBBcmR1cmEKYSBBcmR1cmEgQ2FyYXZhbgphIEFybWFuZG8KYSBBc2FsYQphIEFzYWxhJ3MgRHJlYW0KYSBBc2luaWEKYSBBdHppcmkKYSBBdHppcmkncyBBcmNoaXRlY3QKYSBBemFrCmEgQXphayBCb2cKYSBBemFyaWFuCmEgQXptYWRpCmEgQXptZXJpCmEgQmFsYmFsYQptIEJlYXN0CmUgQmVhc3QncyBuaWdodG1hcmUKZSBCZWFzdCdzIG5pZ2h0bWFyZXMKZSBCbGFjayBDaGFtYmVycwphIEJsYWNramF3Cm0gQmxpZ2h0CmUgQmxpZ2h0ZWQgQ3J5cHQKZSBCb2cgV2l0Y2gKZSBCb25lIFBpdHMKYSBCb29rIG9mIFNpbgphIEJvcnRvbAplIEJ1cmllZCBTaHJpbmVzCmEgQ2FkaWdhbgphIENhZWx1cwphIENhZWx1cyB0aGUgU2FjcmVkCmEgQ2FwdGFpbiBIYXJ0bGluCm0gQ2F0YWNseXNtCmEgQ2F0b24KYSBDZWNpbGlhCmEgQ2VkcnVzCmUgQ2VtZXRlcnkgb2YgdGhlIEV0ZXJuYWxzCmEgQ2hpbWVyYWwKYSBDaGltZXJhbCBXZXRsYW5kcwphIENoaW1lcmFscwptIENpc3Rlcm5zCmEgQ2xlYXJmZWxsCmEgQ2xlYXJmZWxsIEVuY2FtcG1lbnQKbSBDb2xvc3N1cwphIENvbm5hbAphIENvbm5hbCBQcmVhcwplIENvcnJ1cHRlZCBFeHBhbnNlCm0gQ29ycnVwdGlvbgphIENvdW50IEdlb25vcgphIENvdW50J3MgaGlyZWQga2lsbGVycwptIENvdW50ZXNzCmEgQ291bnRlc3MgT3JpYW5hCm0gQ3JhZGxlCmUgQ3JhZGxlIG9mIHRoZSBOaW5lCmEgRGFyZXNzbwplIERlYXRoIEpvdXJuYWwKbSBEZWNlaXZlcgphIERlbHd5bgplIERlbiBvZiBQbGVhc3VyZQphIERlc2hhcgptIERldm91cmVyCm0gRGl2aW5pdHkKZSBEb21haW4gb2YgdGhlIEJlYXN0CmEgRG9taW51cwplIERvb20gb2YgdGhlIERlc2VydAphIERvcnlhbmkKYSBEb3J5YW5pJ3MgRHJlYW0KYSBEcmFra2FuCmEgRHJhdmVuCm0gRHJlYWRub3VnaHQKZSBEcm93bmVkIENpdHkKYSBFa2JhYgplIEVsCmEgRWxhcnVzCmEgRWx3eW5pYW4KbSBFbXBpcmUKYSBFc3NpZQplIEVzdGF0ZSBvZiB0aGUgSGlnaCBUZW1wbGFyCmUgRXRlcm5hbCBFbXBpcmUKZSBFdGVybmFsIFBhbnRoZW9uCmUgRXRlcm5hbCBQcmFldG9yCm0gRXRlcm5hbHMKbSBFeGNhdmF0aW9uCmEgRXllIG9mIEhpbmVrb3JhCmEgRXpvbXl0ZQphIEV6b215dGVzCmEgRmFsbCBvZiBPcmlhdGgKZSBGYWxsZW4gRXN0YXRlcwphIEZhcmlkdW4KYSBGYXVzdHVzCmEgRmlubgplIEZpcnN0IE9uZXMKZSBGb3JzYWtlbiBTb24KYSBGcmV5YQphIEZyZXlhIEhhcnRsaW4KYSBGcmV5dGhvcm4KYSBHYWl1cyBTZW50YXJpCmEgR2FyZGVucyBvZiBDZWNpbGlhCmEgR2FydWtoYW4KbSBHYXRld2F5CmEgR2Vvbm9yCmEgR29kc2xheWVyCmUgR3JhbmQgQXJlbmEKZSBHcmVhdCBXYXN0aW5nCmEgR3JlYXR3b2xmCmEgR3JlbHdvb2QKZSBHcmltIFRhbmdsZQphIEhhbGFuaSBHYXRlcwplIEhhbGxvd2VkIFRvbWJzCmUgSGFsbHMgb2YgdGhlIERlYWQKYSBIYXJ0bGluCmUgSGVhZCBTZXJ2YW50CmUgSGVhcnQgb2YgdGhlIFRyaWJlCm0gSGlkZWF3YXkKZSBIaWdoIFByaWVzdCBvZiB0aGUgU3VuCmEgSGlnaCBUZW1wbGFyIERvbWludXMKYSBIaW5la29yYQplIEhvb2RlZCBPbmUKbSBIb3JuCmEgSG9ybiBvZiB0aGUgVmFzdGlyaQplIEh1bnRpbmcgR3JvdW5kcwphIEljaGxvdGwKYSBJZ25hZ2R1awplIEluZmVzdGVkIEJhcnJlbnMKZSBJbm5vY2VuY2UKZSBJcm9uIENvdW50CmUgSXNsZSBvZiBCb25lCmUgSXNsZSBvZiBLaW4KZSBJc2xlIG9mIFNocmlrZXMKYSBKYW1hbnJhCmEgSmlxdWFuaQphIEppcXVhbmkncyBNYWNoaW5hcml1bQphIEppcXVhbmkncyBTYW5jdHVtCmUgSm91cm5leSdzIEVuZAplIEp1bmdsZSBSdWlucwphIEthbGd1dXIKYSBLYWxndXVyYW4KYSBLYWxndXVyYW5zCmEgS2FtYXNhCmEgS2FudQphIEthcnVpCmEgS2VkZ2UgQmF5CmEgS2V0aAphIEtldHp1bGkKbSBLaW5mb2xrCmEgS2luZyBTa290aGUKZSBLaW5nIGluIHRoZSBNaXN0cwphIEtpbmdzbWFyY2gKYSBLaXRhdmEKYSBMYWNobGFubgphIExhY2hsYW5uIG9mIEVuZGxlc3MgTGFtZW50CmUgTGFkeSBvZiBKdXN0aWNlCmEgTGFpbHVtYQphIExlYW5kb3IKYSBMZWl0aXMKYSBMb3JkIFNpbGFzCmUgTG9zdCBDaXR5CmEgTHVtZXJpdXMKYSBMdW1lcml1cyB0aGUgUHVyZQphIEx1bmRhcmEKYSBMeXRoYXJhCmEgTWFrb3J1CmEgTWFsYWNoYWkKYSBNYWxpZ2FybwptIE1hbm9yCmUgTWFub3IgUmFtcGFydHMKZSBNYXAgRGV2aWNlCmEgTWFyYWtldGgKZSBNYXN0b2RvbiBCYWRsYW5kcwphIE1hdGlraQphIE1hdGxhbiBXYXRlcndheXMKZSBNYXVzb2xldW0gb2YgdGhlIFByYWV0b3IKYSBNYXdkdW4KYSBNYXdkdW4gTWluZQphIE1hd2R1biBRdWFycnkKYSBNYXhpbmUgYW5kIEFsYXN0YWlyIFJpYmVuZ2FyZAphIE1lZHZlZAptIE1pbGxlcgplIE1vbHRlbiBWYXVsdAphIE1vcmljYXIKZSBNb3RoZXIgb2YgRGVhdGgKZSBNdWQgQnVycm93CmEgTmFwdWF0emkKYSBOYXNpbWEKYSBOYXZhbGkKZSBOZWNyb21hbmNlciBvZiBXZWVwaW5nIEJsYWNrCmEgTmVybwplIE5leHVzIG9mIE5pZ2h0bWFyZQphIE5nYWthbnUKYSBOZ2FrYW51LCBsYXRlcgphIE5nYWt1cmFtYWtvaQphIE5nYW1ha2FudWkKYSBOaWtvCm0gTmluZQplIE5vYmxlIFRlcnJhY2VzCmEgT2doYW0KYSBPZ2hhbSBGYXJtbGFuZHMKYSBPZ2hhbSBNYW5vcgphIE9naGFtIFZpbGxhZ2UKYSBPbHJvdGgKYSBPcmJhbGEKYSBPcmJhbGEncyBzZWNvbmQgYWR2ZW50dXJlCmEgT3JpYW5hCmEgT3JpYW5hJ3MgRHJlYW0KYSBPcmlhdGgKYSBPcmlhdGggSGFyYm91cgphIE9yb2sKYSBPc3dhbGQKYSBPc3dhbGQncyBEZWF0aCBKb3VybmFsCmUgUGF0aCBvZiBNb3VybmluZwphIFBhdWxpdXMKZSBQZXJlbm5pYWwgS2luZwphIFBoYWFyeWwKZSBQbGF6YSBvZiBQYXRyb25zCmEgUG9udGlmZXgKZSBQcmFldG9yJ3MgQ29uc29ydAptIFByZWN1cnNvcgptIFByZWN1cnNvcnMKZSBQcm9jZXNzaW9uIEhhbGwKbSBQcm92b3N0CmEgUHJ1dml1cwplIFB1cml0eSBSZWJlbGxpb24KYSBRdWVlbiBBdHppcmkKZSBRdWVlbiBvZiBGaWx0aAplIFF1ZWVuJ3MgQXJjaGl0ZWN0CmEgUmFmZQphIFJhc2hpZGEKZSBSZWQgVmFsZQphIFJlZC1leWVkIE5hc2ltYQphIFJlbmx5CmEgUmliZW5nYXJkcwphIFJpZ3dhbGQKYSBSaWd3YWxkLCB0aGUgV29sdmVuIEtpbmcKZSBSaXNlbiBLaW5nCmEgUmlzdQptIFJpdmVyYmFuawphIFJ1bmVmYXRoZXJzCmUgUnVzdCBLaW5nCmEgU2FiaW5lCmUgU2FuZHN3ZXB0IE1hcnNoCmEgU2FuZ3VhcgphIFNhcmVzaAptIFNlZWQKZSBTZWVkIG9mIENvcnJ1cHRpb24KYSBTZWtoZW1hCmEgU2VraGVtYSBBc2FsYQphIFNla2hlbWFzCmEgU2VudGFyaQplIFNlcnBlbnQgQ2xhbgphIFNlcnZpCmEgU2V2aXJhCmEgU2hhbWJyaW4KZSBTaGVwaGVyZHMgb2YgVHdpbGlnaHQKZSBTaHJpa2UgSXNsYW5kCmEgU2lsYXMKZSBTaW4KZSBTaW5naW5nIENhdmVybnMKYSBTa290aGUKYSBTbHVtYm9ybgphIFNsdW1ib3JuIHVwcmlzaW5nCmEgU2x1bXMgb2YgVGhlb3BvbGlzCmEgU29sZXJhaQphIFNvbGVyYWkgYW5kIEx1bmRhcmEKZSBTb2xpdGFyeSBDb25maW5lbWVudAplIFNvdWwgQ29yZQplIFNvdWwgQ29yZXMKYSBTcGlyZXMgb2YgRGVzaGFyCm0gU3Bpcml0CmUgU3F1YXJlIG9mIHRoZSBTYXZpb3VyCmEgU3Rlbm9yCmEgVGF2YWthaQphIFRhdmFrYWkncyBEcmVhbQphIFRla2FydQptIFRlbXBsYXIKbSBUZW1wbGFycwplIFRlbXBsZSBvZiBDaGFvcwphIFRlbXBsZSBvZiBLb3BlYwphIFRoZW9wb2xpcwplIFRoaXJkIFBhY3QKZSBUaXRhbiBHcm90dG8KbSBUaXRhbnMKYSBUaXR1cwplIFRvbWIgb2YgdGhlIENvbnNvcnQKYSBUb3JtdW5kCm0gVHJhaXRvcgplIFRyYWl0b3IncyBQYXNzYWdlCmUgVHJlZSBvZiBTb3VscwplIFRyaWFsIG9mIHRoZSBBbmNlc3RvcnMKYSBUcmlhbCBvZiB0aGUgU2VraGVtYXMKZSBUcmlhbHMgb2YgdGhlIEFuY2VzdG9ycwphIFRyaXNrZWxpb24gRmxhbWUKYSBUcml2aWFuCmEgVHJpdmlhbiBhbmQgU3Rlbm9yCmEgVHVrb2hhbWEKZSBUd2lsaWdodCBPcmRlcgphIFVodHJlZAphIFVuYQptIFVuZGVyY3JvZnQKbSBVdG9waWEKYSBVdHphYWwKYSBWYWFsCmEgVmFhbCBDYXRhY2x5c20KYSBWYWFsIEVtcGlyZQplIFZhbGxleSBvZiB0aGUgVGl0YW5zCmEgVmFsb3JhCmEgVmFuZ3VhcmQgb2YgT2doYW0KYSBWYXJhc2h0YQphIFZhc3RpcmkKYSBWYXN0aXJpIERlc2VydAphIFZhc3RpcmkgT3V0c2tpcnRzCmEgVmFzdGlyaSBQbGFpbnMKZSBWZW5vbSBDcnlwdHMKYSBWZXJvbmljYQphIFZpcGVyIE5hcHVhdHppCmUgVm9sY2FuaWMgV2FycmVucwphIFZvcmFuYQplIFdhdGVyIEdvZGRlc3MKbSBXYXkKbSBXZWFwb24KYSBXaGFrYXBhbnUKYSBXaGFrYXBhbnUgSXNsYW5kCmUgV2ludGVyIG9mIHRoZSBXb3JsZAplIFdvbHZlbiBLaW5nCmEgWWFtYQphIFlzZWxkCmEgWmFsbWFyYXRoCmEgWmFya2EKYSBaYXJva2gKbSBaaWdndXJhdAplIFppZ2d1cmF0IEVuY2FtcG1lbnQKZSBaaWdndXJhdCBSZWZ1Z2UKLSBibGlnaHQKYSBibG9vZCBmZXZlcgotIGNhcmF2YW4KLSBjaGFtcGlvbnMgb2YgT3JpYXRoCi0gZW5jYW1wbWVudAotIGVuZCBvZiB0aGUgc3RvcnkKYSBnZW1saW5ncwotIGdvZGRlc3Mgb2Ygd2F0ZXIKLSBoYW5naW5nCi0gaGFuZ2luZyBhdCBPZ2hhbQotIGhlYWQgc2VydmFudAotIGtpbmZvbGsKLSBtYWQgQ291bnQKLSBtYW5vcgotIG1hc3RvZG9uCmEgbWFzdG9kb25zCi0gbWlsbGVyCi0gbW90aGVyIG9mIElubm9jZW5jZSBhbmQgU2luCi0gc2lja25lc3MKLSB3YXRlciBnb2RkZXNzCkEgQWhuCkEgQWlkYQpBIEFsYXN0YWlyCkEgQW5nZQpBIEF1cmlhCkEgQXVyb3JhCkEgQXVzdGVydXMKQSBBd2FrZW5lcgpBIEJlbmVkaWN0dXMKQSBCbG9vZGJvdW5kCkEgQnJhbm9jCkEgQnJhc3RpbnVzCkEgQ2hheXVsYQpNIENoaWVmdGFpbgpBIENoaXR1cwpBIENvbnN0cmljdG9yCk0gQ3ljbG9wcwpBIERhbm5pZwpNIERlYXRobG9yZApBIERlc2hyZXQKQSBEaWFtb3JhCkEgRWFtb24KTSBFZGljdApBIEVtcGVyb3IKQSBFbnNocmluZWQKQSBFem9teXIKTSBGYW5nCkEgRm9yZ2VtYXN0ZXIKQSBHYWl1cwpBIEdpYW50cwpBIEhhbGFuaQpBIEhheXRvbgpBIEhvbHRlbgpBIElrdGFiCkEgSXNsZXMKQSBJemFybwpBIEthb20KQSBLZWRnZQpBIEtpcmFjCkEgS29wZWMKQSBLcnV0b2cKQSBMZWxhZwpBIExlbmcKQSBMZW9uYQpBIExpcmEKQSBMb3JhbmRpcwpBIE1hY2hpbmFyaXVtCkEgTWF0bGFuCkEgTWF4aW5lCkEgTWVrdHVsCkEgTmdhbWFodQpBIE9keWcKQSBPbW5pcGhvYmlhCkEgT3JpYXRoYW5zCkEgT3V0Y2FzdHMKQSBQYWxzdGVyb24KQSBQaGFub3MKTSBQaWV0eQpBIFByZWFzCkEgUHJvZGlnaXVtCkEgUmFrYW5hCkEgUmFraWF0YQpBIFJhbWFrbwpBIFJob2RyaQpBIFJpYmVuZ2FyZApBIFJvb3RkcmVkZ2UKQSBSb3dsYW5kCkEgUnVtb3IKQSBSdW5lZmF0aGVyCk0gU2F2aW91cgpBIFNlYXJvdApNIFNocmlrZQpBIFNpY2FyaXVzCkEgU2lsdmVyZmlzdApNIFNpcmVuCkEgU2lybwpBIFNpcnVzCkEgVGFzYWxpbwpBIFRhd2hvYQpNIFRoYXVtYXR1cmdlCkEgVGhyYXgKQSBUb3J2aWFuCkEgVHJhcnRodXMKQSBUcmlza2VsaW9uCkEgVHNvYXRoYQpBIFR1amVuCk0gVHdpbGlnaHQKQSBVcnNlYQpBIFZhbGFpCkEgVmFycmljCk0gVmlwZXIKQSBWb2xsCkEgV2FycmluZwpBIFh5Y2x1Y2lhbgpBIFl1cmlhbgpBIFppY29hdGw="
+ "later": "ZSBBYmFuZG9uZWQgUHJpc29uCmEgQWRyYXBoZW1lCmEgQWZhcnVkCmEgQWdnb3JhdAphIEFnbmFyCmEgQWtveWEKYSBBbGR1cgplIEFsbCBUaGF0IFJlbWFpbnMKYSBBbHZhCmEgQWx2YSBWYWxhaQphIEFtbmFhaAplIEFwZXggb2YgRmlsdGgKYSBBcXVpbGEKYSBBcmFzdGFzCmEgQXJhc3RhcywgbGF0ZXIKYSBBcmR1cmEKYSBBcmR1cmEgQ2FyYXZhbgphIEFybWFuZG8KYSBBc2FsYQphIEFzYWxhJ3MgRHJlYW0KYSBBc2luaWEKYSBBdHppcmkKYSBBdHppcmkncyBBcmNoaXRlY3QKYSBBemFrCmEgQXphayBCb2cKYSBBemFyaWFuCmEgQXptYWRpCmEgQXptZXJpCmEgQmFsYmFsYQptIEJlYXN0CmUgQmVhc3QncyBuaWdodG1hcmUKZSBCZWFzdCdzIG5pZ2h0bWFyZXMKZSBCbGFjayBDaGFtYmVycwphIEJsYWNramF3Cm0gQmxpZ2h0CmUgQmxpZ2h0ZWQgQ3J5cHQKZSBCb2cgV2l0Y2gKZSBCb25lIFBpdHMKYSBCb29rIG9mIFNpbgphIEJvcnRvbAplIEJ1cmllZCBTaHJpbmVzCmEgQ2FkaWdhbgphIENhZWx1cwphIENhZWx1cyB0aGUgU2FjcmVkCmEgQ2FwdGFpbiBIYXJ0bGluCm0gQ2F0YWNseXNtCmEgQ2F0b24KYSBDZWNpbGlhCmEgQ2VkcnVzCmUgQ2VtZXRlcnkgb2YgdGhlIEV0ZXJuYWxzCmEgQ2hpbWVyYWwKYSBDaGltZXJhbCBXZXRsYW5kcwphIENoaW1lcmFscwptIENpc3Rlcm5zCmEgQ2xlYXJmZWxsCmEgQ2xlYXJmZWxsIEVuY2FtcG1lbnQKbSBDb2xvc3N1cwphIENvbm5hbAphIENvbm5hbCBQcmVhcwplIENvcnJ1cHRlZCBFeHBhbnNlCm0gQ29ycnVwdGlvbgphIENvdW50IEdlb25vcgphIENvdW50J3MgaGlyZWQga2lsbGVycwptIENvdW50ZXNzCmEgQ291bnRlc3MgT3JpYW5hCm0gQ3JhZGxlCmUgQ3JhZGxlIG9mIHRoZSBOaW5lCmEgRGFubmlnCmEgRGFyZXNzbwplIERlYXRoIEpvdXJuYWwKbSBEZWNlaXZlcgphIERlbHd5bgplIERlbiBvZiBQbGVhc3VyZQphIERlc2hhcgptIERldm91cmVyCm0gRGl2aW5pdHkKZSBEb21haW4gb2YgdGhlIEJlYXN0CmEgRG9taW51cwplIERvb20gb2YgdGhlIERlc2VydAphIERvcnlhbmkKYSBEb3J5YW5pJ3MgRHJlYW0KYSBEcmFra2FuCmEgRHJhdmVuCm0gRHJlYWRub3VnaHQKZSBEcm93bmVkIENpdHkKYSBFa2JhYgplIEVsCmEgRWxhcnVzCmEgRWx3eW5pYW4KbSBFbXBpcmUKYSBFc3NpZQplIEVzdGF0ZSBvZiB0aGUgSGlnaCBUZW1wbGFyCmUgRXRlcm5hbCBFbXBpcmUKZSBFdGVybmFsIFBhbnRoZW9uCmUgRXRlcm5hbCBQcmFldG9yCm0gRXRlcm5hbHMKbSBFeGNhdmF0aW9uCmEgRXllIG9mIEhpbmVrb3JhCmEgRXpvbXl0ZQphIEV6b215dGVzCmEgRmFsbCBvZiBPcmlhdGgKZSBGYWxsZW4gRXN0YXRlcwphIEZhcmlkdW4KYSBGYXVzdHVzCmEgRmlubgplIEZpcnN0IE9uZXMKZSBGb3JzYWtlbiBTb24KYSBGcmV5YQphIEZyZXlhIEhhcnRsaW4KYSBGcmV5dGhvcm4KYSBHYWl1cyBTZW50YXJpCmEgR2FyZGVucyBvZiBDZWNpbGlhCmEgR2FydWtoYW4KbSBHYXRld2F5CmEgR2Vvbm9yCmEgR29kc2xheWVyCmUgR3JhbmQgQXJlbmEKZSBHcmVhdCBXYXN0aW5nCmEgR3JlYXR3b2xmCmEgR3JlbHdvb2QKZSBHcmltIFRhbmdsZQphIEd3ZW5kb2x5bgphIEd3ZW5kb2x5biBBbGJyaWdodAphIEhhbGFuaSBHYXRlcwplIEhhbGxvd2VkIFRvbWJzCmUgSGFsbHMgb2YgdGhlIERlYWQKYSBIYXJ0bGluCmUgSGVhZCBTZXJ2YW50CmUgSGVhcnQgb2YgdGhlIFRyaWJlCm0gSGlkZWF3YXkKZSBIaWdoIFByaWVzdCBvZiB0aGUgU3VuCmEgSGlnaCBUZW1wbGFyIERvbWludXMKYSBIaW5la29yYQplIEhvb2RlZCBPbmUKbSBIb3JuCmEgSG9ybiBvZiB0aGUgVmFzdGlyaQplIEh1bnRpbmcgR3JvdW5kcwphIEljaGxvdGwKYSBJZ25hZ2R1awplIEluZmVzdGVkIEJhcnJlbnMKZSBJbm5vY2VuY2UKZSBJcm9uIENvdW50CmUgSXNsZSBvZiBCb25lCmUgSXNsZSBvZiBLaW4KZSBJc2xlIG9mIFNocmlrZXMKYSBKYW1hbnJhCmEgSmlxdWFuaQphIEppcXVhbmkncyBNYWNoaW5hcml1bQphIEppcXVhbmkncyBTYW5jdHVtCmUgSm91cm5leSdzIEVuZAplIEp1bmdsZSBSdWlucwphIEthaW1hbmEKYSBLYWxndXVyCmEgS2FsZ3V1cmFuCmEgS2FsZ3V1cmFucwphIEthbWFzYQphIEthbnUKYSBLYXJ1aQphIEtlZGdlIEJheQphIEtldGgKYSBLZXR6dWxpCm0gS2luZm9sawphIEtpbmcgU2tvdGhlCmUgS2luZyBpbiB0aGUgTWlzdHMKYSBLaW5nc21hcmNoCmEgS2l0YXZhCmEgTGFjaGxhbm4KYSBMYWNobGFubiBvZiBFbmRsZXNzIExhbWVudAplIExhZHkgb2YgSnVzdGljZQphIExhaWx1bWEKYSBMZWFuZG9yCmEgTGVpdGlzCmEgTG9yZCBTaWxhcwplIExvc3QgQ2l0eQphIEx1bWVyaXVzCmEgTHVtZXJpdXMgdGhlIFB1cmUKYSBMdW5kYXJhCmEgTHl0aGFyYQphIE1ha29ydQphIE1hbGFjaGFpCmEgTWFsaWdhcm8KbSBNYW5vcgplIE1hbm9yIFJhbXBhcnRzCmUgTWFwIERldmljZQphIE1hcmFrZXRoCmUgTWFzdG9kb24gQmFkbGFuZHMKYSBNYXRpa2kKYSBNYXRsYW4gV2F0ZXJ3YXlzCmUgTWF1c29sZXVtIG9mIHRoZSBQcmFldG9yCmEgTWF3ZHVuCmEgTWF3ZHVuIE1pbmUKYSBNYXdkdW4gUXVhcnJ5CmEgTWF4aW5lIGFuZCBBbGFzdGFpciBSaWJlbmdhcmQKYSBNZWR2ZWQKbSBNaWxsZXIKZSBNb2x0ZW4gVmF1bHQKYSBNb3JpY2FyCmUgTW90aGVyIG9mIERlYXRoCmUgTXVkIEJ1cnJvdwphIE5hcHVhdHppCmEgTmFzaW1hCmEgTmF2YWxpCmUgTmVjcm9tYW5jZXIgb2YgV2VlcGluZyBCbGFjawphIE5lcm8KZSBOZXh1cyBvZiBOaWdodG1hcmUKYSBOZ2FrYW51CmEgTmdha2FudSwgbGF0ZXIKYSBOZ2FrdXJhbWFrb2kKYSBOZ2FtYWh1CmEgTmdhbWFrYW51aQphIE5pa28KbSBOaW5lCmUgTm9ibGUgVGVycmFjZXMKYSBPZ2hhbQphIE9naGFtIEZhcm1sYW5kcwphIE9naGFtIE1hbm9yCmEgT2doYW0gVmlsbGFnZQphIE9scm90aAphIE9yYmFsYQphIE9yYmFsYSdzIHNlY29uZCBhZHZlbnR1cmUKYSBPcmlhbmEKYSBPcmlhbmEncyBEcmVhbQphIE9yaWF0aAphIE9yaWF0aCBIYXJib3VyCmEgT3JvawphIE9zd2FsZAphIE9zd2FsZCdzIERlYXRoIEpvdXJuYWwKZSBQYXRoIG9mIE1vdXJuaW5nCmEgUGF1bGl1cwplIFBlcmVubmlhbCBLaW5nCmEgUGhhYXJ5bAplIFBsYXphIG9mIFBhdHJvbnMKYSBQb250aWZleAplIFByYWV0b3IncyBDb25zb3J0Cm0gUHJlY3Vyc29yCm0gUHJlY3Vyc29ycwplIFByb2Nlc3Npb24gSGFsbAptIFByb3Zvc3QKYSBQcnV2aXVzCmUgUHVyaXR5IFJlYmVsbGlvbgphIFF1ZWVuIEF0emlyaQplIFF1ZWVuIG9mIEZpbHRoCmUgUXVlZW4ncyBBcmNoaXRlY3QKYSBSYWZlCmEgUmFzaGlkYQplIFJlZCBWYWxlCmEgUmVkLWV5ZWQgTmFzaW1hCmEgUmVubHkKYSBSaWJlbmdhcmRzCmEgUmlnd2FsZAphIFJpZ3dhbGQsIHRoZSBXb2x2ZW4gS2luZwplIFJpc2VuIEtpbmcKYSBSaXN1Cm0gUml2ZXJiYW5rCmEgUnVuZWZhdGhlcnMKZSBSdXN0IEtpbmcKYSBTYWJpbmUKZSBTYW5kc3dlcHQgTWFyc2gKYSBTYW5ndWFyCmEgU2FyZXNoCmEgU2ViYXN0aWFuCmEgU2ViYXN0aWFuIENhcnJvd2F5Cm0gU2VlZAplIFNlZWQgb2YgQ29ycnVwdGlvbgphIFNla2hlbWEKYSBTZWtoZW1hIEFzYWxhCmEgU2VraGVtYXMKYSBTZW50YXJpCmUgU2VycGVudCBDbGFuCmEgU2VydmkKYSBTZXZpcmEKYSBTaGFtYnJpbgplIFNoZXBoZXJkcyBvZiBUd2lsaWdodAplIFNocmlrZSBJc2xhbmQKYSBTaWxhcwplIFNpbgplIFNpbmdpbmcgQ2F2ZXJucwphIFNrb3RoZQphIFNsdW1ib3JuCmEgU2x1bWJvcm4gdXByaXNpbmcKYSBTbHVtcyBvZiBUaGVvcG9saXMKYSBTb2xlcmFpCmEgU29sZXJhaSBhbmQgTHVuZGFyYQplIFNvbGl0YXJ5IENvbmZpbmVtZW50CmUgU291bCBDb3JlCmUgU291bCBDb3JlcwphIFNwaXJlcyBvZiBEZXNoYXIKbSBTcGlyaXQKZSBTcXVhcmUgb2YgdGhlIFNhdmlvdXIKYSBTdGVub3IKYSBUYXNhbGlvCmEgVGF2YWthaQphIFRhdmFrYWkncyBEcmVhbQphIFRhd2hvYQphIFRla2FydQptIFRlbXBsYXIKbSBUZW1wbGFycwplIFRlbXBsZSBvZiBDaGFvcwphIFRlbXBsZSBvZiBLb3BlYwphIFRoZW9wb2xpcwplIFRoaXJkIFBhY3QKZSBUaXRhbiBHcm90dG8KbSBUaXRhbnMKYSBUaXR1cwplIFRvbWIgb2YgdGhlIENvbnNvcnQKYSBUb3JtdW5kCm0gVHJhaXRvcgplIFRyYWl0b3IncyBQYXNzYWdlCmUgVHJlZSBvZiBTb3VscwplIFRyaWFsIG9mIHRoZSBBbmNlc3RvcnMKYSBUcmlhbCBvZiB0aGUgU2VraGVtYXMKZSBUcmlhbHMgb2YgdGhlIEFuY2VzdG9ycwphIFRyaXNrZWxpb24gRmxhbWUKYSBUcml2aWFuCmEgVHJpdmlhbiBhbmQgU3Rlbm9yCmEgVHVrb2hhbWEKZSBUd2lsaWdodCBPcmRlcgphIFVodHJlZAphIFVuYQptIFVuZGVyY3JvZnQKbSBVdG9waWEKYSBVdHphYWwKYSBWYWFsCmEgVmFhbCBDYXRhY2x5c20KYSBWYWFsIEVtcGlyZQplIFZhbGxleSBvZiB0aGUgVGl0YW5zCmEgVmFsb3JhCmEgVmFuZ3VhcmQgb2YgT2doYW0KYSBWYXJhc2h0YQphIFZhc3RpcmkKYSBWYXN0aXJpIERlc2VydAphIFZhc3RpcmkgT3V0c2tpcnRzCmEgVmFzdGlyaSBQbGFpbnMKZSBWZW5vbSBDcnlwdHMKYSBWZXJvbmljYQphIFZpcGVyIE5hcHVhdHppCmUgVm9sY2FuaWMgV2FycmVucwphIFZvcmFuYQplIFdhdGVyIEdvZGRlc3MKbSBXYXkKbSBXZWFwb24KYSBXaGFrYXBhbnUKYSBXaGFrYXBhbnUgSXNsYW5kCmUgV2ludGVyIG9mIHRoZSBXb3JsZAplIFdvbHZlbiBLaW5nCmEgWWFtYQphIFlvcmljawphIFlzZWxkCmEgWmFsbWFyYXRoCmEgWmFya2EKYSBaYXJva2gKbSBaaWdndXJhdAplIFppZ2d1cmF0IEVuY2FtcG1lbnQKZSBaaWdndXJhdCBSZWZ1Z2UKLSBibGlnaHQKYSBibG9vZCBmZXZlcgotIGNhcmF2YW4KLSBjaGFtcGlvbnMgb2YgT3JpYXRoCi0gZW5jYW1wbWVudAotIGVuZCBvZiB0aGUgc3RvcnkKYSBnZW1saW5ncwotIGdvZGRlc3Mgb2Ygd2F0ZXIKLSBnb2RzIG9mIHRoZSBLYXJ1aQotIGhhbmdpbmcKLSBoYW5naW5nIGF0IE9naGFtCi0gaGVhZCBzZXJ2YW50Ci0ganVuZ2xlIGNhbXBzCi0ga2luZm9sawotIG1hZCBDb3VudAotIG1hbm9yCi0gbWFzdG9kb24KYSBtYXN0b2RvbnMKLSBtaWxsZXIKLSBtb3RoZXIgb2YgSW5ub2NlbmNlIGFuZCBTaW4KLSBzaWNrbmVzcwotIHdhdGVyIGdvZGRlc3MKQSBBaG4KQSBBaWRhCkEgQWxhc3RhaXIKQSBBbGJyaWdodApBIEFuZ2UKQSBBdXJpYQpBIEF1cm9yYQpBIEF1c3RlcnVzCkEgQXdha2VuZXIKQSBCZW5lZGljdHVzCkEgQmxvb2Rib3VuZApBIEJyYW5vYwpBIEJyYXN0aW51cwpBIENhcnJvd2F5CkEgQ2hheXVsYQpNIENoaWVmdGFpbgpBIENoaXR1cwpBIENvbnN0cmljdG9yCk0gQ3ljbG9wcwpNIERlYXRobG9yZApBIERlc2hyZXQKQSBEaWFtb3JhCkEgRWFtb24KTSBFZGljdApBIEVtcGVyb3IKQSBFbnNocmluZWQKQSBFem9teXIKTSBGYW5nCkEgRm9yZ2VtYXN0ZXIKQSBHYWl1cwpBIEdpYW50cwpBIEhhbGFuaQpBIEhheXRvbgpBIEhvbHRlbgpBIElrdGFiCkEgSXNsZXMKQSBJemFybwpBIEthb20KQSBLZWRnZQpBIEtpcmFjCkEgS29wZWMKQSBLcnV0b2cKQSBMZWxhZwpBIExlbmcKQSBMZW9uYQpBIExpcmEKQSBMb3JhbmRpcwpBIE1hY2hpbmFyaXVtCkEgTWFyaXVzCkEgTWF0bGFuCkEgTWF4aW5lCkEgTWVrdHVsCkEgT2R5ZwpBIE9tbmlwaG9iaWEKQSBPcmlhdGhhbnMKQSBPdXRjYXN0cwpBIFBhbHN0ZXJvbgpBIFBoYW5vcwpNIFBpZXR5CkEgUHJlYXMKQSBQcm9kaWdpdW0KQSBSYWthbmEKQSBSYWtpYXRhCkEgUmFtYWtvCkEgUmhvZHJpCkEgUmliZW5nYXJkCkEgUm9vdGRyZWRnZQpBIFJvd2xhbmQKQSBSdW1vcgpBIFJ1bmVmYXRoZXIKTSBTYXZpb3VyCkEgU2Vhcm90Ck0gU2hyaWtlCkEgU2ljYXJpdXMKQSBTaWx2ZXJmaXN0Ck0gU2lyZW4KQSBTaXJvCkEgU2lydXMKTSBUaGF1bWF0dXJnZQpBIFRocmF4CkEgVG9ydmlhbgpBIFRyYXJ0aHVzCkEgVHJpc2tlbGlvbgpBIFRzb2F0aGEKQSBUdWplbgpNIFR3aWxpZ2h0CkEgVXJzZWEKQSBWYWxhaQpBIFZhcnJpYwpNIFZpcGVyCkEgVm9sbApBIFdhcnJpbmcKQSBYeWNsdWNpYW4KQSBZdXJpYW4KQSBaaWNvYXRs"
 }

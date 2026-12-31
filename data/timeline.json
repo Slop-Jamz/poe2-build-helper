@@ -470,7 +470,7 @@
    "at": [
     "G4_5_1"
    ],
-   "text": "No ship comes for the island prison, and nobody unlocks the cells.",
+   "text": "Nobody unlocks the cells of the island prison.",
    "card": "prison",
    "when": "about 300 years ago"
   },
