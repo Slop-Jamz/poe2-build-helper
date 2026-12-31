@@ -268,14 +268,14 @@ Not built. This explains how it would work, so that you can change it first.
 
 ## 11. A journal for each character
 
-Being built one step at a time, with a question before each. Asked for on 2026-12-31: choose which character you are playing, so that the lore follows that character.
+Built on 2026-12-31, and not tried with a real new character yet. Asked for on 2026-12-31: choose which character you are playing, so that the lore follows that character.
 
 **Changed by the merge on 2026-12-31.** Version 0.5.0 already has the menu, beside the title, with adding, naming and removing a character. Each has its own chat, link, notes and build. The lore uses that menu instead of a second one.
 
 **Steps**
 1. [x] Separate journal, card notes, unlimited mode and loremaster chat for each character. Built and tested on 2026-12-31.
-2. [ ] "Reset lore" skips the parts of the log that another character played.
-3. [ ] Noticing a new character, and asking.
+2. [x] "Reset lore" skips the parts of the log that another character played. Built and tested on 2026-12-31.
+3. [x] Noticing a new character, and asking. Built and tested on 2026-12-31 with a made-up log.
 
 **What you see.** The menu beside the title. Pick another character and the journal and the loremaster change to that character at once.
 
@@ -292,16 +292,17 @@ Being built one step at a time, with a question before each. Asked for on 2026-1
 - [x] Each character has its own notes on cards. A new character starts with none, and the notes you have now stay with your first character. Decided on 2026-12-31.
 - [x] Unlimited mode belongs to the picked character only. A new character starts with it off. Decided on 2026-12-31.
 - [x] "Reset lore" still leaves the notes alone.
-- [ ] "Reset lore" clears only the character that is picked. It must not read the whole log again for one that started later, or the old character's areas would come back. It reads from where that character began. Done, but it still takes in what another character did after that: step 2.
+- [x] "Reset lore" clears only the character that is picked. It must not read the whole log again for one that started later, or the old character's areas would come back. It reads only the parts from when that character was picked. The first character also gets everything from before the app was there, since nobody can say who that was.
 
 **Noticing a new character**
-- [ ] The log shows The Riverbank as a level 1 area when a character starts. The app then asks: "New character? Start a fresh journal, or keep this one." It never switches by itself.
-- [ ] Coming back to The Riverbank with the same character shouldn't ask again. In the log, what looks like the same character had the same map number ("seed") both times, so the app skips a number it has seen. To check with a real character.
-- [ ] Areas entered before you answer wait, and go to the character you choose.
+- [x] The log shows The Riverbank as a level 1 area when a character starts. The app then asks "A new character?" on every tab, with "New character" and "Keep". It never switches by itself, and it doesn't ask while the picked character is still in the first area.
+- [x] Coming back to The Riverbank with the same character shouldn't ask again. In the log, what looks like the same character had the same map number ("seed") both times, so the app skips a number it has seen. If the number belongs to another character in the list, it offers to switch to that one.
+- [ ] Check the numbers with a real new character.
+- [x] Areas entered before you answer wait, and go to the character you choose.
 
 **What it can't do.** Tell when you go back to an older character. The lines about areas don't name the character. Names appear when someone levels up, but that seems to include other players. So you pick the character in the menu when you switch. If you forget, the areas go to the one that is picked, and setting "You are in" back in Setup closes them again.
 
 **Tests**
 - [x] Two characters in a test copy: areas, chat, notes and red dots stay apart, also after a restart.
-- [ ] A new character with an old log opens only what comes after its start, also after a reset.
+- [x] A new character with an old log opens only what comes after its start, also after a reset.
 - [x] Progress saved by today's version opens as the first character, unchanged.

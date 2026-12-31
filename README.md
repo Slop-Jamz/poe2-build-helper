@@ -18,7 +18,7 @@ A small window over Path of Exile 2 where you ask Claude about your own characte
 | F9 | Adds the screenshot you copied with Win+Shift+S to your question |
 
 - **Ask:** type a question or press one of the quick ones. Claude is told your gear, skills, totals and what changed since the last read, passives, currency, notes and guide progress. It can search the web and nothing else on your computer.
-- **Characters:** the list beside the title switches between characters or adds one. Each has its own chat, link, notes, build guide and build, and its own journal and loremaster in the Lore tab. Currency, keys and guide ticks are shared, since the stash and Atlas are too.
+- **Characters:** the list beside the title switches between characters or adds one. Each has its own chat, link, notes, build guide and build, and its own journal and loremaster in the Lore tab. When the game's log shows that another character started, the app asks who you are playing. Currency, keys and guide ticks are shared, since the stash and Atlas are too.
 - **Guides:** the endgame trees come with it. Paste your own, or press **Save as guide** under an answer.
 - **Pages used:** under each answer, what Claude read for it. **This is wrong** makes it check those pages again, and any rule it learns can be added to your notes. Setup has the whole log.
 - **Rates:** what each currency is worth, from [poe2scout.com](https://poe2scout.com), and a converter. Fetched at most once an hour while you use the program.

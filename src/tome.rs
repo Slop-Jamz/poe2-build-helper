@@ -33,6 +33,8 @@ enum Page { Master, Journal }
 pub struct Lore {
     pub known: Known,
     watch: Option<Watch>,
+    /// Another character seems to have started. The log waits until the player says who it is, and who it looks like.
+    start: Option<(u64, Option<u32>)>,
     /// The log hadn't been read before, so what it opens isn't news.
     first: bool,
     page: Page,
@@ -76,7 +78,7 @@ impl Lore {
 
     fn of(ctx: &egui::Context, known: Known) -> Lore {
         let who = known.who;
-        let mut l = Lore { first: known.seen.is_empty(), known, watch: None, page: Page::Master, chat: Chat::load(&LOREMASTER, who), draft: String::new(), running: None, retried: false, quill: None, to_end: true, shown: Default::default(), md: CommonMarkCache::default(), cards: vec![], kind: None, search: String::new(), notes: Notes::load(who), entry: None, further: false, resetting: false, rereading: false, opening: false, find: false, looked: std::time::Instant::now() };
+        let mut l = Lore { first: known.seen.is_empty(), known, watch: None, start: None, page: Page::Master, chat: Chat::load(&LOREMASTER, who), draft: String::new(), running: None, retried: false, quill: None, to_end: true, shown: Default::default(), md: CommonMarkCache::default(), cards: vec![], kind: None, search: String::new(), notes: Notes::load(who), entry: None, further: false, resetting: false, rereading: false, opening: false, find: false, looked: std::time::Instant::now() };
         // Without the progress that belongs to it, a chat may know too much
         if l.known.seen.is_empty() && !l.known.unlimited { l.forget(); }
         l.follow(ctx);
@@ -86,7 +88,7 @@ impl Lore {
 
     /// Starts or stops following the game's log.
     fn follow(&mut self, ctx: &egui::Context) {
-        self.watch = None;
+        (self.watch, self.start) = (None, None);
         if !self.known.log { return; }
         self.looked = std::time::Instant::now();
         let ctx = ctx.clone();
@@ -135,9 +137,9 @@ impl App {
             if self.lore.looked.elapsed() >= AGAIN { self.lore.follow(&self.ctx.clone()); if self.lore.watch.is_some() { self.say("Found the game's log."); } }
             self.ctx.request_repaint_after(AGAIN);
         }
-        while let Some(mut n) = self.lore.watch.as_ref().and_then(|w| w.news.try_recv().ok()) {
-            let grown = self.lore.known.enter(std::mem::take(&mut n.found));
-            self.lore.known.read_to(n);
+        while let Some(n) = self.lore.watch.as_ref().and_then(|w| w.news.try_recv().ok()) {
+            self.lore.start = n.start.map(|s| (s, self.s.others.iter().map(|c| c.id).find(|&id| Known::started(id, s))));
+            let grown = self.lore.known.take(n);
             if self.lore.first { self.lore.known.fresh.clear(); }
             else if !grown.is_empty() { self.say(if grown.len() > 3 { format!("{} entries in your journal have opened or grown.", grown.len()) } else { format!("New in your journal: {}.", grown.join(", ")) }); }
             self.lore.first = false;
@@ -181,6 +183,29 @@ impl App {
                 _ => {}
             }
         }
+    }
+
+    /// Asks who is playing, when the log shows that another character started.
+    pub fn who_is_it(&mut self, ui: &mut Ui) {
+        let Some((start, like)) = self.lore.start else { return };
+        let like = like.and_then(|id| self.s.others.iter().find(|c| c.id == id)).map(|c| (c.id, c.title(None)));
+        let now = self.title();
+        let (mut keep, mut to) = (false, None);
+        let busy = self.ask.busy() || self.lore.busy();
+        crate::app::card(ui, |ui| {
+            ui.label(RichText::new(match &like { Some((_, t)) => format!("Are you playing {t} now?"), None => "A new character?".into() }).color(GOLD));
+            ui.label(format!("The game's log shows a start at The Riverbank that isn't {now}'s. Until you choose, new areas count for nobody."));
+            ui.horizontal_wrapped(|ui| {
+                if let Some((id, t)) = &like && ui.act_if(!busy, format!("Switch to {t}")).clicked() { to = Some(Some(*id)); }
+                if ui.act_if(!busy, "New character").on_hover_text("Starts a fresh journal, and a chat, notes and build of its own").clicked() { to = Some(None); }
+                if ui.act(format!("Keep {now}")).clicked() { keep = true; }
+            });
+        });
+        if keep {
+            self.lore.known.mine(start);
+            self.keep_lore();
+            self.lore.follow(&self.ctx.clone());
+        } else if let Some(to) = to { self.go_to(to); }
     }
 
     fn keep_lore(&mut self) { if let Err(e) = self.lore.known.save() { self.fail(e); } }
@@ -246,7 +271,7 @@ impl App {
     }
 
     fn start_log(&mut self) {
-        self.lore.first = self.lore.known.seen.is_empty();
+        self.lore.first = self.lore.known.seen.is_empty() || self.lore.known.rereads();
         self.lore.follow(&self.ctx.clone());
         if self.lore.watch.is_none() && self.lore.known.log { self.tab = Tab::Setup; self.lore.find = true; self.fail("Couldn't find the game's log. Paste the game's folder under Lore, below, or set your progress by hand."); }
         self.keep_lore();
@@ -528,6 +553,8 @@ impl App {
             }
             self.lore.hook();
             self.keep_lore();
+            // Its reader tells a new character from this one by how far this one is
+            self.lore.follow(&self.ctx.clone());
         }
     }
 
@@ -536,7 +563,7 @@ impl App {
             if ui.act_small("Reset lore").on_hover_text("Locks every card again and checks how far you are from the start").clicked() { self.lore.resetting = true; }
             return;
         }
-        ui.label(if self.lore.known.log { "This locks every card and ends your chat with the loremaster, which can't be brought back. Then the game's log is read from its start, and only what it shows is opened again." }
+        ui.label(if self.lore.known.log { "This locks every card and ends your chat with the loremaster, which can't be brought back. Then the parts of the game's log from when this character was picked are read again, and only what they show is opened." }
             else { "This locks every card and ends your chat with the loremaster, which can't be brought back. You go back to the start of Act 1, and set your place by hand." });
         ui.horizontal(|ui| {
             if ui.act_small("Reset").clicked() { self.reset_lore(); }

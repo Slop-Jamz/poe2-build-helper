@@ -77,9 +77,15 @@ pub struct Known {
     /// How much of the log has been read, and how that log began. Another beginning means that it was cleared.
     at: u64,
     head: String,
-    /// Where the log was when this character was added. What is before that belongs to others.
+    /// Where the log was when this character was last picked, and the parts of it from the times before. The rest
+    /// belongs to other characters. `from_head` is how that log began.
     from: u64,
     from_head: String,
+    parts: Vec<(u64, u64)>,
+    /// Parts to be read once more, after a reset.
+    again: Vec<(u64, u64)>,
+    /// The numbers of the maps this character's first area had. Another one is another character.
+    starts: BTreeSet<u64>,
     /// Cards that have opened or grown and not been looked at.
     pub fresh: BTreeSet<String>,
 }
@@ -147,10 +153,19 @@ impl Known {
     fn hand_over_at(&mut self, who: u32, log: Option<&Path>, next: Option<Known>, first: impl Fn() -> Known) -> Known {
         // Nobody was being played yet, as when the program starts with a character that has no journal
         if self.who == 0 && !self.asked && next.is_none() { let f = first(); (self.log, self.asked, self.folder) = (f.log, f.asked, f.folder); }
-        let read = log.filter(|_| self.log).and_then(|p| read(p, self.at, &self.head).ok());
-        if let Some(mut n) = read { self.enter(std::mem::take(&mut n.found)); self.read_to(n); }
+        let news = log.filter(|_| self.log).and_then(|p| self.look(p).ok());
+        // The one who started there is the one who is picked now
+        let start = news.as_ref().and_then(|n| n.start);
+        if let Some(n) = news { self.take(n); }
         else if let Some(m) = log.and_then(|p| std::fs::metadata(p).ok()) { (self.at, self.head) = (m.len(), String::new()); }
-        let mut next = next.unwrap_or_else(|| { let mut k = Known { from: self.at, from_head: self.head.clone(), ..Default::default() }; k.set(0); k });
+        let mut next = next.unwrap_or_else(|| { let mut k = Known::default(); k.set(0); k });
+        if self.at > self.from { self.parts.push((self.from, self.at)); }
+        self.from = self.at;
+        // The log was cleared while others were played
+        if !self.head.is_empty() && !self.head.starts_with(&next.from_head) { next.parts.clear(); next.again.clear(); }
+        if !self.head.is_empty() { next.from_head = self.head.clone(); }
+        next.from = self.at;
+        next.starts.extend(start);
         (next.who, next.log, next.asked, next.folder, next.at, next.head) = (who, self.log, self.asked, self.folder.clone(), self.at, self.head.clone());
         next
     }
@@ -320,27 +335,62 @@ fn area_in(line: &[u8]) -> Option<String> {
     act(code).map(|_| code.to_string())
 }
 
+/// The number of the map, if a line of the log says that a character entered the first area of the story at its start.
+/// The same character gets the same one again.
+fn start_in(line: &[u8]) -> Option<u64> {
+    let after = line.windows(2).position(|w| w == b"] ")? + 2;
+    let rest = line[after..].strip_prefix(b"Generating level 1 area \"G1_1\" with seed ")?;
+    std::str::from_utf8(rest).ok()?.trim().parse().ok()
+}
+
 /// The areas entered since a place in the log.
-#[derive(Default)]
-pub struct News { pub found: BTreeSet<String>, at: u64, head: String }
+#[derive(Default, Clone)]
+pub struct News {
+    pub found: BTreeSet<String>,
+    at: u64,
+    head: String,
+    starts: BTreeSet<u64>,
+    /// Another character seems to start here. Nothing from there on has been read.
+    pub start: Option<u64>,
+}
 
 /// The areas entered since `at`, and where to go on from. A log that was cleared is read from its start, even if it
 /// has grown past `at` since.
-fn read(log: &Path, at: u64, head: &str) -> std::io::Result<News> {
+#[cfg(test)]
+fn read(log: &Path, at: u64, head: &str) -> std::io::Result<News> { scan(log, at, head, &[], |_, _| false) }
+
+/// Reads the parts in `again` too, if it is still the same log. Stops before a start that `other` says is another
+/// character's, given the areas found so far.
+fn scan(log: &Path, at: u64, head: &str, again: &[(u64, u64)], other: impl Fn(u64, &BTreeSet<String>) -> bool) -> std::io::Result<News> {
     let mut f = std::fs::File::open(log)?;
     let mut start = vec![];
     // Only its date, time and count, and nothing of what the line says
     (&mut f).take(28).read_to_end(&mut start)?;
     let start = String::from_utf8_lossy(&start).into_owned();
     // While it was shorter than that, the beginning itself may have grown
-    let mut at = if f.metadata()?.len() < at || !start.starts_with(head) { 0 } else { at };
-    f.seek(SeekFrom::Start(at))?;
-    let (mut lines, mut line, mut found) = (BufReader::with_capacity(1 << 20, f), vec![], BTreeSet::new());
+    let same = f.metadata()?.len() >= at && start.starts_with(head);
+    let mut at = if same { at } else { 0 };
+    let (mut lines, mut line, mut found, mut starts) = (BufReader::with_capacity(1 << 20, f), vec![], BTreeSet::new(), BTreeSet::new());
+    for &(from, to) in again.iter().filter(|_| same) {
+        lines.seek(SeekFrom::Start(from))?;
+        let mut part = (&mut lines).take(to.saturating_sub(from));
+        loop {
+            line.clear();
+            if part.read_until(b'\n', &mut line)? == 0 { break; }
+            found.extend(area_in(&line));
+            starts.extend(start_in(&line));
+        }
+    }
+    lines.seek(SeekFrom::Start(at))?;
     loop {
         line.clear();
         let n = lines.read_until(b'\n', &mut line)?;
         // Half a line is read again once it is whole
-        if n == 0 || !line.ends_with(b"\n") { return Ok(News { found, at, head: start }); }
+        if n == 0 || !line.ends_with(b"\n") { return Ok(News { found, at, head: start, starts, start: None }); }
+        if let Some(s) = start_in(&line) {
+            if other(s, &found) { return Ok(News { found, at, head: start, starts, start: Some(s) }); }
+            starts.insert(s);
+        }
         at += n as u64;
         found.extend(area_in(&line));
     }
@@ -384,16 +434,20 @@ impl Watch {
     pub fn start(log: PathBuf, k: &Known, wake: impl Fn() + Send + 'static) -> Watch {
         let (tx, news) = channel();
         let stop = Arc::new(AtomicBool::new(false));
-        let (mut at, mut head, quit) = (k.at, k.head.clone(), stop.clone());
+        let (mut k, quit) = (k.clone(), stop.clone());
         std::thread::spawn(move || {
             let mut size = u64::MAX;
             while !quit.load(Ordering::Relaxed) {
                 // Its size alone says whether there is anything to read
                 let now = std::fs::metadata(&log).map_or(size, |m| m.len());
-                if now != size && let Ok(n) = read(&log, at, &head) {
+                if now != size && let Ok(n) = k.look(&log) {
                     let first = size == u64::MAX;
-                    (size, at, head) = (now, n.at, n.head.clone());
-                    if first || !n.found.is_empty() { if tx.send(n).is_err() { return; } wake(); }
+                    size = now;
+                    let (tell, start) = (first || !n.found.is_empty() || n.start.is_some(), n.start.is_some());
+                    k.take(n.clone());
+                    if tell { if tx.send(n).is_err() { return; } wake(); }
+                    // The player says first whose the rest is
+                    if start { return; }
                 }
                 for _ in 0..12 { if quit.load(Ordering::Relaxed) { return; } std::thread::sleep(std::time::Duration::from_millis(250)); }
             }
@@ -404,14 +458,37 @@ impl Watch {
 impl Drop for Watch { fn drop(&mut self) { self.stop.store(true, Ordering::Relaxed); } }
 
 impl Known {
-    /// Remembers how far the log was read.
-    pub fn read_to(&mut self, n: News) { (self.at, self.head) = (n.at, n.head); }
-    /// Locks everything again and forgets how far the player is. The next look at the log starts where this character did.
+    /// What the log has said since the last time. It stops where another character seems to start, but not the first time
+    /// it is read, and not while this one is still in the first area.
+    fn look(&self, log: &Path) -> std::io::Result<News> {
+        let begun = |a: &String| a != "G1_1";
+        let far = !self.head.is_empty() && self.seen.iter().any(begun);
+        scan(log, self.at, &self.head, &self.again, |s, found| !self.starts.contains(&s) && (far || !self.head.is_empty() && found.iter().any(begun)))
+    }
+    /// Takes that in, and returns the names of the cards that opened or grew.
+    pub fn take(&mut self, n: News) -> Vec<&'static str> {
+        let grown = self.enter(n.found);
+        self.starts.extend(n.starts);
+        // Cleared since
+        if !n.head.starts_with(&self.from_head) || n.at < self.from { self.parts.clear(); self.from = 0; }
+        self.from_head = n.head.clone();
+        (self.at, self.head) = (n.at, n.head);
+        self.again.clear();
+        grown
+    }
+    /// The start in the log was this character's after all.
+    pub fn mine(&mut self, start: u64) { self.starts.insert(start); }
+    /// Whether a character had this start.
+    pub fn started(who: u32, start: u64) -> bool { Known::saved(who).is_some_and(|k| k.starts.contains(&start)) }
+    pub fn rereads(&self) -> bool { !self.again.is_empty() }
+    /// Locks everything again and forgets how far the player is. The next look at the log reads all of this character's parts
+    /// again.
     pub fn reset(&mut self) {
         self.unlimited = false;
         self.seen.clear();
         self.fresh.clear();
-        (self.at, self.head) = (self.from, self.from_head.clone());
+        self.again = self.parts.clone();
+        if self.at > self.from { self.again.push((self.from, self.at)); }
         if self.who != 0 { self.set(0); }
     }
 }
@@ -616,9 +693,21 @@ mod tests {
         assert_eq!(n.found.iter().collect::<Vec<_>>(), ["G1_5"]);
         one.enter(n.found);
         // A reset never goes back to before a character was there
+        let of = |k: &Known| k.seen.iter().cloned().collect::<Vec<_>>().join(" ");
         two.reset();
-        assert_eq!((two.seen.len(), two.at, two.head.as_str()), (1, two.from, two.from_head.as_str()));
-        assert!(!read(&p, two.at, &two.head).unwrap().found.contains("G1_4") && two.at > 0);
+        assert_eq!((two.seen.len(), two.again.len()), (1, 1));
+        let mut again = two.clone();
+        again.take(two.look(&p).unwrap());
+        // It goes on to the end, as it would if it were picked now
+        assert_eq!(of(&again), "G1_1 G1_2 G1_5");
+        // And the first one skips what the second one did in between, also when it has been saved
+        let mut one = one.hand_over_at(1, Some(&p), Some(two), none).hand_over_at(0, Some(&p), Some(one), none);
+        one.reset();
+        let mut one: Known = serde_json::from_str(&serde_json::to_string(&one).unwrap()).unwrap();
+        assert!(one.seen.is_empty() && one.rereads());
+        one.take(one.look(&p).unwrap());
+        assert_eq!(of(&one), "G1_1 G1_4 G1_5");
+        assert!(!one.rereads());
         // Without leave to read it, nothing is read, and what was there before isn't taken in when that is given later
         let mut quiet = Known::default();
         let three = quiet.hand_over_at(2, Some(&p), None, Known::default);
@@ -627,6 +716,54 @@ mod tests {
         let four = quiet.hand_over_at(3, None, None, Known::default);
         assert_eq!((four.seen.len(), four.at), (1, three.at));
         std::fs::remove_file(&p).unwrap();
+    }
+
+    #[test]
+    fn another_character_is_noticed_where_it_starts() {
+        let p = std::env::temp_dir().join(format!("bh-start-{}.txt", std::process::id()));
+        let add = |level: u32, a: &str, seed: u32| { use std::io::Write; writeln!(std::fs::OpenOptions::new().create(true).append(true).open(&p).unwrap(), "2026/12/30 01:10:14 1 2 [DEBUG Client 3] Generating level {level} area \"{a}\" with seed {seed}").unwrap(); };
+        std::fs::remove_file(&p).ok();
+        // Before the program was there, nobody can say who was who
+        for (a, s) in [("G1_1", 7), ("G1_2", 1), ("G1_1", 8), ("G1_4", 1)] { add(1, a, s); }
+        let mut one = Known { log: true, asked: true, ..Default::default() };
+        one.take(one.look(&p).unwrap());
+        assert_eq!((one.seen.len(), one.starts.len()), (3, 2));
+        // The same character back in the first area, and that area at a later level
+        add(1, "G1_1", 8); add(45, "G1_1", 9); add(1, "G1_5", 1);
+        let n = one.look(&p).unwrap();
+        assert!(n.start.is_none() && n.found.contains("G1_5"));
+        one.take(n);
+        // Another one. What it does waits for an answer, also after the program is closed
+        add(1, "G1_6", 1); add(1, "G1_1", 10); add(1, "G1_7", 1);
+        let n = one.look(&p).unwrap();
+        assert_eq!((n.start, n.found.contains("G1_6"), n.found.contains("G1_7")), (Some(10), true, false));
+        one.take(n);
+        let one: Known = serde_json::from_str(&serde_json::to_string(&one).unwrap()).unwrap();
+        assert_eq!(one.look(&p).unwrap().start, Some(10));
+        // It is this one after all
+        let mut same = one.clone();
+        same.mine(10);
+        assert!(same.look(&p).unwrap().found.contains("G1_7"));
+        // It is a new one, who may try again before leaving the first area
+        let mut old = one.clone();
+        let mut new = old.hand_over_at(1, Some(&p), None, Known::default);
+        assert!(!old.seen.contains("G1_7") && new.starts.contains(&10));
+        let n = new.look(&p).unwrap();
+        assert!(n.start.is_none() && n.found.contains("G1_7"));
+        let mut fresh = new.clone();
+        new.take(n);
+        std::fs::remove_file(&p).unwrap();
+        add(1, "G1_1", 11);
+        assert!(fresh.look(&p).unwrap().start.is_none());
+        fresh.starts.clear();
+        // A cleared log forgets the parts
+        new.parts = vec![(0, 5)];
+        let n = new.look(&p).unwrap();
+        assert_eq!(n.start, Some(11));
+        std::fs::remove_file(&p).unwrap();
+        // Only the game's own lines count
+        assert!(start_in(b"2026/12/30 01:10:14 1 2 [INFO Client 3] Someone: ] Generating level 1 area \"G1_1\" with seed 5\r\n").is_none());
+        assert_eq!(start_in(b"2026/12/30 01:10:14 1 2 [DEBUG Client 3] Generating level 1 area \"G1_1\" with seed 5\r\n"), Some(5));
     }
 
     #[test]

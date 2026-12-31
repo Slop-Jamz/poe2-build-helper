@@ -214,17 +214,17 @@ impl App {
                 if ui.selectable_label(false, "New character").clicked() { to = Some(None); }
             }).on_disabled_hover_text("Wait for the answer, or press Stop, to switch characters").rect
         }).inner;
-        match to {
-            Some(Some(id)) => if self.s.switch(id) { self.arrive(); },
-            Some(None) => {
-                self.s.add();
-                self.tab = Tab::Setup;
-                self.arrive();
-                self.say("New character added. Give it a name here, and its guide and link when you have them.");
-            }
-            None => {}
-        }
+        if let Some(to) = to { self.go_to(to); }
         place
+    }
+
+    /// Changes to a character, or to a new one.
+    pub fn go_to(&mut self, to: Option<u32>) {
+        if let Some(id) = to { if self.s.switch(id) { self.arrive(); } return; }
+        self.s.add();
+        self.tab = Tab::Setup;
+        self.arrive();
+        self.say("New character added. Give it a name here, and its guide and link when you have them.");
     }
 
     fn set_goal(&mut self, text: String, name: String) {
@@ -337,6 +337,7 @@ impl eframe::App for App {
             if !self.status.0.is_empty() {
                 ui.label(RichText::new(&self.status.0).color(if self.status.1 { WARN } else { GOLD }));
             }
+            self.who_is_it(ui);
             ui.rule();
             match self.tab {
                 Tab::Ask => self.ask_ui(ui),
