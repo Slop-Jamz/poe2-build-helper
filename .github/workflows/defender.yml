@@ -1,0 +1,66 @@
+name: Defender check
+on: { push: { branches: [claude/check-idle] } }
+permissions: { contents: read, actions: read }
+jobs:
+  file:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with: { ref: f57a011df2b7b07bc3e6df1c6ab920ad18712a67 }
+      - run: cargo build --release --locked
+      - shell: pwsh
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh run download 52691094655 -R $env:GITHUB_REPOSITORY -n poe2-build-helper -D old
+          Get-FileHash old/poe2-build-helper.exe, target/release/poe2-build-helper.exe | Format-List
+          $a = [IO.File]::ReadAllBytes("$pwd/old/poe2-build-helper.exe"); $b = [IO.File]::ReadAllBytes("$pwd/target/release/poe2-build-helper.exe")
+          "sizes $($a.Length) $($b.Length)"
+          Add-Type 'public static class D { public static string Diff(byte[] a, byte[] b) { int n=0; var s=""; for (int i=0;i<System.Math.Min(a.Length,b.Length);i++) if (a[i]!=b[i]) { n++; if (n<=80) s+=i.ToString("x")+" "; } return n+" bytes differ at "+s; } }'
+          [D]::Diff($a, $b)
+          $mp = "$env:ProgramFiles\Windows Defender\MpCmdRun.exe"
+          & $mp -SignatureUpdate
+          & $mp -Scan -ScanType 3 -File "$pwd\old\poe2-build-helper.exe" -DisableRemediation; "scan result $LASTEXITCODE"
+          Get-MpComputerStatus | Format-List AMRunningMode, RealTimeProtectionEnabled, BehaviorMonitorEnabled, AntivirusSignatureVersion
+          exit 0
+  behaviour:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    strategy: { fail-fast: false, matrix: { which: [old, new] } }
+    steps:
+      - uses: actions/checkout@v7
+      - if: matrix.which == 'new'
+        run: cargo build --release --locked
+      - shell: pwsh
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          if ("${{ matrix.which }}" -eq "old") { gh run download 52691094655 -R $env:GITHUB_REPOSITORY -n poe2-build-helper -D run } else { mkdir run | Out-Null; Copy-Item target/release/poe2-build-helper.exe run }
+          rustc -O -o run/claude.exe app/fake_claude.rs
+          gh release download 26.2.4 -R pal1000/mesa-dist-win -p "mesa3d-*-release-msvc.7z" -D mesa
+          7z x (Get-Item mesa/*.7z) -omesa/x -y | Out-Null
+          Copy-Item mesa/x/x64/opengl32.dll, mesa/x/x64/libgallium_wgl.dll run
+          & "$env:ProgramFiles\Windows Defender\MpCmdRun.exe" -SignatureUpdate | Out-Null
+          Set-MpPreference -DisableRealtimeMonitoring $false -DisableBehaviorMonitoring $false -MAPSReporting Advanced
+          Get-MpPreference | Select-Object -ExpandProperty ExclusionPath | ForEach-Object { Remove-MpPreference -ExclusionPath $_ }
+          Start-Sleep 5; Get-MpComputerStatus | Format-List AMRunningMode, RealTimeProtectionEnabled, BehaviorMonitorEnabled
+          auditpol /set /subcategory:"{0CCE922B-69AE-11D9-BED3-505054503030}" /success:enable
+          reg add HKLM\Software\Microsoft\Windows\CurrentVersion\Policies\System\Audit /v ProcessCreationIncludeCmdLine_Enabled /t REG_DWORD /d 1 /f
+          $env:GALLIUM_DRIVER = "llvmpipe"; $env:BUILDHELPER_DIR = "$pwd\cfg"; mkdir cfg | Out-Null; $env:BUILDHELPER_CLAUDE = "$pwd\run\claude.exe"
+          $t = Get-Date; $p = Start-Process run/poe2-build-helper.exe -PassThru; Start-Sleep 10
+          Add-Type -Name K -Namespace W -MemberDefinition '[DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y); [DllImport("user32.dll")] public static extern void mouse_event(uint f, uint x, uint y, uint d, System.UIntPtr e);'
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          foreach ($q in "what next", "what should i farm") {
+            [W.K]::SetCursorPos(200, 690) | Out-Null; Start-Sleep 1; [W.K]::mouse_event(2,0,0,0,[UIntPtr]::Zero); [W.K]::mouse_event(4,0,0,0,[UIntPtr]::Zero); Start-Sleep 1
+            [Windows.Forms.SendKeys]::SendWait("$q{ENTER}"); Start-Sleep 9
+          }
+          $b = New-Object Drawing.Bitmap 1024, 768; [Drawing.Graphics]::FromImage($b).CopyFromScreen(0,0,0,0,$b.Size); $b.Save("$pwd\cfg\screen.png")
+          $p.Refresh(); "program still running: $(!$p.HasExited)"
+          "log:"; Get-Content cfg/log.txt -ErrorAction SilentlyContinue | Select-Object -First 12
+          "Claude closed by itself: $(Test-Path cfg/fake-ended.txt)"
+          "programs started:"
+          Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4688; StartTime=$t} -ErrorAction SilentlyContinue | Where-Object { $_.Properties[13].Value -like '*poe2-build-helper*' } | Sort-Object TimeCreated | ForEach-Object { "$($_.TimeCreated.ToString('HH:mm:ss')) $($_.Properties[8].Value)".Substring(0, [Math]::Min(150, "$($_.TimeCreated.ToString('HH:mm:ss')) $($_.Properties[8].Value)".Length)) }
+          "Defender detections:"; Get-MpThreatDetection | Format-List ThreatID, Resources, InitialDetectionTime
+          if (!$p.HasExited) { Stop-Process $p }
+          exit 0
+      - uses: actions/upload-artifact@v7
+        with: { name: "screen-${{ matrix.which }}", path: cfg/screen.png, if-no-files-found: warn }
