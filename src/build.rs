@@ -11,6 +11,7 @@ const MAX_XML: u64 = 32 << 20;
 pub struct Build {
     pub name: String,
     pub level: u32,
+    pub class: String,
     pub ascendancy: String,
     pub trees: Vec<PassiveSet>,
     pub skills: Vec<SkillSet>,
@@ -77,6 +78,11 @@ pub fn parse(text: &str) -> Result<Build, String> {
     parse_xml(&decode(text)?)
 }
 
+impl Build {
+    /// "Deadeye", or "Ranger" before there is an ascendancy.
+    pub fn kind(&self) -> &str { if self.ascendancy.is_empty() { &self.class } else { &self.ascendancy } }
+}
+
 /// Whether this could be a build at all, so ordinary clipboard text is ignored.
 pub fn looks_like_build(text: &str) -> bool {
     let t = text.trim();
@@ -111,6 +117,7 @@ fn parse_xml(xml: &str) -> Result<Build, String> {
     let mut b = Build::default();
     if let Some(n) = children(root, "Build").next() {
         b.level = num(n, "level");
+        b.class = n.attribute("className").unwrap_or("").into();
         b.ascendancy = tree().ascendancy(n.attribute("ascendClassName").unwrap_or(""));
         b.stats = children(n, "PlayerStat").filter_map(|s| Some((s.attribute("stat")?.to_string(), s.attribute("value")?.parse().ok().filter(|v: &f64| v.is_finite())?))).collect();
     }

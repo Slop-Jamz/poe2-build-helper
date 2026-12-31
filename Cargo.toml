@@ -1,6 +1,6 @@
 [package]
 name = "poe2-build-helper"
-version = "0.4.3"
+version = "0.5.0"
 edition = "2024"
 description = "Shows what to do next to follow a Path of Exile 2 build"
 

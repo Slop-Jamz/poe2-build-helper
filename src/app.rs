@@ -44,6 +44,10 @@ pub struct App {
     paste: String,
     /// The page was opened, so the next press expects a fresh code.
     waiting: bool,
+    /// A code that looks like another character's. Reading it takes a second press.
+    odd: String,
+    /// Remove was pressed once.
+    removing: bool,
     download: Option<(String, Receiver<Result<String, String>>)>,
 }
 
@@ -53,10 +57,9 @@ impl App {
         let s = settings::load();
         let ctx = cc.egui_ctx.clone();
         let keys = Keys::start(handle(cc), [&s.refresh_key, &s.hide_key, &s.shot_key], move || ctx.request_repaint());
-        let read = |t: &str| (!t.is_empty()).then(|| build::parse(t).ok()).flatten();
         let mut app = App {
-            goal: read(&s.goal), me: read(&s.me), s, advice: None, tab: Tab::Ask, page: Page::Worn, ask: Ask::new(), shelf: Shelf::new(), rates: Keeper::new(), convert: String::new(), written: Written::load(), keys, status: Default::default(),
-            paste: String::new(), waiting: false, download: None,
+            goal: read(&s.who.goal), me: read(&s.who.me), ask: Ask::new(s.who.id), written: Written::load(s.who.id), s, advice: None, tab: Tab::Ask, page: Page::Worn, shelf: Shelf::new(), rates: Keeper::new(), convert: String::new(), keys, status: Default::default(),
+            paste: String::new(), waiting: false, odd: String::new(), removing: false, download: None,
         };
         app.update_advice();
         app
@@ -66,12 +69,12 @@ impl App {
     pub fn fail(&mut self, text: impl Into<String>) { self.status = (text.into(), true); }
     pub fn save(&mut self) { if let Err(e) = settings::save(&self.s) { self.fail(e); } }
     fn update_advice(&mut self) {
-        self.advice = match (&self.me, &self.goal) { (Some(m), Some(g)) => Some(compare::advise(m, g, self.s.pick)), _ => None };
+        self.advice = match (&self.me, &self.goal) { (Some(m), Some(g)) => Some(compare::advise(m, g, self.s.who.pick)), _ => None };
     }
 
     /// What Claude is told about the game.
     pub fn state(&self) -> String {
-        let goal = self.advice.as_ref().map(|a| (self.s.goal_name.as_str(), a));
+        let goal = self.advice.as_ref().map(|a| (self.s.who.goal_name.as_str(), a));
         chat::state(self.me.as_ref(), goal, &self.s, &self.shelf.progress(&self.s))
     }
 
@@ -79,17 +82,28 @@ impl App {
     fn refresh(&mut self, clip: Option<String>) {
         let clip = clip.unwrap_or_default();
         let clip = clip.trim();
-        let candidate = build::looks_like_build(clip) && clip != self.s.goal;
-        if candidate && clip != self.s.me { self.waiting = false; return self.set_me(clip.to_string()); }
+        let candidate = build::looks_like_build(clip) && clip != self.s.who.goal;
+        // Left on the clipboard from before switching
+        if candidate && let Some(c) = self.s.others.iter().find(|c| clip == c.me || clip == c.before || clip == c.goal) {
+            if self.waiting { let t = c.title(None); return self.fail(format!("That's the code from {t}. Copy the one for {} instead.", self.title())); }
+        } else if candidate && clip != self.s.who.me {
+            if self.odd != clip && let Some(why) = self.me.as_ref().and_then(|m| unlike(m, &build::parse(clip).ok()?)) {
+                self.odd = clip.to_string();
+                return self.fail(format!("That code is for {why}, so it wasn't read into {}. Switch characters at the top first, or press {} again to use it here.", self.title(), self.s.refresh_key));
+            }
+            self.odd.clear();
+            self.waiting = false;
+            return self.set_me(clip.to_string());
+        }
         if self.waiting && candidate {
             self.waiting = false;
             return self.say(format!("That's the same code as last time. If you just changed something, refresh and copy again, then press {}.", self.s.refresh_key));
         }
-        if !settings::valid_profile(&self.s.profile) {
+        if !settings::valid_profile(&self.s.who.profile) {
             self.tab = Tab::Setup;
             return self.fail("Add your poe.ninja character link first.");
         }
-        if keys::open_page(&self.s.profile) {
+        if keys::open_page(&self.s.who.profile) {
             self.waiting = true;
             self.say(format!("Opened poe.ninja. Refresh your character, copy the Path of Building code, then press {} again.", self.s.refresh_key));
         } else { self.fail("Couldn't open your browser."); }
@@ -99,20 +113,20 @@ impl App {
         match build::parse(&text) {
             Ok(b) => {
                 let level = if b.level > 0 { format!("level {} ", b.level) } else { String::new() };
-                let fresh = self.s.me != text;
-                let changed = if fresh { chat::changes(&self.s.me, &b).lines().count() } else { 0 };
-                self.say(format!("Read your {level}{}. {}", if b.ascendancy.is_empty() { "character" } else { &b.ascendancy }, match changed {
-                    _ if self.s.me.is_empty() || !fresh => String::new(),
+                let fresh = self.s.who.me != text;
+                let changed = if fresh { chat::changes(&self.s.who.me, &b).lines().count() } else { 0 };
+                self.say(format!("Read your {level}{}. {}", if b.kind().is_empty() { "character" } else { b.kind() }, match changed {
+                    _ if self.s.who.me.is_empty() || !fresh => String::new(),
                     0 => "No item changes since last time. If you changed one, poe.ninja may not have it yet: change areas in game, then refresh there again.".into(),
                     1 => "1 item change, listed under Build, My items.".into(),
                     n => format!("{n} item changes, listed under Build, My items."),
                 }));
                 self.me = Some(b);
-                if self.s.me != text {
-                    self.s.before = std::mem::replace(&mut self.s.me, text);
-                    self.s.before_when = std::mem::take(&mut self.s.me_when);
+                if self.s.who.me != text {
+                    self.s.who.before = std::mem::replace(&mut self.s.who.me, text);
+                    self.s.who.before_when = std::mem::take(&mut self.s.who.me_when);
                 }
-                self.s.me_when = now();
+                self.s.who.me_when = now();
                 self.save();
                 self.update_advice();
             }
@@ -120,13 +134,73 @@ impl App {
         }
     }
 
+    pub fn title(&self) -> String { self.s.who.title(self.me.as_ref()) }
+
+    /// Everything on screen changes to the character now in use.
+    fn arrive(&mut self) {
+        let draft = std::mem::take(&mut self.ask.draft);
+        self.goal = read(&self.s.who.goal);
+        self.me = read(&self.s.who.me);
+        self.ask = Ask::new(self.s.who.id);
+        self.ask.draft = draft;
+        self.written = Written::load(self.s.who.id);
+        self.paste.clear();
+        self.odd.clear();
+        self.waiting = false;
+        self.removing = false;
+        self.download = None;
+        self.update_advice();
+        self.say(format!("Now on {}.", self.title()));
+        self.save();
+    }
+
+    fn remove(&mut self) {
+        let Some(c) = self.s.remove() else { return };
+        // Out of the list, but nothing is deleted
+        let mut kept = settings::write(&settings::file("removed-character", c.id), &serde_json::to_vec_pretty(&c).unwrap_or_default());
+        if kept.is_ok() { kept = settings::save(&self.s).map_err(std::io::Error::other); }
+        if let Err(e) = kept {
+            let id = c.id;
+            self.s.others.push(c);
+            self.s.switch(id);
+            return self.fail(format!("Couldn't remove the character: {e}"));
+        }
+        self.arrive();
+    }
+
+    /// The character in use, and the way to another.
+    fn switcher(&mut self, ui: &mut Ui) {
+        let now = self.title();
+        let mut to = None;
+        ui.add_enabled_ui(!self.ask.busy(), |ui| {
+            egui::ComboBox::from_id_salt("character").width((ui.available_width() - 160.0).clamp(60.0, 170.0)).truncate().selected_text(&now).show_ui(ui, |ui| {
+                let mut all: Vec<(u32, String)> = self.s.others.iter().map(|c| (c.id, c.title(None))).collect();
+                all.push((self.s.who.id, now.clone()));
+                all.sort();
+                for (id, t) in all { if ui.selectable_label(id == self.s.who.id, t).clicked() && id != self.s.who.id { to = Some(Some(id)); } }
+                ui.separator();
+                if ui.selectable_label(false, "New character").clicked() { to = Some(None); }
+            }).response.on_disabled_hover_text("Wait for the answer, or press Stop, to switch characters");
+        });
+        match to {
+            Some(Some(id)) => if self.s.switch(id) { self.arrive(); },
+            Some(None) => {
+                self.s.add();
+                self.tab = Tab::Setup;
+                self.arrive();
+                self.say("New character added. Give it a name here, and its guide and link when you have them.");
+            }
+            None => {}
+        }
+    }
+
     fn set_goal(&mut self, text: String, name: String) {
         match build::parse(&text) {
             Ok(b) => {
-                self.s.pick = b.active;
-                self.s.goal_name = if !b.name.is_empty() { b.name.clone() } else { name };
+                self.s.who.pick = b.active;
+                self.s.who.goal_name = if !b.name.is_empty() { b.name.clone() } else { name };
                 self.goal = Some(b);
-                self.s.goal = text;
+                self.s.who.goal = text;
                 self.paste.clear();
                 self.say("Build loaded.");
                 self.save();
@@ -150,6 +224,14 @@ impl App {
             self.fail("That link isn't one I can read. Paste the build's Path of Building code instead.");
         } else { self.set_goal(text, "Pasted build".into()); }
     }
+}
+
+fn read(t: &str) -> Option<Build> { if t.is_empty() { None } else { build::parse(t).ok() } }
+
+/// What the new code is for, if it can't be the same character: classes don't change and levels don't go down.
+pub fn unlike(old: &Build, new: &Build) -> Option<String> {
+    let class = !old.class.is_empty() && !new.class.is_empty() && old.class != new.class;
+    (class || new.level > 0 && new.level < old.level).then(|| format!("a level {} {}", new.level, new.kind()))
 }
 
 /// The computer's own date and time, for "read on".
@@ -222,7 +304,7 @@ impl eframe::App for App {
                 Tab::Guides => self.guides_ui(ui),
                 Tab::Rates => self.rates_ui(ui),
                 Tab::Build => self.build_ui(ui),
-                Tab::Setup => { egui::ScrollArea::vertical().auto_shrink(false).show(ui, |ui| self.setup(ui)); }
+                Tab::Setup => { egui::ScrollArea::vertical().id_salt(("setup", self.s.who.id)).auto_shrink(false).show(ui, |ui| { ui.push_id(self.s.who.id, |ui| self.setup(ui)); }); }
             }
         });
         resize_grip(ctx);
@@ -244,16 +326,19 @@ fn resize_grip(ctx: &egui::Context) {
 
 impl App {
     fn header(&mut self, ui: &mut Ui) {
+        let mut title = 0.0;
         let bar = ui.horizontal(|ui| {
             ui.add(egui::Label::new(RichText::new("Build Helper").color(GOLD).strong().size(17.0)).selectable(false));
+            title = ui.min_rect().right();
+            self.switcher(ui);
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 if ui.button("Quit").clicked() { ui.ctx().send_viewport_cmd(egui::ViewportCommand::Close); }
                 if ui.button(format!("Hide ({})", self.s.hide_key)).clicked() { self.keys.hide(); }
             });
         });
-        // Whatever the buttons leave free moves the window
+        // The name moves the window
         let mut free = bar.response.rect;
-        free.set_right(free.right() - 150.0);
+        free.set_right(title);
         if ui.interact(free, ui.id().with("move"), egui::Sense::drag()).drag_started() { ui.ctx().send_viewport_cmd(egui::ViewportCommand::StartDrag); }
         ui.horizontal(|ui| {
             for (t, name) in [(Tab::Ask, "Ask"), (Tab::Guides, "Guides"), (Tab::Rates, "Rates"), (Tab::Build, "Build"), (Tab::Setup, "Setup")] {
@@ -283,8 +368,8 @@ impl App {
     /// Everything read about what is worn, so it can be checked against the game.
     fn worn(&self, ui: &mut Ui) {
         let Some(b) = &self.me else { ui.label(format!("Press {} to read your character.", self.s.refresh_key)); return; };
-        ui.label(RichText::new(format!("This is what Claude sees{}. If something here is out of date, refresh on poe.ninja and copy the code again.", if self.s.me_when.is_empty() { String::new() } else { format!(", read {}", self.s.me_when) })).color(DIM));
-        let changes = chat::changes(&self.s.before, b);
+        ui.label(RichText::new(format!("This is what Claude sees{}. If something here is out of date, refresh on poe.ninja and copy the code again.", if self.s.who.me_when.is_empty() { String::new() } else { format!(", read {}", self.s.who.me_when) })).color(DIM));
+        let changes = chat::changes(&self.s.who.before, b);
         if !changes.is_empty() { card(ui, |ui| { ui.label(RichText::new("Changed since the read before").color(GOLD)); ui.label(changes.trim_end()); }); }
         for (slot, i) in b.gear.get(b.active.2).iter().flat_map(|g| &g.slots) {
             card(ui, |ui| {
@@ -297,10 +382,10 @@ impl App {
     }
 
     fn setup(&mut self, ui: &mut Ui) {
-        self.setup_claude(ui);
+        self.setup_character(ui);
         self.setup_guide(ui);
         heading(ui, "Compare with a build (optional)");
-        if self.goal.is_some() { ui.label(RichText::new(format!("Following: {}", self.s.goal_name)).color(GOOD)); }
+        if self.goal.is_some() { ui.label(RichText::new(format!("Following: {}", self.s.who.goal_name)).color(GOOD)); }
         ui.label(RichText::new("Paste a Path of Building code, the contents of a Build Planner (.build) file, or a Maxroll, pobb.in or pob.codes link.").color(DIM));
         ui.add(egui::TextEdit::multiline(&mut self.paste).desired_rows(2).desired_width(f32::INFINITY).hint_text("Paste here"));
         ui.horizontal(|ui| {
@@ -309,7 +394,7 @@ impl App {
             if ui.button("Load newest .build file").on_hover_text("From the game's Build Planner folder").clicked() { self.paste_newest_file(); }
         });
         if let Some(g) = &self.goal {
-            let mut pick = self.s.pick;
+            let mut pick = self.s.who.pick;
             let titles = [
                 ("Passives", g.trees.iter().map(|x| x.title.clone()).collect::<Vec<_>>(), &mut pick.0),
                 ("Gems", g.skills.iter().map(|x| x.title.clone()).collect(), &mut pick.1),
@@ -324,20 +409,11 @@ impl App {
                     });
                 });
             }
-            if pick != self.s.pick { self.s.pick = pick; self.save(); self.update_advice(); }
+            if pick != self.s.who.pick { self.s.who.pick = pick; self.save(); self.update_advice(); }
         }
 
         ui.add_space(8.0);
-        heading(ui, "Your character");
-        ui.label(RichText::new("The address of your character's page on poe.ninja.").color(DIM));
-        if ui.add(egui::TextEdit::singleline(&mut self.s.profile).desired_width(f32::INFINITY).hint_text("https://poe.ninja/poe2/profile/…/character/…")).lost_focus() {
-            self.s.profile = self.s.profile.trim().split(['?', '#']).next().unwrap_or("").trim_end_matches("/passive-tree").to_string();
-            if self.s.profile.is_empty() || settings::valid_profile(&self.s.profile) { self.save(); } else { self.fail("That isn't a poe.ninja Path of Exile 2 character link."); }
-        }
-        let key = &self.s.refresh_key;
-        ui.label(format!("Press {key} to open that page. Refresh your character there, copy its Path of Building code, and press {key} again."));
-
-        ui.add_space(8.0);
+        self.setup_claude(ui);
         heading(ui, "Keys");
         let before = [self.s.refresh_key.clone(), self.s.hide_key.clone(), self.s.shot_key.clone()];
         for (what, key) in [("Refresh", &mut self.s.refresh_key), ("Show or hide", &mut self.s.hide_key), ("Add the copied screenshot", &mut self.s.shot_key)] {
@@ -358,6 +434,30 @@ impl App {
         ui.add_space(10.0);
         ui.label(RichText::new("The game must be in Windowed Fullscreen for this window to show over it.").color(DIM));
         ui.label(RichText::new(format!("Passive tree {}. This product isn't affiliated with or endorsed by Grinding Gear Games in any way.", tree().version)).color(DIM).small());
+    }
+
+    fn setup_character(&mut self, ui: &mut Ui) {
+        heading(ui, "This character");
+        ui.horizontal(|ui| {
+            ui.label("Name");
+            let hint = settings::Character { name: String::new(), ..self.s.who.clone() }.title(self.me.as_ref());
+            if ui.add(egui::TextEdit::singleline(&mut self.s.who.name).desired_width(200.0).char_limit(40).hint_text(RichText::new(hint).color(DIM))).lost_focus() { self.save(); }
+            if self.s.others.is_empty() || self.ask.busy() { return; }
+            if !self.removing { if ui.button("Remove").clicked() { self.removing = true; } }
+            else if ui.button(RichText::new("Remove it?").color(WARN)).clicked() { self.remove(); }
+        });
+        ui.label(RichText::new("The address of your character's page on poe.ninja.").color(DIM));
+        if ui.add(egui::TextEdit::singleline(&mut self.s.who.profile).desired_width(f32::INFINITY).hint_text("https://poe.ninja/poe2/profile/…/character/…")).lost_focus() {
+            self.s.who.profile = self.s.who.profile.trim().split(['?', '#']).next().unwrap_or("").trim_end_matches("/passive-tree").to_string();
+            if self.s.who.profile.is_empty() || settings::valid_profile(&self.s.who.profile) { self.save(); } else { self.fail("That isn't a poe.ninja Path of Exile 2 character link."); }
+        }
+        let key = &self.s.refresh_key;
+        ui.label(format!("Press {key} to open that page. Refresh your character there, copy its Path of Building code, and press {key} again."));
+        ui.label("Notes Claude should always know about this character");
+        egui::ScrollArea::vertical().max_height(110.0).id_salt("notes").show(ui, |ui| {
+            if ui.add(egui::TextEdit::multiline(&mut self.s.who.notes).desired_rows(4).desired_width(f32::INFINITY).hint_text("Your goals, items to keep, what you're saving for…")).lost_focus() { self.save(); }
+        });
+        ui.add_space(8.0);
     }
 
     /// The most recently saved file in the game's Build Planner folder.

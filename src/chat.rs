@@ -162,8 +162,8 @@ pub struct Running { pub events: Receiver<Event>, proc: Arc<Proc>, answered: Arc
 impl Drop for Running { fn drop(&mut self) { if !self.answered.load(Ordering::Relaxed) { self.proc.stop(); } } }
 
 impl Chat {
-    pub fn load() -> Chat { std::fs::read_to_string(settings::dir().join("chat.json")).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_default() }
-    pub fn save(&self) -> Result<(), String> { settings::write("chat.json", &serde_json::to_vec(self).unwrap_or_default()).map_err(|e| format!("Couldn't save the chat: {e}")) }
+    pub fn load(id: u32) -> Chat { std::fs::read_to_string(settings::dir().join(settings::file("chat", id))).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_default() }
+    pub fn save(&self, id: u32) -> Result<(), String> { settings::write(&settings::file("chat", id), &serde_json::to_vec(self).unwrap_or_default()).map_err(|e| format!("Couldn't save the chat: {e}")) }
     pub fn set_session(&mut self, id: String) { self.session = Some(id); }
 
     /// `aside` goes to Claude with the question but isn't shown in the chat.
@@ -318,15 +318,16 @@ pub fn shot(width: usize, height: usize, rgba: Vec<u8>) -> Option<Vec<u8>> {
 pub fn state(me: Option<&Build>, goal: Option<(&str, &Advice)>, s: &settings::Settings, progress: &str) -> String {
     let mut o = String::new();
     let t = tree();
+    if !s.others.is_empty() { o += &format!("The player has more than one character here. This chat, the notes and the guide are only about {}.\n", s.who.title(me)); }
     match me {
         Some(b) => {
-            o += &format!("CHARACTER, read {}\nLevel {} {}\n", if s.me_when.is_empty() { "earlier" } else { &s.me_when }, b.level, b.ascendancy);
+            o += &format!("CHARACTER, read {}\nLevel {} {}\n", if s.who.me_when.is_empty() { "earlier" } else { &s.who.me_when }, b.level, b.kind());
             let now = totals(b);
             if !now.is_empty() { o += &format!("Totals from Path of Building (the game's own character sheet wins if it differs): {now}\n"); }
-            if let Some(was) = crate::build::parse(&s.before).ok().map(|b| totals(&b)).filter(|w| !w.is_empty() && *w != now) {
-                o += &format!("Totals before that{}: {was}\n", if s.before_when.is_empty() { String::new() } else { format!(", read {}", s.before_when) });
+            if let Some(was) = crate::build::parse(&s.who.before).ok().map(|b| totals(&b)).filter(|w| !w.is_empty() && *w != now) {
+                o += &format!("Totals before that{}: {was}\n", if s.who.before_when.is_empty() { String::new() } else { format!(", read {}", s.who.before_when) });
             }
-            let changes = changes(&s.before, b);
+            let changes = changes(&s.who.before, b);
             if !changes.is_empty() { o += &format!("Changed since the read before:\n{changes}"); }
             if let Some(g) = b.gear.get(b.active.2) {
                 o += "Gear worn now. Anything else mentioned earlier in this chat has been replaced:\n";
@@ -341,9 +342,9 @@ pub fn state(me: Option<&Build>, goal: Option<(&str, &Advice)>, s: &settings::Se
                 o += &format!("Passives taken: {}\nNotables and keystones: {}\nAscendancy: {}\n", p.nodes.len(), of(false), of(true));
             }
         }
-        None => o += "CHARACTER: not read yet. The player can press the refresh key to read it.\n",
+        None => o += "CHARACTER: not read yet. The player can press the refresh key to read it. It may be a new character, or one they are still planning, so help with that from the guide, their notes and what they tell you, and don't assume gear.\n",
     }
-    if !s.profile.is_empty() { o += &format!("Character page: {}\n", s.profile); }
+    if !s.who.profile.is_empty() { o += &format!("Character page: {}\n", s.who.profile); }
     if let Some((name, a)) = goal {
         o += &format!("\nBUILD THEY FOLLOW: {name}\n");
         let names: Vec<_> = a.passives.ascendancy.iter().chain(&a.passives.next).take(6).filter_map(|x| x.path.last()).map(|n| t.nodes[n].name.as_str()).collect();
@@ -358,7 +359,7 @@ pub fn state(me: Option<&Build>, goal: Option<(&str, &Advice)>, s: &settings::Se
         for g in a.gear.iter().filter(|g| !g.same) { o += &format!("- Build's {}: {}\n", g.slot, item(&g.want)); }
     }
     o += &format!("\nCURRENCY: {}\n", if s.currency.trim().is_empty() { "not given" } else { s.currency.trim() });
-    if !s.notes.trim().is_empty() { o += &format!("\nPLAYER'S NOTES (may be older than the character above)\n{}\n", s.notes.trim()); }
+    if !s.who.notes.trim().is_empty() { o += &format!("\nPLAYER'S NOTES (may be older than the character above)\n{}\n", s.who.notes.trim()); }
     if !progress.is_empty() { o += &format!("\nGUIDE PROGRESS\n{progress}"); }
     o
 }
