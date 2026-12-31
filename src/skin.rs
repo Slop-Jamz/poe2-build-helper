@@ -276,7 +276,7 @@ pub trait Worn {
     /// One of a row, of which one is chosen.
     fn tab<T: PartialEq>(&mut self, now: &mut T, this: T, text: impl Into<WidgetText>) -> Response;
     fn field(&mut self, edit: egui::TextEdit) -> Response;
-    fn pick(&mut self, list: egui::ComboBox, add: impl FnOnce(&mut Ui));
+    fn pick(&mut self, list: egui::ComboBox, add: impl FnOnce(&mut Ui)) -> Response;
     fn rule(&mut self);
 }
 
@@ -313,10 +313,11 @@ impl Worn for Ui {
         r
     }
 
-    fn pick(&mut self, list: egui::ComboBox, add: impl FnOnce(&mut Ui)) {
+    fn pick(&mut self, list: egui::ComboBox, add: impl FnOnce(&mut Ui)) -> Response {
         let under = self.painter().add(Shape::Noop);
         let r = list.show_ui(self, add).response;
         if let Some(l) = inside(self.ctx()) { self.painter().set(under, l.plate(r.rect, if r.hovered() { Tone::Hover } else { Tone::Rest })); }
+        r
     }
 
     fn rule(&mut self) {
@@ -812,6 +813,6 @@ mod tests {
         for (s, id, _) in Skin::ALL { assert_eq!(Skin::named(id), s); }
         assert_eq!(Skin::named("from a later version"), Skin::Exile);
         let old: crate::settings::Settings = serde_json::from_str(r#"{"notes":"kept"}"#).unwrap();
-        assert!(old.shadow && old.notes == "kept" && Skin::named(&old.skin) == Skin::Exile);
+        assert!(old.shadow && old.who.notes == "kept" && Skin::named(&old.skin) == Skin::Exile);
     }
 }

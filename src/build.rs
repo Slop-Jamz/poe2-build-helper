@@ -11,6 +11,7 @@ const MAX_XML: u64 = 32 << 20;
 pub struct Build {
     pub name: String,
     pub level: u32,
+    pub class: String,
     pub ascendancy: String,
     pub trees: Vec<PassiveSet>,
     pub skills: Vec<SkillSet>,
@@ -54,6 +55,15 @@ pub struct Item {
 }
 
 impl Item {
+    /// Path of Building lists every rune's "Bonded" effects, even for characters they do nothing for.
+    fn drop_bonded(&mut self) {
+        if self.mods.iter().any(|m| m.to_lowercase().contains("benefits of their bonded modifiers")) { return; }
+        let keep: Vec<bool> = self.mods.iter().map(|m| !m.starts_with("Bonded:")).collect();
+        let (mut a, mut b) = (keep.iter(), keep.iter());
+        self.mods.retain(|_| *a.next().unwrap_or(&true));
+        self.kinds.retain(|_| *b.next().unwrap_or(&true));
+    }
+
     pub fn title(&self) -> String {
         if self.base.is_empty() || self.name == self.base { self.name.clone() } else { format!("{}, {}", self.name, self.base) }
     }
@@ -66,6 +76,11 @@ pub fn parse(text: &str) -> Result<Build, String> {
     if text.starts_with('{') { return parse_game_file(text); }
     if text.starts_with('<') { return parse_xml(text); }
     parse_xml(&decode(text)?)
+}
+
+impl Build {
+    /// "Deadeye", or "Ranger" before there is an ascendancy.
+    pub fn kind(&self) -> &str { if self.ascendancy.is_empty() { &self.class } else { &self.ascendancy } }
 }
 
 /// Whether this could be a build at all, so ordinary clipboard text is ignored.
@@ -102,6 +117,7 @@ fn parse_xml(xml: &str) -> Result<Build, String> {
     let mut b = Build::default();
     if let Some(n) = children(root, "Build").next() {
         b.level = num(n, "level");
+        b.class = n.attribute("className").unwrap_or("").into();
         b.ascendancy = tree().ascendancy(n.attribute("ascendClassName").unwrap_or(""));
         b.stats = children(n, "PlayerStat").filter_map(|s| Some((s.attribute("stat")?.to_string(), s.attribute("value")?.parse().ok().filter(|v: &f64| v.is_finite())?))).collect();
     }
@@ -148,6 +164,10 @@ fn parse_xml(xml: &str) -> Result<Build, String> {
         // Jewels belong to the passive tree, so they aren't among the slots
         let jewels: Vec<Item> = b.trees.get(b.active.0).into_iter().flat_map(|t| &t.jewels).filter_map(|(_, id)| items.get(id.as_str()).cloned()).collect();
         if let Some(g) = b.gear.get_mut(b.active.2) { for (n, j) in jewels.into_iter().enumerate() { g.slots.insert(format!("Jewel {}", n + 1), j); } }
+    }
+    // The Shaman's passive is what makes these work. Some items do it for the idols in them.
+    if !b.trees.get(b.active.0).is_some_and(|t| t.nodes.keys().any(|n| tree().nodes[n].stats.iter().any(|s| s.contains("benefits of Bonded modifiers")))) {
+        for i in b.gear.iter_mut().flat_map(|g| g.slots.values_mut()) { i.drop_bonded(); }
     }
     if b.trees.iter().all(|t| t.nodes.is_empty()) && b.skills.iter().all(|s| s.skills.is_empty()) {
         return Err("That build is empty.".into());
@@ -235,12 +255,13 @@ fn facts(rarity: &str, rest: &[&str], from: usize) -> Vec<String> {
         let n = s.split_whitespace().filter(|s| *s == "S").count();
         // Without names, the mods marked as coming from runes still say what is in there
         let filled = rest[from..].iter().any(|l| tags(l).any(|t| t == "rune"));
+        let word = if n == 1 { "socket" } else { "sockets" };
         if n > 0 {
             o.push(match runes.len() {
-                0 if filled => format!("{n} rune sockets, filled, rune names not given"),
-                0 => format!("{n} rune sockets, empty"),
-                r if r < n => format!("{n} rune sockets, holding {}, {} empty", runes.join(" and "), n - r),
-                _ => format!("{n} rune sockets, holding {}", runes.join(" and ")),
+                0 if filled => format!("{n} rune {word}, filled, rune names not given"),
+                0 => format!("{n} rune {word}, empty"),
+                r if r < n => format!("{n} rune {word}, holding {}, {} empty", runes.join(" and "), n - r),
+                _ => format!("{n} rune {word}, holding {}", runes.join(" and ")),
             });
         }
     }

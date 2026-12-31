@@ -10,6 +10,7 @@ use std::collections::BTreeMap;
 use std::io::{BufRead, BufReader, Read, Write};
 use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, Sender, channel};
 use std::sync::{Arc, Mutex};
 
@@ -41,6 +42,7 @@ What you know:
 Crafting on items they already own:
 - A rare item holds at most 3 prefixes and 3 suffixes, and a rare jewel 2 and 2. Never work out open slots by counting the listed lines: one affix can show as two lines, two affixes with the same stat are added together into one line, and runes, enchantments and implicits take no slot.
 - Suggest an Exalted Orb of any kind, or anything else that adds a modifier, only when the item's record says how many prefixes and suffixes are used and one is open. If it says there is no open slot, don't suggest it. If it says NOT KNOWN, leave crafting out, or ask for a screenshot of the item taken while holding Alt, which shows each prefix and suffix.
+- "Bonded" rune and idol effects only work with the Shaman passive Wisdom of the Maji, or an item that says it enables them. The item list leaves them out when they do nothing for this character, so don't count them when comparing runes either.
 - Nothing can be added to corrupted, mirrored or sanctified items. Respect the number of rune sockets listed and what is already in them.
 
 When they say an answer was wrong:
@@ -88,7 +90,7 @@ impl Page {
 /// Who Claude is in a chat: what it is told, the file that goes in, where the chat is kept, and whether it may
 /// use the web.
 pub struct Voice { pub rules: &'static str, pub rules_file: &'static str, pub file: &'static str, pub web: bool }
-pub const ADVISER: Voice = Voice { rules: INSTRUCTIONS, rules_file: "instructions.txt", file: "chat.json", web: true };
+pub const ADVISER: Voice = Voice { rules: INSTRUCTIONS, rules_file: "instructions.txt", file: "chat", web: true };
 
 /// The conversation, kept between runs.
 #[derive(Default, Serialize, Deserialize)]
@@ -102,23 +104,72 @@ pub struct Chat {
 
 pub enum Event { Used(Tokens), Limits(Vec<Limit>), Session(String), Text(String), Working(&'static str), Looked(Page), Failed(String), Done(Result<String, String>) }
 
-pub struct Running { pub events: Receiver<Event>, child: Arc<Mutex<Child>> }
+/// Claude Code and anything it started, so all of it can be stopped.
+struct Proc {
+    child: Mutex<Child>,
+    #[cfg(windows)]
+    job: Option<job::Job>,
+}
 
-impl Running {
-    pub fn stop(&self) {
-        let mut c = self.child.lock().unwrap_or_else(|e| e.into_inner());
-        if !matches!(c.try_wait(), Ok(None)) { return; }
-        // An npm install runs through a script, so the whole tree has to go
+impl Proc {
+    fn new(child: Child) -> Proc {
+        Proc {
+            #[cfg(windows)]
+            job: job::Job::holding(&child),
+            child: Mutex::new(child),
+        }
+    }
+    fn ended(&self) -> bool { !matches!(self.child.lock().unwrap_or_else(|e| e.into_inner()).try_wait(), Ok(None)) }
+    fn stop(&self) {
+        if self.ended() { return; }
+        // An npm install runs through a script, so what the script started has to go too
         #[cfg(windows)]
-        { let _ = quiet(Command::new("taskkill").args(["/PID", &c.id().to_string(), "/T", "/F"]).stdout(Stdio::null()).stderr(Stdio::null())).status(); }
-        let _ = c.kill();
+        if let Some(j) = &self.job { j.stop(); }
+        let _ = self.child.lock().unwrap_or_else(|e| e.into_inner()).kill();
+    }
+    /// After an answer Claude Code closes by itself, once it has saved the conversation.
+    fn finish(&self) {
+        for _ in 0..100 {
+            if self.ended() { return; }
+            std::thread::sleep(std::time::Duration::from_millis(100));
+        }
+        self.stop();
     }
 }
-impl Drop for Running { fn drop(&mut self) { self.stop(); } }
+
+/// A Windows job object: a group of processes that ends together, also when this program closes.
+#[cfg(windows)]
+mod job {
+    use std::os::windows::io::{AsRawHandle, FromRawHandle, OwnedHandle};
+    use windows::Win32::Foundation::HANDLE;
+    use windows::Win32::System::JobObjects::*;
+
+    pub struct Job(OwnedHandle);
+
+    impl Job {
+        pub fn holding(child: &std::process::Child) -> Option<Job> {
+            unsafe {
+                let job = Job(OwnedHandle::from_raw_handle(CreateJobObjectW(None, None).ok()?.0));
+                let mut limits = JOBOBJECT_EXTENDED_LIMIT_INFORMATION::default();
+                limits.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+                SetInformationJobObject(job.handle(), JobObjectExtendedLimitInformation, &raw const limits as *const _, size_of_val(&limits) as u32).ok()?;
+                AssignProcessToJobObject(job.handle(), HANDLE(child.as_raw_handle())).ok()?;
+                Some(job)
+            }
+        }
+        fn handle(&self) -> HANDLE { HANDLE(self.0.as_raw_handle()) }
+        pub fn stop(&self) { unsafe { let _ = TerminateJobObject(self.handle(), 1); } }
+    }
+}
+
+pub struct Running { pub events: Receiver<Event>, proc: Arc<Proc>, answered: Arc<AtomicBool> }
+
+impl Drop for Running { fn drop(&mut self) { if !self.answered.load(Ordering::Relaxed) { self.proc.stop(); } } }
 
 impl Chat {
-    pub fn load(v: &Voice) -> Chat { settings::open(v.file, |t| serde_json::from_slice(t).ok()).unwrap_or_default() }
-    pub fn save(&self, v: &Voice) -> Result<(), String> { settings::write(v.file, &serde_json::to_vec(self).unwrap_or_default()).map_err(|e| format!("Couldn't save the chat: {e}")) }
+    /// `id` is the character's.
+    pub fn load(v: &Voice, id: u32) -> Chat { settings::open(&settings::file(v.file, id), |t| serde_json::from_slice(t).ok()).unwrap_or_default() }
+    pub fn save(&self, v: &Voice, id: u32) -> Result<(), String> { settings::write(&settings::file(v.file, id), &serde_json::to_vec(self).unwrap_or_default()).map_err(|e| format!("Couldn't save the chat: {e}")) }
     pub fn set_session(&mut self, id: String) { self.session = Some(id); }
 
     /// `aside` goes to Claude with the question but isn't shown in the chat.
@@ -154,15 +205,18 @@ impl Chat {
         std::thread::spawn(move || { let _ = stdin.write_all(line.as_bytes()); let _ = stdin.write_all(b"\n"); });
         let errors = std::thread::spawn(move || { let mut s = String::new(); let _ = stderr.take(64 << 10).read_to_string(&mut s); s });
         let (tx, events) = channel();
+        let (proc, answered) = (Arc::new(Proc::new(child)), Arc::new(AtomicBool::new(false)));
+        let (p, a) = (proc.clone(), answered.clone());
         std::thread::spawn(move || {
-            if !follow(BufReader::new(stdout), &tx, &wake) {
+            if !follow(BufReader::new(stdout), &tx, &wake, &a) {
                 tx.send(Event::Done(Err(explain(&errors.join().unwrap_or_default())))).ok();
             }
             wake();
+            p.finish();
         });
         self.knows = about.iter().map(|(k, t)| (k.to_string(), t.clone())).collect();
         self.messages.push(Message { mine: true, text: text.into(), shots: shots.len(), pages: vec![] });
-        Ok(Running { events, child: Arc::new(Mutex::new(child)) })
+        Ok(Running { events, proc, answered })
     }
 
     /// Whatever failed may not have reached Claude, so tell it everything next time.
@@ -199,7 +253,7 @@ fn limits(v: &Value) -> Vec<Limit> {
 }
 
 /// Reads Claude Code's stream. False if it ended without a result.
-pub fn follow(out: impl BufRead, tx: &Sender<Event>, wake: &impl Fn()) -> bool {
+pub fn follow(out: impl BufRead, tx: &Sender<Event>, wake: &impl Fn(), answered: &AtomicBool) -> bool {
     let mut after_tool = false;
     let mut any = false;
     for line in out.lines() {
@@ -239,6 +293,7 @@ pub fn follow(out: impl BufRead, tx: &Sender<Event>, wake: &impl Fn()) -> bool {
                 tx.send(Event::Used(tokens(&v))).ok();
                 let text = v["result"].as_str().unwrap_or("").to_string();
                 let bad = v["is_error"] == true || v["subtype"] != "success";
+                answered.store(true, Ordering::Relaxed);
                 tx.send(Event::Done(if bad { Err(explain(&text)) } else { Ok(text) })).ok();
                 wake();
                 return true;
@@ -269,7 +324,8 @@ pub fn find() -> Option<PathBuf> {
     // Where its installers put it, in case PATH hasn't caught up
     if let Some(h) = std::env::var_os("USERPROFILE") { dirs.push(PathBuf::from(h).join(".local").join("bin")); }
     if let Some(a) = std::env::var_os("APPDATA") { dirs.push(PathBuf::from(a).join("npm")); }
-    dirs.iter().filter(|d| d.is_absolute()).flat_map(|d| names.iter().map(move |n| d.join(n))).find(|p| p.is_file())
+    // The program itself anywhere, before a script that would need a command prompt to run it
+    names.iter().flat_map(|n| dirs.iter().filter(|d| d.is_absolute()).map(move |d| d.join(n))).find(|p| p.is_file())
 }
 
 /// Claude Code in a window of its own, to sign in.
@@ -301,15 +357,16 @@ pub fn shot(width: usize, height: usize, rgba: Vec<u8>) -> Option<Vec<u8>> {
 pub fn state(me: Option<&Build>, goal: Option<(&str, &Advice)>, s: &settings::Settings, progress: &str) -> String {
     let mut o = String::new();
     let t = tree();
+    if !s.others.is_empty() { o += &format!("The player has more than one character here. This chat, the notes and the guide are only about {}.\n", s.who.title(me)); }
     match me {
         Some(b) => {
-            o += &format!("CHARACTER, read {}\nLevel {} {}\n", if s.me_when.is_empty() { "earlier" } else { &s.me_when }, b.level, b.ascendancy);
+            o += &format!("CHARACTER, read {}\nLevel {} {}\n", if s.who.me_when.is_empty() { "earlier" } else { &s.who.me_when }, b.level, b.kind());
             let now = totals(b);
             if !now.is_empty() { o += &format!("Totals from Path of Building (the game's own character sheet wins if it differs): {now}\n"); }
-            if let Some(was) = crate::build::parse(&s.before).ok().map(|b| totals(&b)).filter(|w| !w.is_empty() && *w != now) {
-                o += &format!("Totals before that{}: {was}\n", if s.before_when.is_empty() { String::new() } else { format!(", read {}", s.before_when) });
+            if let Some(was) = crate::build::parse(&s.who.before).ok().map(|b| totals(&b)).filter(|w| !w.is_empty() && *w != now) {
+                o += &format!("Totals before that{}: {was}\n", if s.who.before_when.is_empty() { String::new() } else { format!(", read {}", s.who.before_when) });
             }
-            let changes = changes(&s.before, b);
+            let changes = changes(&s.who.before, b);
             if !changes.is_empty() { o += &format!("Changed since the read before:\n{changes}"); }
             if let Some(g) = b.gear.get(b.active.2) {
                 o += "Gear worn now. Anything else mentioned earlier in this chat has been replaced:\n";
@@ -324,9 +381,9 @@ pub fn state(me: Option<&Build>, goal: Option<(&str, &Advice)>, s: &settings::Se
                 o += &format!("Passives taken: {}\nNotables and keystones: {}\nAscendancy: {}\n", p.nodes.len(), of(false), of(true));
             }
         }
-        None => o += "CHARACTER: not read yet. The player can press the refresh key to read it.\n",
+        None => o += "CHARACTER: not read yet. The player can press the refresh key to read it. It may be a new character, or one they are still planning, so help with that from the guide, their notes and what they tell you, and don't assume gear.\n",
     }
-    if !s.profile.is_empty() { o += &format!("Character page: {}\n", s.profile); }
+    if !s.who.profile.is_empty() { o += &format!("Character page: {}\n", s.who.profile); }
     if let Some((name, a)) = goal {
         o += &format!("\nBUILD THEY FOLLOW: {name}\n");
         let names: Vec<_> = a.passives.ascendancy.iter().chain(&a.passives.next).take(6).filter_map(|x| x.path.last()).map(|n| t.nodes[n].name.as_str()).collect();
@@ -341,7 +398,7 @@ pub fn state(me: Option<&Build>, goal: Option<(&str, &Advice)>, s: &settings::Se
         for g in a.gear.iter().filter(|g| !g.same) { o += &format!("- Build's {}: {}\n", g.slot, item(&g.want)); }
     }
     o += &format!("\nCURRENCY: {}\n", if s.currency.trim().is_empty() { "not given" } else { s.currency.trim() });
-    if !s.notes.trim().is_empty() { o += &format!("\nPLAYER'S NOTES (may be older than the character above)\n{}\n", s.notes.trim()); }
+    if !s.who.notes.trim().is_empty() { o += &format!("\nPLAYER'S NOTES (may be older than the character above)\n{}\n", s.who.notes.trim()); }
     if !progress.is_empty() { o += &format!("\nGUIDE PROGRESS\n{progress}"); }
     o
 }

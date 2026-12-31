@@ -270,6 +270,8 @@ Not built. This explains how it would work, so that you can change it first.
 
 Not built. Asked for on 2026-12-31: choose which character you are playing, so that the lore follows that character.
 
+**Changed by the merge on 2026-12-31.** Version 0.5.0 already has the menu, beside the title, with adding, naming and removing a character. Each has its own chat, link, notes and build. The journal and the loremaster don't follow it yet, so this plan should use that menu and not add a second one.
+
 **What you see.** A small menu above the Lore tab's pages with the name of the character you are playing, such as "Witch" or "Second run". Pick another and the journal and the loremaster change to that character at once.
 
 **Choosing a character**

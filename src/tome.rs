@@ -8,7 +8,7 @@ use crate::skin::{self, Worn};
 use eframe::egui::{self, Color32, Key, RichText, Ui, vec2};
 use egui_commonmark::{CommonMarkCache, CommonMarkViewer};
 
-const LOREMASTER: Voice = Voice { rules: RULES, rules_file: "loremaster.txt", file: "lore-chat.json", web: false };
+const LOREMASTER: Voice = Voice { rules: RULES, rules_file: "loremaster.txt", file: "lore-chat", web: false };
 const RULES: &str = r#"You are an old scholar of Wraeclast, travelling with an exile and answering their questions from your book. You speak inside a small window over the game Path of Exile 2, and they are in the middle of playing.
 
 What you know:
@@ -69,7 +69,7 @@ pub struct Lore {
 impl Lore {
     pub fn new(ctx: &egui::Context) -> Lore {
         let known = Known::load();
-        let mut l = Lore { first: known.seen.is_empty(), known, watch: None, page: Page::Master, chat: Chat::load(&LOREMASTER), draft: String::new(), running: None, retried: false, quill: None, to_end: true, shown: Default::default(), md: CommonMarkCache::default(), cards: vec![], kind: None, search: String::new(), notes: Notes::load(), entry: None, further: false, resetting: false, rereading: false, opening: false, find: false, looked: std::time::Instant::now() };
+        let mut l = Lore { first: known.seen.is_empty(), known, watch: None, page: Page::Master, chat: Chat::load(&LOREMASTER, 0), draft: String::new(), running: None, retried: false, quill: None, to_end: true, shown: Default::default(), md: CommonMarkCache::default(), cards: vec![], kind: None, search: String::new(), notes: Notes::load(), entry: None, further: false, resetting: false, rereading: false, opening: false, find: false, looked: std::time::Instant::now() };
         // Without the progress that belongs to it, a chat may know too much
         if l.known.seen.is_empty() && !l.known.unlimited { l.forget(); }
         l.follow(ctx);
@@ -155,7 +155,7 @@ impl App {
                         }
                     }
                     self.lore.retried = false;
-                    if let Err(e) = self.lore.chat.save(&LOREMASTER) { self.fail(e); }
+                    if let Err(e) = self.lore.chat.save(&LOREMASTER, 0) { self.fail(e); }
                 }
                 // Nothing of an answer is shown until all of it has been checked
                 _ => {}
@@ -251,7 +251,7 @@ impl App {
                 } else { send |= ui.act("Send").clicked(); }
                 if ui.act_if(!busy && !self.lore.chat.messages.is_empty(), "New chat").clicked() {
                     self.lore.forget();
-                    if let Err(e) = self.lore.chat.save(&LOREMASTER) { self.fail(e); }
+                    if let Err(e) = self.lore.chat.save(&LOREMASTER, 0) { self.fail(e); }
                 }
             });
             if send { let t = self.lore.draft.clone(); self.ask_lore(&t); }
@@ -473,7 +473,7 @@ impl App {
             if self.lore.known.seen.is_empty() && !self.lore.known.log { self.lore.known.set(0); }
             self.lore.forget();
             self.lore.cards.clear();
-            if let Err(e) = self.lore.chat.save(&LOREMASTER) { self.fail(e); }
+            if let Err(e) = self.lore.chat.save(&LOREMASTER, 0) { self.fail(e); }
             self.say("Unlimited mode is off. Only what you have discovered is open, and the loremaster starts a new chat.");
         }
         self.lore.hook();
@@ -503,7 +503,7 @@ impl App {
                 self.lore.known.back(i);
                 self.lore.forget();
                 self.lore.cards.clear();
-                if let Err(e) = self.lore.chat.save(&LOREMASTER) { self.fail(e); }
+                if let Err(e) = self.lore.chat.save(&LOREMASTER, 0) { self.fail(e); }
                 self.say("Set back. The loremaster starts a new chat, so he can't remember what came after.");
             }
             self.lore.hook();
@@ -536,7 +536,7 @@ impl App {
         if self.lore.watch.is_none() { self.lore.known.set(0); } else { self.lore.rereading = true; self.say("Lore was reset. Reading the game's log…"); }
         self.lore.hook();
         self.keep_lore();
-        if let Err(e) = self.lore.chat.save(&LOREMASTER) { self.fail(e); }
+        if let Err(e) = self.lore.chat.save(&LOREMASTER, 0) { self.fail(e); }
     }
 }
 

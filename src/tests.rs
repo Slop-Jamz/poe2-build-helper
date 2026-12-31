@@ -159,7 +159,7 @@ mod chatting {
 
     fn run(stream: &str) -> (Vec<String>, Option<Result<String, String>>, bool) {
         let (tx, rx) = std::sync::mpsc::channel();
-        let ended = chat::follow(stream.as_bytes(), &tx, &|| {});
+        let ended = chat::follow(stream.as_bytes(), &tx, &|| {}, &Default::default());
         drop(tx);
         let (mut seen, mut done) = (vec![], None);
         for e in rx { match e { Event::Session(s) => seen.push(format!("s:{s}")), Event::Text(t) => seen.push(t), Event::Working(w) => seen.push(format!("w:{w}")), Event::Looked(p) => seen.push(p.line()), Event::Failed(id) => seen.push(format!("failed:{id}")), Event::Used(t) => seen.push(format!("used:{}/{}", t.read, t.wrote)), Event::Limits(l) => seen.extend(l.iter().map(|l| format!("{} {}", l.name, l.used))), Event::Done(d) => done = Some(d) } }
@@ -233,7 +233,7 @@ mod chatting {
     #[test]
     fn claude_is_told_about_the_character() {
         let me = crate::build::parse(&super::xml(79, &super::ranger(40), &[], "", "<Item id=\"1\">Rarity: RARE\nGale Branch\nObliterator Bow\nImplicits: 0\n+3 to Level</Item><ItemSet id=\"2\"><Slot name=\"Weapon 1\" itemId=\"1\"/></ItemSet>")).unwrap();
-        let s = crate::settings::Settings { currency: "9 div".into(), notes: "Keep Lavianga's Spirits".into(), ..Default::default() };
+        let s = crate::settings::Settings { currency: "9 div".into(), who: crate::settings::Character { notes: "Keep Lavianga's Spirits".into(), ..Default::default() }, ..Default::default() };
         let t = chat::state(Some(&me), None, &s, "Atlas: 3\n");
         for want in ["Level 79 Deadeye", "Gale Branch, Obliterator Bow (rare, open affix slots NOT KNOWN) [+3 to Level]", "CURRENCY: 9 div", "Lavianga", "Atlas: 3"] { assert!(t.contains(want), "{want} missing in {t}"); }
         assert!(!t.contains("Totals"), "{t}");
@@ -244,7 +244,7 @@ mod chatting {
         let read = |life: u32, chaos: u32| super::xml(79, &super::ranger(40), &[], "", "").replace(r#"ascendClassName="Deadeye"/>"#,
             &format!(r#"ascendClassName="Deadeye"><PlayerStat stat="Life" value="{life}"/><PlayerStat stat="ChaosResist" value="{chaos}"/><PlayerStat stat="Armour" value="0"/><PlayerStat stat="Mana" value="nan"/><PlayerStat stat="Evasion" value="16115.4"/></Build>"#));
         let now = crate::build::parse(&read(2035, 0)).unwrap();
-        let s = crate::settings::Settings { before: super::code(&read(1605, 5)), before_when: "19:02".into(), ..Default::default() };
+        let s = crate::settings::Settings { who: crate::settings::Character { before: super::code(&read(1605, 5)), before_when: "19:02".into(), ..Default::default() }, ..Default::default() };
         let t = chat::state(Some(&now), None, &s, "");
         assert!(t.contains("differs): Life 2035, Evasion 16115, Chaos resistance % 0\n"), "{t}");
         assert!(t.contains("Totals before that, read 19:02: Life 1605, Evasion 16115, Chaos resistance % 5\n"), "{t}");
@@ -294,6 +294,53 @@ fn new_runes_and_jewels_are_noticed() {
     assert_eq!(g["Body Armour"].mods, ["+75 to maximum Life", "+7 to Strength"]);
     let c = crate::chat::changes(&old, &now);
     assert_eq!(c, "- Body Armour, Hate Shroud, Corsair Coat: was +36% to Lightning Resistance; 2 rune sockets, holding Storm Rune, 1 empty, now +75 to maximum Life; 2 rune sockets, holding Body Rune, 1 empty\n");
-    let s = crate::settings::Settings { before: old, ..Default::default() };
+    let s = crate::settings::Settings { who: crate::settings::Character { before: old, ..Default::default() }, ..Default::default() };
     assert!(crate::chat::state(Some(&now), None, &s, "").contains(&c));
+}
+
+/// The gloves Path of Building lists with effects only a Shaman gets.
+#[test]
+fn bonded_effects_only_count_when_they_work() {
+    let gloves = |nodes: &[u32], extra: &str| {
+        let b = build::parse(&xml(81, nodes, &[], "", &format!("<Item id=\"1\">Rarity: RARE\nLoath Fingers\nBarbed Bracers\nSockets: S\nRune: Greater Body Rune\nImplicits: 3\n{{enchant}}{{rune}}+75 to maximum Life\n{{enchant}}{{rune}}Bonded: +20 to maximum Life\n{{enchant}}{{rune}}Bonded: +20 to maximum Mana\n+82 to maximum Life{extra}</Item><ItemSet id=\"2\"><Slot name=\"Gloves\" itemId=\"1\"/></ItemSet>"))).unwrap();
+        let g = b.gear[b.active.2].slots["Gloves"].clone();
+        (g.mods, g.kinds, g.facts)
+    };
+    let (mods, kinds, facts) = gloves(&ranger(5), "");
+    assert_eq!(mods, ["+75 to maximum Life", "+82 to maximum Life"]);
+    assert_eq!(kinds, ["rune", ""]);
+    assert!(facts.contains(&"1 rune socket, holding Greater Body Rune".to_string()), "{facts:?}");
+    assert_eq!(gloves(&[42253], "").0.len(), 4);
+    assert_eq!(gloves(&ranger(5), "\nIdols socketed in this item gain the benefits of their Bonded modifiers").0.len(), 5);
+}
+
+#[test]
+fn characters_are_kept_apart() {
+    use crate::settings::{Settings, file};
+    // Saved before there could be more than one
+    let old = r#"{"profile":"https://poe.ninja/poe2/profile/A-1/league/character/Bowy","notes":"Keep the boots","pick":[1,0,2],"me":"code","currency":"9 div","hide_key":"F5","ticked":["a / b / c"]}"#;
+    let mut s: Settings = serde_json::from_str(old).unwrap();
+    assert_eq!((s.who.id, s.who.pick, s.who.title(None).as_str(), s.hide_key.as_str(), s.ticked.len()), (0, (1, 0, 2), "Bowy", "F5", 1));
+    s.add();
+    assert_eq!((s.who.id, s.who.notes.as_str(), s.who.title(None).as_str(), s.currency.as_str()), (1, "", "New character 1", "9 div"));
+    s.who.notes = "Use a staff".into();
+    let mut s: Settings = serde_json::from_str(&serde_json::to_string(&s).unwrap()).unwrap();
+    assert!(s.switch(0) && !s.switch(0));
+    assert_eq!((s.who.notes.as_str(), s.who.me.as_str(), s.others[0].notes.as_str()), ("Keep the boots", "code", "Use a staff"));
+    assert!(s.switch(1));
+    assert_eq!(s.remove().unwrap().notes, "Use a staff");
+    assert_eq!(s.who.notes, "Keep the boots");
+    assert!(s.remove().is_none());
+    s.add();
+    assert_eq!(s.who.id, 2, "a removed character's files are never picked up by a new one");
+    assert_eq!((file("chat", 0), file("chat", 2)), ("chat.json".into(), "chat-2.json".into()));
+}
+
+#[test]
+fn another_characters_code_is_noticed() {
+    let read = |level, class: &str| build::parse(&xml(level, &ranger(3), &[], "", "").replace("className=\"Ranger\"", &format!("className=\"{class}\""))).unwrap();
+    let me = read(81, "Ranger");
+    let unlike = crate::app::unlike;
+    assert!(unlike(&me, &read(81, "Ranger")).is_none() && unlike(&me, &read(82, "Ranger")).is_none());
+    assert!(unlike(&me, &read(90, "Monk")).is_some() && unlike(&me, &read(12, "Ranger")).is_some());
 }

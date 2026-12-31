@@ -6,11 +6,11 @@ use std::collections::HashSet;
 /// Roughly 20,000 tokens, sent once in each chat.
 const MAX: usize = 80_000;
 
-pub struct Written { pub parts: Vec<String> }
+pub struct Written { pub parts: Vec<String>, id: u32 }
 
 impl Written {
-    pub fn load() -> Written { Written { parts: settings::open("build-guide.json", |t| serde_json::from_slice(t).ok()).unwrap_or_default() } }
-    fn save(&self) -> Result<(), String> { settings::write("build-guide.json", &serde_json::to_vec(&self.parts).unwrap_or_default()).map_err(|e| format!("Couldn't save the guide: {e}")) }
+    pub fn load(id: u32) -> Written { Written { id, parts: settings::open(&settings::file("build-guide", id), |t| serde_json::from_slice(t).ok()).unwrap_or_default() } }
+    fn save(&self) -> Result<(), String> { settings::write(&settings::file("build-guide", self.id), &serde_json::to_vec(&self.parts).unwrap_or_default()).map_err(|e| format!("Couldn't save the guide: {e}")) }
     pub fn len(&self) -> usize { self.parts.iter().map(String::len).sum() }
     pub fn clear(&mut self) -> Result<(), String> { self.parts.clear(); self.save() }
 

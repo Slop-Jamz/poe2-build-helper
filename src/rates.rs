@@ -31,7 +31,9 @@ fn clock() -> u64 { SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d
 impl Rates {
     pub fn load() -> Rates { settings::open("rates.json", |t| serde_json::from_slice(t).ok()).unwrap_or_default() }
     pub fn minutes_old(&self) -> u64 { clock().saturating_sub(self.at) / 60 }
-    fn stale(&self, profile: &str) -> bool { self.prices.is_empty() || self.profile != profile || clock().abs_diff(self.at) >= HOUR }
+    fn stale(&self, profile: &str) -> bool { self.prices.is_empty() || !self.suits(profile) || clock().abs_diff(self.at) >= HOUR }
+    /// Another character in the same league can use the same prices, and one with no link yet uses whatever there is.
+    fn suits(&self, profile: &str) -> bool { let l = slug(profile); l.is_empty() || l == slug(&self.profile) }
     pub fn ex(&self, id: &str) -> Option<f64> { self.prices.iter().find(|p| p.id == id).map(|p| p.ex) }
 
     /// "1 Divine = 17.4 Chaos = 380 Exalted"
@@ -100,21 +102,29 @@ pub fn num(v: f64) -> String {
 }
 
 /// Keeps the prices fresh in the background.
-pub struct Keeper { pub rates: Rates, pub error: String, coming: Option<Receiver<Result<Rates, String>>>, tried: u64 }
+pub struct Keeper { pub rates: Rates, pub error: String, coming: Option<Receiver<Result<Rates, String>>>, tried: u64, /// Of other leagues, so switching characters doesn't ask again
+    other: Vec<Rates> }
 
 impl Keeper {
-    pub fn new() -> Keeper { Keeper { rates: Rates::load(), error: String::new(), coming: None, tried: 0 } }
+    pub fn new() -> Keeper { Keeper { rates: Rates::load(), error: String::new(), coming: None, tried: 0, other: vec![] } }
     pub fn busy(&self) -> bool { self.coming.is_some() }
+
+    fn swap(&mut self, new: Rates) {
+        let old = std::mem::replace(&mut self.rates, new);
+        if !old.prices.is_empty() && old.league != self.rates.league { self.other.push(old); }
+        self.other.retain(|r| r.league != self.rates.league);
+    }
 
     /// Call when the prices are about to be looked at. After a failure it waits five minutes.
     pub fn freshen(&mut self, profile: &str, wake: impl Fn() + Send + 'static) {
         if let Some(r) = self.coming.as_ref().and_then(|c| c.try_recv().ok()) {
             self.coming = None;
             match r {
-                Ok(r) => { self.error.clear(); settings::write("rates.json", &serde_json::to_vec(&r).unwrap_or_default()).ok(); self.rates = r; }
+                Ok(r) => { self.error.clear(); settings::write("rates.json", &serde_json::to_vec(&r).unwrap_or_default()).ok(); self.tried = 0; self.swap(r); }
                 Err(e) => self.error = e,
             }
         }
+        if !self.rates.suits(profile) && let Some(i) = self.other.iter().position(|r| r.suits(profile)) { let r = self.other.remove(i); self.swap(r); }
         if self.coming.is_some() || !self.rates.stale(profile) || clock().saturating_sub(self.tried) < 300 { return; }
         self.tried = clock();
         let (tx, rx) = channel();
@@ -133,13 +143,16 @@ fn fetch(profile: &str) -> Result<Rates, String> {
     Ok(Rates { league, prices, profile: profile.into(), at: clock() })
 }
 
+fn plain(s: &str) -> String { s.chars().filter(|c| c.is_ascii_alphanumeric()).collect::<String>().to_lowercase() }
+/// The league as a character's link has it.
+fn slug(profile: &str) -> String { profile.split_once("/character/").and_then(|p| p.0.rsplit('/').next()).map(plain).unwrap_or_default() }
+
 /// The league in the character's link, or the current softcore one.
 pub fn league(json: &str, profile: &str) -> Option<String> {
     let v: serde_json::Value = serde_json::from_str(json).ok()?;
     let all: Vec<(&str, bool)> = v.as_array()?.iter().filter_map(|l| Some((l["Value"].as_str()?, l["IsCurrent"] == true))).collect();
-    let slug = |s: &str| s.chars().filter(|c| c.is_ascii_alphanumeric()).collect::<String>().to_lowercase();
-    let wanted = profile.split("/character/").next().and_then(|p| p.rsplit('/').next()).map(slug).unwrap_or_default();
-    all.iter().find(|l| slug(l.0) == wanted).or_else(|| all.iter().find(|l| l.1 && !l.0.starts_with("HC ")))
+    let wanted = slug(profile);
+    all.iter().find(|l| plain(l.0) == wanted).or_else(|| all.iter().find(|l| l.1 && !l.0.starts_with("HC ")))
         .map(|l| l.0.to_string()).filter(|l| l.chars().all(|c| c.is_ascii_alphanumeric() || " '-".contains(c)))
 }
 
