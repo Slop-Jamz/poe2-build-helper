@@ -77,7 +77,7 @@ Nothing in this plan names anything past Act 2, and nothing the program shows ma
 - [ ] Find a second source for the details that have only one. The wiki pages saved on 2026-12-30 gave one for 10 of 213, and most of the rest are things only one character says. They are listed in `dist/lore-one-source.md`, on your computer only. The second list there is for later, because it has spoilers.
 - [x] Acts 1 and 2 first, then Acts 3 to 6. Written on 2026-12-30: 138 cards for all six acts.
 - [x] 48 more cards from the texts you can read in the game, on 2026-12-31. A separate checker read them all, and its findings are fixed. That makes 186.
-- [ ] Changes to older cards that those texts suggest. Listed in `dist/proposed-changes.md`, waiting for a yes.
+- [x] Changes to 10 older cards that those texts suggest, on 2026-12-31. Checked too, and the findings are fixed.
 - [ ] Try the cards while playing, and note below what reads badly or opens at the wrong time.
 - [ ] The very end of the story has no area of its own, so no card tells it yet.
 
@@ -265,3 +265,37 @@ Not built. This explains how it would work, so that you can change it first.
 - [ ] Brown ink only, or a little red as well?
 - [ ] People only at first, or all kinds?
 - [ ] Which three cards for the samples?
+
+## 11. A journal for each character
+
+Not built. Asked for on 2026-12-31: choose which character you are playing, so that the lore follows that character.
+
+**What you see.** A small menu above the Lore tab's pages with the name of the character you are playing, such as "Witch" or "Second run". Pick another and the journal and the loremaster change to that character at once.
+
+**Choosing a character**
+- [ ] The menu lists your characters, with the furthest area of each. The last one you picked is still picked when the app starts again.
+- [ ] "New character" in the menu asks for a name and starts at The Riverbank, with everything after it locked.
+- [ ] Rename a character, or remove one. Removing asks first, and the last one can't be removed.
+- [ ] What you have now becomes your first character, with nothing lost.
+
+**Following the character**
+- [ ] Areas you enter count only for the character that is picked.
+- [ ] Each character has its own progress, red dots and loremaster chat, so he can't tell a new character what an old one saw.
+- [ ] The app reads the game's log on from where it was. A new character never takes in areas from the older part.
+- [ ] Your notes on cards are shared by all characters. A note shows only once the picked character has opened its card. Decided on 2026-12-31.
+- [ ] "Reset lore" clears only the character that is picked. It must not read the whole log again for one that started later, or the old character's areas would come back. It reads from where that character began.
+
+**Noticing a new character**
+- [ ] The log shows The Riverbank as a level 1 area when a character starts. The app then asks: "New character? Start a fresh journal, or keep this one." It never switches by itself.
+- [ ] Coming back to The Riverbank with the same character shouldn't ask again. In the log, what looks like the same character had the same map number ("seed") both times, so the app skips a number it has seen. To check with a real character.
+- [ ] Areas entered before you answer wait, and go to the character you choose.
+
+**What it can't do.** Tell when you go back to an older character. The lines about areas don't name the character. Names appear when someone levels up, but that seems to include other players. So you pick the character in the menu when you switch. If you forget, the areas go to the one that is picked, and setting "You are in" back in Setup closes them again.
+
+**Tests**
+- [ ] Two characters in a test copy: areas, chat and red dots stay apart, also after a restart.
+- [ ] A new character with an old log opens only what comes after its start, also after a reset.
+- [ ] Progress saved by today's version opens as the first character, unchanged.
+
+**To decide together**
+- [ ] Unlimited mode: for all characters or only the one picked? Suggested: only the one picked.
