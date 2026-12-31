@@ -164,7 +164,7 @@ A place to jot down ideas for later. Nothing here is being built yet. Add a line
 - [x] Your own notes on a card. Built on 2026-12-30. They are saved as you type, kept through a reset, and never sent to Claude.
 - [x] A search box in the journal. Built on 2026-12-30. It looks in names, entries and your notes, and a locked name finds as little as a made-up one.
 - [ ] A timeline that fills in as you play, and a family tree. Explained in section 9.
-- [ ] Small drawings for people and places. Explained in section 10.
+- Shelved on 2026-12-31: small drawings for people and places. The first three samples were not liked. The idea stays in section 10.
 
 ## 7. Hiding the window
 
@@ -231,7 +231,7 @@ Not built. This explains how it would work, so that you can change it first.
 - [ ] Should your own journey list every area with the date you reached it? The game's log has those dates.
 - [ ] Is the family tree wanted at all, or is the timeline enough?
 
-## 10. The drawings
+## 10. The drawings (shelved)
 
 Not built. This explains how it would work, so that you can change it first.
 
