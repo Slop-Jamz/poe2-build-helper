@@ -425,7 +425,11 @@ mod tests {
         assert!(k.leaks("Who is Oriana?", "Oriana is the Count's wife, and she came from the desert."));
         assert!(!k.leaks("who is oriana?", "My book has nothing on Oriana."));
         assert!(!k.leaks("Who is Una?", "**Una** is a singer in Clearfell, who fled Count Geonor's soldiers."));
-        for h in &BOOK.hidden { assert!(upto(0).leaks("What next?", &format!("Then comes {h}.")) && upto(0).leaks("", &format!("It was {h}’s own.")), "{h}"); }
+        // All but the few that the background cards say themselves at the start
+        let (start, told) = (upto(0), Said::new(&upto(0).book()));
+        let hidden: Vec<_> = BOOK.hidden.iter().filter(|h| !told.names(h)).collect();
+        assert!(BOOK.hidden.len() - hidden.len() < 8, "{:?}", BOOK.hidden.iter().filter(|h| told.names(h)).collect::<Vec<_>>());
+        for h in hidden { assert!(start.leaks("What next?", &format!("Then comes {h}.")) && start.leaks("", &format!("It was {h}’s own.")), "{h}"); }
         // However it is written
         for t in ["That was oriana.", "ORIANA did it.", "He met **Ori**ana there.", "They reached the Mastodon\nBadlands.", "Three Dreadnoughts came.", "Go to the Halani\n*Gates*.", "The Valley\u{a0}of the Titans lies there."] { assert!(k.leaks("", t), "{t}"); }
         assert!(k.leaks("Who is Oriana?", "My book has nothing on Oriana, the Count's wife."));

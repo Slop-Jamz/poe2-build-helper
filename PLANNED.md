@@ -72,7 +72,9 @@ Nothing in this plan names anything past Act 2, and nothing the program shows ma
 - [x] Split an area in two where it matters: what you learn on arriving, and what happens there, which opens once you move on to the next part of the story.
 - [x] Write one entry for each stage of a character, so an early answer doesn't hint at what becomes of them.
 - [x] Check every entry against the game's own lines. Done on 2026-12-30 by fact checkers who hadn't written them. They read all 227 entries, and more than half needed a fix. Most told something a little too early, and 15 were plainly wrong.
-- [ ] Find a second source for the details that have only one. They are listed in `dist/lore-one-source.md`, on your computer only. The second list there is for later, because it has spoilers.
+- [x] A second, fresh check of all 245 entries. The 25 that needed it were corrected on 2026-12-30.
+- [x] Open background from the first game at the start: 13 cards. The rest stay closed until the story reaches them.
+- [ ] Find a second source for the details that have only one. The wiki pages saved on 2026-12-30 gave one for 10 of 213, and most of the rest are things only one character says. They are listed in `dist/lore-one-source.md`, on your computer only. The second list there is for later, because it has spoilers.
 - [x] Acts 1 and 2 first, then Acts 3 to 6. Written on 2026-12-30: 138 cards for all six acts.
 - [ ] Try the cards while playing, and note below what reads badly or opens at the wrong time.
 - [ ] The very end of the story has no area of its own, so no card tells it yet.
@@ -191,13 +193,15 @@ Not built. This explains how it would work, so that you can change it first.
    o  Balbala leads foreign warriors into the Halani Gates
    |
    THE ETERNAL EMPIRE
-   o  The war in the Red Vale. The clans of Ogham win their freedom
+   o  The last battle against the Empire, in the Red Vale. The clans of Ogham win their freedom
    |
    TWENTY YEARS AGO
    o  Kitava is slain
    |
-   YOUR JOURNEY
+   BEFORE YOUR JOURNEY
    o  Count Geonor goes into the Grelwood at night
+   |
+   YOUR JOURNEY
    o  The hanging at Ogham
    o  Clearfell takes you in
 ```

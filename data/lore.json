@@ -501,7 +501,7 @@
       "G1_1"
      ],
      "about": "How the journey began",
-     "text": "Count Geonor sentenced six people to hang in Ogham, and spoke the sentence himself. The exile was one of them, but broke free and got away by the river. The other five were not so lucky."
+     "text": "Count Geonor sentenced a group of prisoners to hang in Ogham, and spoke the sentence himself. The exile was one of them, but broke free and got away by the river."
     }
    ]
   },
@@ -579,7 +579,7 @@
       "G2_1"
      ],
      "about": "The new home of Ogham's people",
-     "text": "Clearfell was only a logging site. Now it is what remains of Ogham. Renly has the strength, Finn has the wit, and Una keeps their spirits up with songs."
+     "text": "Clearfell was only a logging site. Now it is where Ogham's people begin again. Renly has the strength, Finn has the wit, and Una keeps their spirits up with songs."
     }
    ]
   },
@@ -685,7 +685,7 @@
       "G1_1"
      ],
      "about": "Ruler of Ogham",
-     "text": "The Count who sentenced the exile and five others to hang."
+     "text": "The Count who sentenced the exile to hang in Ogham, along with others, and spoke the sentence himself."
     },
     {
      "at": [
@@ -751,8 +751,8 @@
      "at": [
       "G4_11_1b"
      ],
-     "about": "Ally of the Twilight Order",
-     "text": "The Countess was more than a Count's wife. The Faridun had called her their queen, and she and the Twilight Order wanted the same thing. The Hooded One says that they should have known. Doryani fears that the Order will cause another Cataclysm."
+     "about": "She commands the Twilight Order",
+     "text": "The Countess was more than a Count's wife. The Faridun had called her their queen, and the Twilight Order took its orders from her. The Hooded One says that they should have known. Doryani fears that the Order will cause another Cataclysm."
     },
     {
      "at": [
@@ -763,7 +763,7 @@
     },
     {
      "at": [
-      "G6_town"
+      "G6_1"
      ],
      "about": "She let the Beast loose",
      "text": "When her son was killed, Oriana ordered the Beast released and joined herself to it. The Hooded One says that she is its master but not in control. It was done in haste, and her mind is broken by it."
@@ -790,7 +790,7 @@
       "G1_4"
      ],
      "about": "The old forest",
-     "text": "Una's songs say that the First Ones ran wild here, hunting and brawling, while the spirits of the forest looked on and were entertained. It was a haven once. Now a curse has twisted its paths. This is where Count Geonor took his men on the night it all began."
+     "text": "Una says that the First Ones ran wild here, hunting and brawling, while the spirits of the forest looked on and were entertained. It was a haven once. Now a curse has twisted its paths. This is where Count Geonor took his men on the night it all began."
     }
    ]
   },
@@ -958,6 +958,13 @@
    "stages": [
     {
      "at": [
+      "G1_1"
+     ],
+     "about": "The empire that once ruled Wraeclast",
+     "text": "A great empire, built by Azmeri from the mountains on what the Vaal had left behind. It conquered the Ezomytes and the Maraketh, raided the Karui, and took slaves from all three. It has been gone for about three hundred years."
+    },
+    {
+     "at": [
       "G1_5"
      ],
      "about": "The empire that ruled the Ezomytes",
@@ -1021,10 +1028,17 @@
    "stages": [
     {
      "at": [
+      "G1_1"
+     ],
+     "about": "The beast gods of the Ezomytes",
+     "text": "The old gods of the Ezomytes, in the shapes of beasts. Four are known as the First of the Deep, of the Night, of the Plains and of the Sky, each the ancestor of its own kinds of animal. The Greatwolf is one of the First Ones too."
+    },
+    {
+     "at": [
       "G1_4"
      ],
      "about": "What the Ezomytes revere",
-     "text": "Beings of the old forest, revered by the Ezomytes. The songs say they ran wild in the Grelwood, hunting and brawling. People still ask for their blessing, and Count Geonor hanged people in their name. The Greatwolf is counted among the old powers too."
+     "text": "Beings of the old forest, revered by the Ezomytes. Una says they ran wild in the Grelwood, hunting and brawling. People still ask for their blessing, and Count Geonor hanged people in their name. The Greatwolf is counted among the old powers too."
     }
    ]
   },
@@ -1103,7 +1117,7 @@
       "G4_11_1b"
      ],
      "about": "What the Beast grew from",
-     "text": "The first Beast grew from it as well. The Hooded One found it sealed in ancient ruins, with murals on the walls that showed how it was made and how it was destroyed. The Twilight Order used it to bring the Beast back into the world."
+     "text": "The first Beast grew from it as well. The Hooded One found it sealed in ancient ruins, with murals on the walls that showed how it was made and how it might be destroyed. The Twilight Order used it to bring the Beast back into the world."
     },
     {
      "at": [
@@ -1138,7 +1152,7 @@
     },
     {
      "at": [
-      "G6_town"
+      "G6_1"
      ],
      "about": "It has swallowed Oriath",
      "text": "When Lumerius fell, Oriana ordered the Beast released. The world around Oriath has been warped into its image. The Hooded One says that it reflects the desires of its master, and that behind every cataclysm it caused there was a human who meant to control it."
@@ -1178,7 +1192,7 @@
       "G1_11"
      ],
      "about": "A dead Count of Ogham",
-     "text": "A Count of Ogham from the days of the Eternal Empire, some three centuries ago. He did not know that he was dead until he found the graves of his wife and two sons. In his grief and rage he turned on the exile.",
+     "text": "A Count of Ogham from the days of the Eternal Empire, dead for centuries. He believed that his wife and two sons were still alive until he found their graves. In his grief and rage he turned on the exile.",
      "also": [
       "Lachlann of Endless Lament"
      ]
@@ -1376,6 +1390,13 @@
     "Maraketh"
    ],
    "stages": [
+    {
+     "at": [
+      "G1_1"
+     ],
+     "about": "The people of the desert",
+     "text": "A desert people who live in clans led by women called Sekhemas. The Eternal Empire took their grazing lands. Sekhema Deshret joined the Purity Rebellion on the promise of getting them back."
+    },
     {
      "at": [
       "G2_town"
@@ -1781,7 +1802,7 @@
      "at": [
       "G2_4_1"
      ],
-     "about": "The last djinn",
+     "about": "The spirit in Zarka's favorite tale",
      "text": "Zarka tells of a minor spirit said to dance in the ruins of Keth. In her tale it is the last of the djinn, and served the water. It was her favorite as a girl."
     }
    ]
@@ -1943,10 +1964,10 @@
    "stages": [
     {
      "at": [
-      "G1_5"
+      "G1_1"
      ],
      "about": "King of the Ezomytes in the war for freedom",
-     "text": "The Thane who led the Ezomytes against the Eternal Empire. He called on the First Ones for help, and the Greatwolf answered. The power won him his revenge, and then it took him. When he could no longer tell his own people from prey, he exiled himself to keep them safe."
+     "text": "The Thane who led the Ezomytes against the Eternal Empire. He called on the First Ones for help, and the Greatwolf answered. By his own account, the power won him his revenge, and then it took him. When he could no longer tell his own people from prey, he exiled himself to keep them safe."
     }
    ]
   },
@@ -1960,10 +1981,17 @@
    "stages": [
     {
      "at": [
+      "G1_1"
+     ],
+     "about": "The First One who answered",
+     "text": "One of the First Ones, the old beast gods of the Ezomytes. When Thane Rigwald called on them for help, it was the Greatwolf who answered. What he gave had to be paid for in blood."
+    },
+    {
+     "at": [
       "G1_4"
      ],
      "about": "One of the First Ones",
-     "text": "One of the First Ones, the old powers that the Ezomytes revere. People in Ogham still swear by him, and Count Geonor calls on him too."
+     "text": "One of the First Ones, the old powers that the Ezomytes revere. He answered when Rigwald called for help, and what he gave had to be paid for in blood. People in Ogham still swear by him, and Count Geonor calls on him too."
     },
     {
      "at": [
@@ -1984,10 +2012,17 @@
    "stages": [
     {
      "at": [
+      "G1_1"
+     ],
+     "about": "A rising against the Eternal Empire",
+     "text": "A rising against Emperor Chitus of the Eternal Empire, some three hundred years ago. High Templar Voll led it. Thane Rigwald brought him the Ezomytes, King Kaom the Karui, and Sekhema Deshret the Maraketh. Chitus was killed, and Voll took his crown."
+    },
+    {
+     "at": [
       "G1_5"
      ],
      "about": "A rising against the Eternal Empire",
-     "text": "A rising against the Eternal Empire, led by High Templar Voll. Thane Rigwald brought the Ezomytes of Ezomyr into it. Ogham's clans fought their own war against the Empire at home, and that one ended in the Red Vale."
+     "text": "A rising against the Eternal Empire some three hundred years ago, led by High Templar Voll, with Ezomytes, Karui and Maraketh on his side. Thane Rigwald brought in the Ezomytes of Ezomyr. Ogham's clans fought their own war against the Empire at home, and that one ended in the Red Vale."
     }
    ]
   },
@@ -1997,6 +2032,13 @@
    "kind": "person",
    "also": [],
    "stages": [
+    {
+     "at": [
+      "G1_1"
+     ],
+     "about": "A god who died twenty years ago",
+     "text": "The Karui god of hunger, slain by another exile about twenty years before this story begins."
+    },
     {
      "at": [
       "G1_town"
@@ -2025,6 +2067,13 @@
     "Azmeri"
    ],
    "stages": [
+    {
+     "at": [
+      "G1_1"
+     ],
+     "about": "People of the mountains",
+     "text": "An old people of the mountains. After the Vaal fell, many thousands of them came down from the heights and founded the Eternal Empire. Others stayed behind and kept the older ways."
+    },
     {
      "at": [
       "G1_11"
@@ -2090,10 +2139,17 @@
    "stages": [
     {
      "at": [
+      "G1_1"
+     ],
+     "about": "An empire of gems and sacrifice",
+     "text": "An empire that fell about two thousand years ago, and the mightiest of its time. The Vaal were the first known to use virtue gems, and they killed people to feed the power in them. A great disaster ended them, and only a few thousand lived through it."
+    },
+    {
+     "at": [
       "G3_1"
      ],
      "about": "An empire that mastered Corruption",
-     "text": "An empire of the distant past that mastered the use of Corruption. The Hooded One was asleep in those days, but he had known its land as a young god. He hopes that its ruins still hold secrets that can help against the Beast."
+     "text": "An empire of the distant past that mastered the use of Corruption. The Hooded One slept while they did, but he had known the Vaal as a young god. He hopes that their ruins still hold secrets that can help against the Beast."
     },
     {
      "at": [
@@ -2132,14 +2188,14 @@
       "G3_town"
      ],
      "about": "The end of the Vaal",
-     "text": "The disaster that destroyed the Vaal, about two thousand years ago. It flooded Utzaal and drowned most of the people in it."
+     "text": "The disaster that destroyed the Vaal, about two thousand years ago. Utzaal was flooded when it struck, and most of the people in it drowned."
     },
     {
      "at": [
       "G3_8"
      ],
      "about": "The end of the Vaal",
-     "text": "The disaster that destroyed the Vaal, about two thousand years ago. Its source was the Beast. It flooded Utzaal and drowned most of the people in it."
+     "text": "The disaster that destroyed the Vaal, about two thousand years ago. Its source was the Beast. When the end came, the nobles of Utzaal flooded their own city to spite looters, and most of the people in it drowned."
     },
     {
      "at": [
@@ -2168,7 +2224,7 @@
       "G3_1"
      ],
      "about": "A drowned city of the Vaal",
-     "text": "The last Vaal city left whole. The Cataclysm flooded it and killed most of its people, and Corruption has poisoned the water ever since. That is why nobody has been able to loot it."
+     "text": "The last Vaal city left whole. It was flooded during the Cataclysm, which killed most of its people, and Corruption has poisoned the water ever since. That is why nobody has been able to loot it."
     },
     {
      "at": [
@@ -2189,7 +2245,7 @@
       "G4_town"
      ],
      "about": "A grave of the Vaal",
-     "text": "Doryani gathered the greatest minds of his age in this city, without any moral limits. They sought immortality, and mastery of Corruption and of time. He came back to find it drowned and dead, and called it nothing but a grave."
+     "text": "Doryani gathered the greatest minds of his age in this city, without any moral limits. They sought immortality, an understanding of Corruption, and mastery of time. He came back to find it drowned and dead, and called it nothing but a grave."
     }
    ]
   },
@@ -2269,7 +2325,7 @@
       "G4_town"
      ],
      "about": "Guide to the jungle",
-     "text": "She was angry that the exile drained the lake, since its water kept her tribe safe from its enemies. She was angrier about Doryani. In her people's darkest tale he is the monster whose arrogance helped to crack the world."
+     "text": "She was angry that the exile drained the lake, since its water kept her tribe safe from its enemies. She was angry about Doryani too. In her people's darkest tale he is the monster whose arrogance helped to crack the world."
     }
    ]
   },
@@ -2288,7 +2344,7 @@
       "G3_2_1"
      ],
      "about": "Warring tribes of the jungle",
-     "text": "The Azak and the Orok have fought each other almost since the Vaal fell. Servi calls the Azak true monsters, who feed people to their war beasts. The Orok worship a snake with three heads, and nobody knows where their poison comes from."
+     "text": "The Azak and the Orok have fought each other almost since the Vaal fell. Servi calls the Azak true monsters, who feed people to their war beasts. The Orok worship a snake with three heads, and Servi has been looking for the source of their poison."
     }
    ]
   },
@@ -2410,7 +2466,7 @@
       "G3_2_2"
      ],
      "about": "What drove the machines of the Vaal",
-     "text": "Stones that hold human souls, which the Vaal used to power their constructs and canals. Jiquani's workshop sent out seventy-four shipments of them in three months, at Doryani's request, and he feared that it still would not be enough."
+     "text": "Stones that hold human souls, which the Vaal used to power their constructs and canals. Jiquani's notes count seventy-four shipments of them in three months, made at Doryani's request, and he feared that it still would not be enough."
     }
    ]
   },
@@ -2515,7 +2571,7 @@
       "G3_14"
      ],
      "about": "A door through time",
-     "text": "The device beneath the Ziggurat, built in secret for Doryani, so that the Vaal could escape into the future. It could only be opened by someone of Vaal blood on the far side. Oswald thinks that was a poor plan for people who feared that they would be wiped out."
+     "text": "The device inside the Ziggurat, built in secret for Doryani, so that the Vaal could escape into the future. It could only be opened by someone of Vaal blood on the far side. Oswald thinks that was a poor plan for people who feared that they would be wiped out."
     }
    ]
   },
@@ -2677,6 +2733,13 @@
    "stages": [
     {
      "at": [
+      "G1_1"
+     ],
+     "about": "Warriors of the islands",
+     "text": "Tribes of warriors from the islands, who prize strength and honor their ancestors. The Eternal Empire took many of them as slaves. Kaom united the tribes as their first king, and led them against the Empire in the Purity Rebellion."
+    },
+    {
+     "at": [
       "G4_town"
      ],
      "about": "A warrior people of the sea",
@@ -2716,6 +2779,13 @@
    "stages": [
     {
      "at": [
+      "G1_1"
+     ],
+     "about": "The Karui god of war",
+     "text": "The Karui god of war. He was slain about twenty years ago, by the same exile who brought down Kitava."
+    },
+    {
+     "at": [
       "G4_town"
      ],
      "about": "The Karui god of war",
@@ -2742,10 +2812,17 @@
    "stages": [
     {
      "at": [
+      "G1_1"
+     ],
+     "about": "Traders from across the sea",
+     "text": "A people from a distant land across the sea, who carve runes into their weapons and armor. They have no gods, but look to the stars. An expedition of theirs was lost on Wraeclast long ago. About twenty years ago their traders came back."
+    },
+    {
+     "at": [
       "G4_town"
      ],
      "about": "Traders from across the sea",
-     "text": "A people from distant Kalguur, on Wraeclast for only about twenty years. They live by trade, and their smiths put runes on armor and weapons. They are unwilling to talk about their homeland. Their King takes a great interest in Vaal artifacts, and nobody will say why."
+     "text": "A people from distant Kalguur. Those here now came only about twenty years ago, long after an expedition of their ancestors was lost. They live by trade, and their smiths put runes on armor and weapons. They are unwilling to talk about their homeland. Their King takes a great interest in Vaal artifacts, and nobody will say why."
     }
    ]
   },
@@ -2811,7 +2888,7 @@
       "G4_11_1b"
      ],
      "about": "He betrayed his crew",
-     "text": "Kanu had been going to Arastas often, and nobody made anything of it. The Twilight Order had won him over. He betrayed the crew there, and Tavakai killed him for it."
+     "text": "Kanu had been going to Arastas often, and Rhodri, the ship's cook, thought nothing of it. The Twilight Order had won him over. He betrayed the crew there, and Tavakai killed him for it."
     }
    ]
   },
@@ -2966,7 +3043,7 @@
       "G4_4_1"
      ],
      "about": "An old Karui with a big heart",
-     "text": "An elder of the Tukohama tribe. He took his canoe out alone, followed a vision of his dead wife into the fog and was wrecked. The exile rescued him, and he offers the blessing of his ancestors in thanks."
+     "text": "An elder of the Tukohama tribe. He took his canoe out alone, followed a vision of his dead love, Rakana, into the fog and was wrecked. The exile rescued him, and he offers the blessing of his ancestors in thanks."
     }
    ]
   },
@@ -3036,6 +3113,13 @@
     "the Mother of Death"
    ],
    "stages": [
+    {
+     "at": [
+      "G1_1"
+     ],
+     "about": "The Karui Mother of Death",
+     "text": "The goddess whom the Karui call the Mother of Death. She watches over the souls of their dead, and foresees what is to come. Their wise women read her prophecies."
+    },
     {
      "at": [
       "G4_4_1"
@@ -3167,7 +3251,7 @@
       "G5_14"
      ],
      "about": "They rule what is left of Oriath",
-     "text": "The Order began soon after Oriath was settled, and grew out of hatred for Innocence. He admits that they were right to doubt him, since he forced his way to godhood and punished those who would not conform. He still says that they must be stopped."
+     "text": "Innocence says that the Order began soon after Oriath was settled, and grew out of hatred for him. He admits that they were right to doubt him, since he forced his way to godhood and punished those who would not conform. He still says that they must be stopped."
     }
    ]
   },
@@ -3492,7 +3576,7 @@
       "G5_14"
      ],
      "about": "A school for saviours",
-     "text": "Nine children were raised here, so that one could be chosen as the Saviour. Lumerius was chosen, and the others were killed. Only Essie lived. The headmaster's notes show that he already knew most of them would never see Utopia."
+     "text": "Many children were raised here, and nine were picked, so that one could be chosen as the Saviour. Lumerius was chosen. Of the other eight, only Essie lived. The headmaster's notes show that he expected some of them never to see Utopia."
     }
    ]
   },
@@ -3598,5 +3682,5 @@
    ]
   }
  ],
- "later": "ZSBBYmFuZG9uZWQgUHJpc29uCmEgQWdnb3JhdAphIEFnbmFyCmUgQWxsIFRoYXQgUmVtYWlucwphIEFsdmEKYSBBbHZhIFZhbGFpCmEgQW1uYWFoCmUgQXBleCBvZiBGaWx0aAphIEFyYXN0YXMKYSBBcmFzdGFzLCBsYXRlcgphIEFyZHVyYQphIEFyZHVyYSBDYXJhdmFuCmEgQXNhbGEKYSBBc2FsYSdzIERyZWFtCmEgQXNpbmlhCmEgQXR6aXJpCmEgQXphawphIEF6YWsgQm9nCmEgQXphcmlhbgphIEF6bWVyaQphIEJhbGJhbGEKbSBCZWFzdAplIEJlYXN0J3MgbmlnaHRtYXJlCmUgQmVhc3QncyBuaWdodG1hcmVzCmUgQmxhY2sgQ2hhbWJlcnMKYSBCbGFja2phdwptIEJsaWdodAplIEJsaWdodGVkIENyeXB0CmUgQm9nIFdpdGNoCmUgQm9uZSBQaXRzCmUgQnVyaWVkIFNocmluZXMKYSBDYXB0YWluIEhhcnRsaW4KbSBDYXRhY2x5c20KYSBDZWNpbGlhCmEgQ2VkcnVzCmUgQ2VtZXRlcnkgb2YgdGhlIEV0ZXJuYWxzCmEgQ2hpbWVyYWwKYSBDaGltZXJhbCBXZXRsYW5kcwphIENoaW1lcmFscwptIENpc3Rlcm5zCmEgQ2xlYXJmZWxsCmEgQ2xlYXJmZWxsIEVuY2FtcG1lbnQKbSBDb2xvc3N1cwplIENvcnJ1cHRlZCBFeHBhbnNlCm0gQ29ycnVwdGlvbgphIENvdW50IEdlb25vcgptIENvdW50ZXNzCmEgQ291bnRlc3MgT3JpYW5hCm0gQ3JhZGxlCmUgQ3JhZGxlIG9mIHRoZSBOaW5lCm0gRGVjZWl2ZXIKYSBEZWx3eW4KZSBEZW4gb2YgUGxlYXN1cmUKYSBEZXNoYXIKbSBEZXZvdXJlcgptIERpdmluaXR5CmUgRG9tYWluIG9mIHRoZSBCZWFzdAphIERvbWludXMKZSBEb29tIG9mIHRoZSBEZXNlcnQKYSBEb3J5YW5pCmEgRG9yeWFuaSdzIERyZWFtCmEgRHJhdmVuCm0gRHJlYWRub3VnaHQKZSBEcm93bmVkIENpdHkKYSBFa2JhYgplIEVsCmEgRWx3eW5pYW4KbSBFbXBpcmUKYSBFc3NpZQplIEVzdGF0ZSBvZiB0aGUgSGlnaCBUZW1wbGFyCmUgRXRlcm5hbCBFbXBpcmUKZSBFdGVybmFsIFBhbnRoZW9uCmUgRXRlcm5hbCBQcmFldG9yCm0gRXRlcm5hbHMKbSBFeGNhdmF0aW9uCmEgRXllIG9mIEhpbmVrb3JhCmEgRXpvbXl0ZQphIEV6b215dGVzCmEgRmFsbCBvZiBPcmlhdGgKZSBGYWxsZW4gRXN0YXRlcwphIEZhcmlkdW4KYSBGaW5uCmUgRmlyc3QgT25lcwplIEZvcnNha2VuIFNvbgphIEZyZXlhCmEgRnJleWEgSGFydGxpbgphIEZyZXl0aG9ybgphIEdhcmRlbnMgb2YgQ2VjaWxpYQphIEdhcnVraGFuCm0gR2F0ZXdheQphIEdlb25vcgphIEdvZHNsYXllcgplIEdyYW5kIEFyZW5hCmUgR3JlYXQgV2FzdGluZwphIEdyZWF0d29sZgphIEdyZWx3b29kCmUgR3JpbSBUYW5nbGUKYSBIYWxhbmkgR2F0ZXMKZSBIYWxsb3dlZCBUb21icwplIEhhbGxzIG9mIHRoZSBEZWFkCmEgSGFydGxpbgplIEhlYXJ0IG9mIHRoZSBUcmliZQptIEhpZGVhd2F5CmUgSGlnaCBQcmllc3Qgb2YgdGhlIFN1bgphIEhpZ2ggVGVtcGxhciBEb21pbnVzCmEgSGluZWtvcmEKZSBIb29kZWQgT25lCm0gSG9ybgphIEhvcm4gb2YgdGhlIFZhc3RpcmkKZSBIdW50aW5nIEdyb3VuZHMKYSBJY2hsb3RsCmEgSWduYWdkdWsKZSBJbmZlc3RlZCBCYXJyZW5zCmUgSW5ub2NlbmNlCmUgSXJvbiBDb3VudAplIElzbGUgb2YgS2luCmUgSXNsZSBvZiBTaHJpa2VzCmEgSmFtYW5yYQphIEppcXVhbmkKYSBKaXF1YW5pJ3MgTWFjaGluYXJpdW0KYSBKaXF1YW5pJ3MgU2FuY3R1bQplIEpvdXJuZXkncyBFbmQKZSBKdW5nbGUgUnVpbnMKYSBLYWxndXVyCmEgS2FsZ3V1cmFuCmEgS2FsZ3V1cmFucwphIEthbWFzYQphIEthbnUKYSBLYXJ1aQphIEtlZGdlIEJheQphIEtldGgKYSBLZXR6dWxpCm0gS2luZm9sawplIEtpbmcgaW4gdGhlIE1pc3RzCmEgS2luZ3NtYXJjaAphIEtpdGF2YQphIExhY2hsYW5uCmEgTGFjaGxhbm4gb2YgRW5kbGVzcyBMYW1lbnQKYSBMYWlsdW1hCmEgTGVpdGlzCmUgTG9zdCBDaXR5CmEgTHVtZXJpdXMKYSBMdW1lcml1cyB0aGUgUHVyZQphIE1ha29ydQphIE1hbGFjaGFpCm0gTWFub3IKZSBNYW5vciBSYW1wYXJ0cwphIE1hcmFrZXRoCmUgTWFzdG9kb24gQmFkbGFuZHMKYSBNYXRpa2kKYSBNYXRsYW4gV2F0ZXJ3YXlzCmUgTWF1c29sZXVtIG9mIHRoZSBQcmFldG9yCmEgTWF3ZHVuCmEgTWF3ZHVuIE1pbmUKYSBNYXdkdW4gUXVhcnJ5Cm0gTWlsbGVyCmUgTW9sdGVuIFZhdWx0CmUgTW90aGVyIG9mIERlYXRoCmUgTXVkIEJ1cnJvdwphIE5hcHVhdHppCmEgTmFzaW1hCmEgTmF2YWxpCmUgTmVjcm9tYW5jZXIgb2YgV2VlcGluZyBCbGFjawphIE5lcm8KZSBOZXh1cyBvZiBOaWdodG1hcmUKYSBOZ2FrYW51CmEgTmdha2FudSwgbGF0ZXIKYSBOZ2FtYWthbnVpCm0gTmluZQplIE5vYmxlIFRlcnJhY2VzCmEgT2doYW0KYSBPZ2hhbSBGYXJtbGFuZHMKYSBPZ2hhbSBNYW5vcgphIE9naGFtIFZpbGxhZ2UKYSBPcmJhbGEKYSBPcmlhbmEKYSBPcmlhbmEncyBEcmVhbQphIE9yaWF0aAphIE9yaWF0aCBIYXJib3VyCmEgT3JvawphIE9zd2FsZAplIFBhdGggb2YgTW91cm5pbmcKYSBQYXVsaXVzCmUgUGVyZW5uaWFsIEtpbmcKZSBQbGF6YSBvZiBQYXRyb25zCmEgUG9udGlmZXgKZSBQcmFldG9yJ3MgQ29uc29ydAptIFByZWN1cnNvcgptIFByZWN1cnNvcnMKZSBQcm9jZXNzaW9uIEhhbGwKZSBQdXJpdHkgUmViZWxsaW9uCmEgUXVlZW4gQXR6aXJpCmUgUXVlZW4gb2YgRmlsdGgKYSBSYWZlCmUgUmVkIFZhbGUKYSBSZWQtZXllZCBOYXNpbWEKYSBSZW5seQphIFJpZ3dhbGQKYSBSaWd3YWxkLCB0aGUgV29sdmVuIEtpbmcKZSBSaXNlbiBLaW5nCmEgUmlzdQptIFJpdmVyYmFuawplIFJ1c3QgS2luZwplIFNhbmRzd2VwdCBNYXJzaAphIFNhcmVzaAptIFNlZWQKZSBTZWVkIG9mIENvcnJ1cHRpb24KYSBTZWtoZW1hCmEgU2VraGVtYSBBc2FsYQphIFNla2hlbWFzCmEgU2VydmkKYSBTaGFtYnJpbgplIFNocmlrZSBJc2xhbmQKZSBTaW4KZSBTaW5naW5nIENhdmVybnMKYSBTbHVtYm9ybgphIFNsdW1zIG9mIFRoZW9wb2xpcwplIFNvbGl0YXJ5IENvbmZpbmVtZW50CmUgU291bCBDb3JlCmUgU291bCBDb3JlcwphIFNwaXJlcyBvZiBEZXNoYXIKbSBTcGlyaXQKZSBTcXVhcmUgb2YgdGhlIFNhdmlvdXIKYSBUYXZha2FpCmEgVGF2YWthaSdzIERyZWFtCmEgVGVrYXJ1Cm0gVGVtcGxhcgptIFRlbXBsYXJzCmUgVGVtcGxlIG9mIENoYW9zCmEgVGVtcGxlIG9mIEtvcGVjCmEgVGhlb3BvbGlzCmUgVGl0YW4gR3JvdHRvCm0gVGl0YW5zCmUgVG9tYiBvZiB0aGUgQ29uc29ydAptIFRyYWl0b3IKZSBUcmFpdG9yJ3MgUGFzc2FnZQplIFRyZWUgb2YgU291bHMKZSBUcmlhbCBvZiB0aGUgQW5jZXN0b3JzCmEgVHJpYWwgb2YgdGhlIFNla2hlbWFzCmUgVHJpYWxzIG9mIHRoZSBBbmNlc3RvcnMKYSBUdWtvaGFtYQplIFR3aWxpZ2h0IE9yZGVyCmEgVW5hCm0gVW5kZXJjcm9mdAptIFV0b3BpYQphIFV0emFhbAphIFZhYWwKYSBWYWFsIENhdGFjbHlzbQphIFZhYWwgRW1waXJlCmUgVmFsbGV5IG9mIHRoZSBUaXRhbnMKYSBWYXN0aXJpCmEgVmFzdGlyaSBEZXNlcnQKYSBWYXN0aXJpIE91dHNraXJ0cwphIFZhc3RpcmkgUGxhaW5zCmUgVmVub20gQ3J5cHRzCmEgVmVyb25pY2EKYSBWaXBlciBOYXB1YXR6aQplIFZvbGNhbmljIFdhcnJlbnMKZSBXYXRlciBHb2RkZXNzCm0gV2F5Cm0gV2VhcG9uCmEgV2hha2FwYW51CmEgV2hha2FwYW51IElzbGFuZAplIFdvbHZlbiBLaW5nCmEgWWFtYQphIFphbG1hcmF0aAphIFphcmthCm0gWmlnZ3VyYXQKZSBaaWdndXJhdCBFbmNhbXBtZW50Ci0gYmxpZ2h0CmEgYmxvb2QgZmV2ZXIKLSBjYXJhdmFuCi0gZW5jYW1wbWVudAphIGdlbWxpbmdzCi0gZ29kZGVzcyBvZiB3YXRlcgotIGhhbmdpbmcKLSBoYW5naW5nIGF0IE9naGFtCi0ga2luZm9sawotIG1hZCBDb3VudAotIG1hbm9yCi0gbWFzdG9kb24KYSBtYXN0b2RvbnMKLSBtaWxsZXIKLSBtb3RoZXIgb2YgSW5ub2NlbmNlIGFuZCBTaW4KLSBzaWNrbmVzcwotIHdhdGVyIGdvZGRlc3MKQSBBbmdlCkEgQXVyaWEKQSBBdXJvcmEKQSBBdXN0ZXJ1cwpBIEF3YWtlbmVyCkEgQmVuZWRpY3R1cwpBIEJyYW5vYwpBIEJyYXN0aW51cwpBIENoYXl1bGEKTSBDaGllZnRhaW4KQSBDaGl0dXMKTSBDeWNsb3BzCkEgRGFubmlnCk0gRGVhdGhsb3JkCkEgRGlhbW9yYQpBIEVhbW9uCk0gRWRpY3QKQSBFbnNocmluZWQKQSBFem9teXIKTSBGYW5nCkEgRm9yZ2VtYXN0ZXIKQSBHaWFudHMKQSBIYWxhbmkKQSBIb2x0ZW4KQSBJa3RhYgpBIEthb20KQSBLZWRnZQpBIEtpcmFjCkEgS29wZWMKQSBLcnV0b2cKQSBMZW9uYQpBIExvcmFuZGlzCkEgTWFjaGluYXJpdW0KQSBNYXRsYW4KQSBNZWt0dWwKQSBOZ2FrdXJhbWFrb2kKQSBOZ2FtYWh1CkEgT2R5ZwpBIE9tbmlwaG9iaWEKQSBPcmlhdGhhbnMKQSBPdXRjYXN0cwpBIFBhbHN0ZXJvbgpBIFBoYW5vcwpNIFBpZXR5CkEgUHJvZGlnaXVtCkEgUmFraWF0YQpBIFJvb3RkcmVkZ2UKQSBSdW1vcgpBIFNhbmd1YXIKTSBTYXZpb3VyCkEgU2Vhcm90Ck0gU2hyaWtlCkEgU2ljYXJpdXMKQSBTaWx2ZXJmaXN0Ck0gU2lyZW4KQSBTaXJvCkEgU2lydXMKQSBUYXNhbGlvCkEgVGF3aG9hCk0gVGhhdW1hdHVyZ2UKQSBUaHJheApBIFRvcnZpYW4KQSBUcmFydGh1cwpBIFR1amVuCk0gVHdpbGlnaHQKQSBVcnNlYQpBIFZhbGFpCkEgVmFyYXNodGEKQSBWYXJyaWMKTSBWaXBlcgpBIFZvbGwKQSBXYXJyaW5nCkEgWHljbHVjaWFuCkEgWXVyaWFuCkEgWmljb2F0bA=="
+ "later": "ZSBBYmFuZG9uZWQgUHJpc29uCmEgQWdnb3JhdAphIEFnbmFyCmUgQWxsIFRoYXQgUmVtYWlucwphIEFsdmEKYSBBbHZhIFZhbGFpCmEgQW1uYWFoCmUgQXBleCBvZiBGaWx0aAphIEFyYXN0YXMKYSBBcmFzdGFzLCBsYXRlcgphIEFyZHVyYQphIEFyZHVyYSBDYXJhdmFuCmEgQXNhbGEKYSBBc2FsYSdzIERyZWFtCmEgQXNpbmlhCmEgQXR6aXJpCmEgQXphawphIEF6YWsgQm9nCmEgQXphcmlhbgphIEF6bWVyaQphIEJhbGJhbGEKbSBCZWFzdAplIEJlYXN0J3MgbmlnaHRtYXJlCmUgQmVhc3QncyBuaWdodG1hcmVzCmUgQmxhY2sgQ2hhbWJlcnMKYSBCbGFja2phdwptIEJsaWdodAplIEJsaWdodGVkIENyeXB0CmUgQm9nIFdpdGNoCmUgQm9uZSBQaXRzCmUgQnVyaWVkIFNocmluZXMKYSBDYXB0YWluIEhhcnRsaW4KbSBDYXRhY2x5c20KYSBDZWNpbGlhCmEgQ2VkcnVzCmUgQ2VtZXRlcnkgb2YgdGhlIEV0ZXJuYWxzCmEgQ2hpbWVyYWwKYSBDaGltZXJhbCBXZXRsYW5kcwphIENoaW1lcmFscwptIENpc3Rlcm5zCmEgQ2xlYXJmZWxsCmEgQ2xlYXJmZWxsIEVuY2FtcG1lbnQKbSBDb2xvc3N1cwplIENvcnJ1cHRlZCBFeHBhbnNlCm0gQ29ycnVwdGlvbgphIENvdW50IEdlb25vcgptIENvdW50ZXNzCmEgQ291bnRlc3MgT3JpYW5hCm0gQ3JhZGxlCmUgQ3JhZGxlIG9mIHRoZSBOaW5lCm0gRGVjZWl2ZXIKYSBEZWx3eW4KZSBEZW4gb2YgUGxlYXN1cmUKYSBEZXNoYXIKbSBEZXZvdXJlcgptIERpdmluaXR5CmUgRG9tYWluIG9mIHRoZSBCZWFzdAphIERvbWludXMKZSBEb29tIG9mIHRoZSBEZXNlcnQKYSBEb3J5YW5pCmEgRG9yeWFuaSdzIERyZWFtCmEgRHJhdmVuCm0gRHJlYWRub3VnaHQKZSBEcm93bmVkIENpdHkKYSBFa2JhYgplIEVsCmEgRWx3eW5pYW4KbSBFbXBpcmUKYSBFc3NpZQplIEVzdGF0ZSBvZiB0aGUgSGlnaCBUZW1wbGFyCmUgRXRlcm5hbCBFbXBpcmUKZSBFdGVybmFsIFBhbnRoZW9uCmUgRXRlcm5hbCBQcmFldG9yCm0gRXRlcm5hbHMKbSBFeGNhdmF0aW9uCmEgRXllIG9mIEhpbmVrb3JhCmEgRXpvbXl0ZQphIEV6b215dGVzCmEgRmFsbCBvZiBPcmlhdGgKZSBGYWxsZW4gRXN0YXRlcwphIEZhcmlkdW4KYSBGaW5uCmUgRmlyc3QgT25lcwplIEZvcnNha2VuIFNvbgphIEZyZXlhCmEgRnJleWEgSGFydGxpbgphIEZyZXl0aG9ybgphIEdhcmRlbnMgb2YgQ2VjaWxpYQphIEdhcnVraGFuCm0gR2F0ZXdheQphIEdlb25vcgphIEdvZHNsYXllcgplIEdyYW5kIEFyZW5hCmUgR3JlYXQgV2FzdGluZwphIEdyZWF0d29sZgphIEdyZWx3b29kCmUgR3JpbSBUYW5nbGUKYSBIYWxhbmkgR2F0ZXMKZSBIYWxsb3dlZCBUb21icwplIEhhbGxzIG9mIHRoZSBEZWFkCmEgSGFydGxpbgplIEhlYXJ0IG9mIHRoZSBUcmliZQptIEhpZGVhd2F5CmUgSGlnaCBQcmllc3Qgb2YgdGhlIFN1bgphIEhpZ2ggVGVtcGxhciBEb21pbnVzCmEgSGluZWtvcmEKZSBIb29kZWQgT25lCm0gSG9ybgphIEhvcm4gb2YgdGhlIFZhc3RpcmkKZSBIdW50aW5nIEdyb3VuZHMKYSBJY2hsb3RsCmEgSWduYWdkdWsKZSBJbmZlc3RlZCBCYXJyZW5zCmUgSW5ub2NlbmNlCmUgSXJvbiBDb3VudAplIElzbGUgb2YgS2luCmUgSXNsZSBvZiBTaHJpa2VzCmEgSmFtYW5yYQphIEppcXVhbmkKYSBKaXF1YW5pJ3MgTWFjaGluYXJpdW0KYSBKaXF1YW5pJ3MgU2FuY3R1bQplIEpvdXJuZXkncyBFbmQKZSBKdW5nbGUgUnVpbnMKYSBLYWxndXVyCmEgS2FsZ3V1cmFuCmEgS2FsZ3V1cmFucwphIEthbWFzYQphIEthbnUKYSBLYXJ1aQphIEtlZGdlIEJheQphIEtldGgKYSBLZXR6dWxpCm0gS2luZm9sawplIEtpbmcgaW4gdGhlIE1pc3RzCmEgS2luZ3NtYXJjaAphIEtpdGF2YQphIExhY2hsYW5uCmEgTGFjaGxhbm4gb2YgRW5kbGVzcyBMYW1lbnQKYSBMYWlsdW1hCmEgTGVpdGlzCmUgTG9zdCBDaXR5CmEgTHVtZXJpdXMKYSBMdW1lcml1cyB0aGUgUHVyZQphIE1ha29ydQphIE1hbGFjaGFpCm0gTWFub3IKZSBNYW5vciBSYW1wYXJ0cwphIE1hcmFrZXRoCmUgTWFzdG9kb24gQmFkbGFuZHMKYSBNYXRpa2kKYSBNYXRsYW4gV2F0ZXJ3YXlzCmUgTWF1c29sZXVtIG9mIHRoZSBQcmFldG9yCmEgTWF3ZHVuCmEgTWF3ZHVuIE1pbmUKYSBNYXdkdW4gUXVhcnJ5Cm0gTWlsbGVyCmUgTW9sdGVuIFZhdWx0CmUgTW90aGVyIG9mIERlYXRoCmUgTXVkIEJ1cnJvdwphIE5hcHVhdHppCmEgTmFzaW1hCmEgTmF2YWxpCmUgTmVjcm9tYW5jZXIgb2YgV2VlcGluZyBCbGFjawphIE5lcm8KZSBOZXh1cyBvZiBOaWdodG1hcmUKYSBOZ2FrYW51CmEgTmdha2FudSwgbGF0ZXIKYSBOZ2FtYWthbnVpCm0gTmluZQplIE5vYmxlIFRlcnJhY2VzCmEgT2doYW0KYSBPZ2hhbSBGYXJtbGFuZHMKYSBPZ2hhbSBNYW5vcgphIE9naGFtIFZpbGxhZ2UKYSBPcmJhbGEKYSBPcmlhbmEKYSBPcmlhbmEncyBEcmVhbQphIE9yaWF0aAphIE9yaWF0aCBIYXJib3VyCmEgT3JvawphIE9zd2FsZAplIFBhdGggb2YgTW91cm5pbmcKYSBQYXVsaXVzCmUgUGVyZW5uaWFsIEtpbmcKZSBQbGF6YSBvZiBQYXRyb25zCmEgUG9udGlmZXgKZSBQcmFldG9yJ3MgQ29uc29ydAptIFByZWN1cnNvcgptIFByZWN1cnNvcnMKZSBQcm9jZXNzaW9uIEhhbGwKZSBQdXJpdHkgUmViZWxsaW9uCmEgUXVlZW4gQXR6aXJpCmUgUXVlZW4gb2YgRmlsdGgKYSBSYWZlCmUgUmVkIFZhbGUKYSBSZWQtZXllZCBOYXNpbWEKYSBSZW5seQphIFJpZ3dhbGQKYSBSaWd3YWxkLCB0aGUgV29sdmVuIEtpbmcKZSBSaXNlbiBLaW5nCmEgUmlzdQptIFJpdmVyYmFuawplIFJ1c3QgS2luZwplIFNhbmRzd2VwdCBNYXJzaAphIFNhcmVzaAptIFNlZWQKZSBTZWVkIG9mIENvcnJ1cHRpb24KYSBTZWtoZW1hCmEgU2VraGVtYSBBc2FsYQphIFNla2hlbWFzCmEgU2VydmkKYSBTaGFtYnJpbgplIFNocmlrZSBJc2xhbmQKZSBTaW4KZSBTaW5naW5nIENhdmVybnMKYSBTbHVtYm9ybgphIFNsdW1zIG9mIFRoZW9wb2xpcwplIFNvbGl0YXJ5IENvbmZpbmVtZW50CmUgU291bCBDb3JlCmUgU291bCBDb3JlcwphIFNwaXJlcyBvZiBEZXNoYXIKbSBTcGlyaXQKZSBTcXVhcmUgb2YgdGhlIFNhdmlvdXIKYSBUYXZha2FpCmEgVGF2YWthaSdzIERyZWFtCmEgVGVrYXJ1Cm0gVGVtcGxhcgptIFRlbXBsYXJzCmUgVGVtcGxlIG9mIENoYW9zCmEgVGVtcGxlIG9mIEtvcGVjCmEgVGhlb3BvbGlzCmUgVGl0YW4gR3JvdHRvCm0gVGl0YW5zCmUgVG9tYiBvZiB0aGUgQ29uc29ydAptIFRyYWl0b3IKZSBUcmFpdG9yJ3MgUGFzc2FnZQplIFRyZWUgb2YgU291bHMKZSBUcmlhbCBvZiB0aGUgQW5jZXN0b3JzCmEgVHJpYWwgb2YgdGhlIFNla2hlbWFzCmUgVHJpYWxzIG9mIHRoZSBBbmNlc3RvcnMKYSBUdWtvaGFtYQplIFR3aWxpZ2h0IE9yZGVyCmEgVW5hCm0gVW5kZXJjcm9mdAptIFV0b3BpYQphIFV0emFhbAphIFZhYWwKYSBWYWFsIENhdGFjbHlzbQphIFZhYWwgRW1waXJlCmUgVmFsbGV5IG9mIHRoZSBUaXRhbnMKYSBWYXN0aXJpCmEgVmFzdGlyaSBEZXNlcnQKYSBWYXN0aXJpIE91dHNraXJ0cwphIFZhc3RpcmkgUGxhaW5zCmUgVmVub20gQ3J5cHRzCmEgVmVyb25pY2EKYSBWaXBlciBOYXB1YXR6aQplIFZvbGNhbmljIFdhcnJlbnMKZSBXYXRlciBHb2RkZXNzCm0gV2F5Cm0gV2VhcG9uCmEgV2hha2FwYW51CmEgV2hha2FwYW51IElzbGFuZAplIFdvbHZlbiBLaW5nCmEgWWFtYQphIFphbG1hcmF0aAphIFphcmthCm0gWmlnZ3VyYXQKZSBaaWdndXJhdCBFbmNhbXBtZW50Ci0gYmxpZ2h0CmEgYmxvb2QgZmV2ZXIKLSBjYXJhdmFuCi0gZW5jYW1wbWVudAphIGdlbWxpbmdzCi0gZ29kZGVzcyBvZiB3YXRlcgotIGhhbmdpbmcKLSBoYW5naW5nIGF0IE9naGFtCi0ga2luZm9sawotIG1hZCBDb3VudAotIG1hbm9yCi0gbWFzdG9kb24KYSBtYXN0b2RvbnMKLSBtaWxsZXIKLSBtb3RoZXIgb2YgSW5ub2NlbmNlIGFuZCBTaW4KLSBzaWNrbmVzcwotIHdhdGVyIGdvZGRlc3MKQSBBbmdlCkEgQXVyaWEKQSBBdXJvcmEKQSBBdXN0ZXJ1cwpBIEF3YWtlbmVyCkEgQmVuZWRpY3R1cwpBIEJyYW5vYwpBIEJyYXN0aW51cwpBIENoYXl1bGEKTSBDaGllZnRhaW4KQSBDaGl0dXMKTSBDeWNsb3BzCkEgRGFubmlnCk0gRGVhdGhsb3JkCkEgRGVzaHJldApBIERpYW1vcmEKQSBFYW1vbgpNIEVkaWN0CkEgRW1wZXJvcgpBIEVuc2hyaW5lZApBIEV6b215cgpNIEZhbmcKQSBGb3JnZW1hc3RlcgpBIEdpYW50cwpBIEhhbGFuaQpBIEhvbHRlbgpBIElrdGFiCkEgS2FvbQpBIEtlZGdlCkEgS2lyYWMKQSBLb3BlYwpBIEtydXRvZwpBIExlb25hCkEgTG9yYW5kaXMKQSBNYWNoaW5hcml1bQpBIE1hdGxhbgpBIE1la3R1bApBIE5nYWt1cmFtYWtvaQpBIE5nYW1haHUKQSBPZHlnCkEgT21uaXBob2JpYQpBIE9yaWF0aGFucwpBIE91dGNhc3RzCkEgUGFsc3Rlcm9uCkEgUGhhbm9zCk0gUGlldHkKQSBQcm9kaWdpdW0KQSBSYWthbmEKQSBSYWtpYXRhCkEgUmhvZHJpCkEgUm9vdGRyZWRnZQpBIFJ1bW9yCkEgU2FuZ3VhcgpNIFNhdmlvdXIKQSBTZWFyb3QKTSBTaHJpa2UKQSBTaWNhcml1cwpBIFNpbHZlcmZpc3QKTSBTaXJlbgpBIFNpcm8KQSBTaXJ1cwpBIFRhc2FsaW8KQSBUYXdob2EKTSBUaGF1bWF0dXJnZQpBIFRocmF4CkEgVG9ydmlhbgpBIFRyYXJ0aHVzCkEgVHVqZW4KTSBUd2lsaWdodApBIFVyc2VhCkEgVmFsYWkKQSBWYXJhc2h0YQpBIFZhcnJpYwpNIFZpcGVyCkEgVm9sbApBIFdhcnJpbmcKQSBYeWNsdWNpYW4KQSBZdXJpYW4KQSBaaWNvYXRs"
 }
