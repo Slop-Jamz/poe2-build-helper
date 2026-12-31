@@ -268,26 +268,31 @@ Not built. This explains how it would work, so that you can change it first.
 
 ## 11. A journal for each character
 
-Not built. Asked for on 2026-12-31: choose which character you are playing, so that the lore follows that character.
+Being built one step at a time, with a question before each. Asked for on 2026-12-31: choose which character you are playing, so that the lore follows that character.
 
-**Changed by the merge on 2026-12-31.** Version 0.5.0 already has the menu, beside the title, with adding, naming and removing a character. Each has its own chat, link, notes and build. The journal and the loremaster don't follow it yet, so this plan should use that menu and not add a second one.
+**Changed by the merge on 2026-12-31.** Version 0.5.0 already has the menu, beside the title, with adding, naming and removing a character. Each has its own chat, link, notes and build. The lore uses that menu instead of a second one.
 
-**What you see.** A small menu above the Lore tab's pages with the name of the character you are playing, such as "Witch" or "Second run". Pick another and the journal and the loremaster change to that character at once.
+**Steps**
+1. [x] Separate journal, card notes, unlimited mode and loremaster chat for each character. Built and tested on 2026-12-31.
+2. [ ] "Reset lore" skips the parts of the log that another character played.
+3. [ ] Noticing a new character, and asking.
+
+**What you see.** The menu beside the title. Pick another character and the journal and the loremaster change to that character at once.
 
 **Choosing a character**
-- [ ] The menu lists your characters, with the furthest area of each. The last one you picked is still picked when the app starts again.
-- [ ] "New character" in the menu asks for a name and starts at The Riverbank, with everything after it locked.
-- [ ] Rename a character, or remove one. Removing asks first, and the last one can't be removed.
-- [ ] What you have now becomes your first character, with nothing lost.
+- [x] The menu lists your characters. Point at one to see its furthest area. The last one you picked is still picked when the app starts again.
+- [x] "New character" in the menu starts at The Riverbank, with everything after it locked.
+- [x] Rename a character, or remove one. Removing asks first, and the last one can't be removed. A removed one only leaves the list: its journal, notes and chat stay on this computer. Decided on 2026-12-31.
+- [x] What you have now becomes your first character, with nothing lost.
 
 **Following the character**
-- [ ] Areas you enter count only for the character that is picked.
-- [ ] Each character has its own progress, red dots and loremaster chat, so he can't tell a new character what an old one saw.
-- [ ] The app reads the game's log on from where it was. A new character never takes in areas from the older part.
-- [ ] Each character has its own notes on cards. A new character starts with none, and the notes you have now stay with your first character. Decided on 2026-12-31.
-- [ ] Unlimited mode belongs to the picked character only. A new character starts with it off. Decided on 2026-12-31.
-- [ ] "Reset lore" still leaves the notes alone. Removing a character removes its notes too, and the question before it says so.
-- [ ] "Reset lore" clears only the character that is picked. It must not read the whole log again for one that started later, or the old character's areas would come back. It reads from where that character began.
+- [x] Areas you enter count only for the character that is picked.
+- [x] Each character has its own progress, red dots and loremaster chat, so he can't tell a new character what an old one saw.
+- [x] The app reads the game's log on from where it was. A new character never takes in areas from the older part.
+- [x] Each character has its own notes on cards. A new character starts with none, and the notes you have now stay with your first character. Decided on 2026-12-31.
+- [x] Unlimited mode belongs to the picked character only. A new character starts with it off. Decided on 2026-12-31.
+- [x] "Reset lore" still leaves the notes alone.
+- [ ] "Reset lore" clears only the character that is picked. It must not read the whole log again for one that started later, or the old character's areas would come back. It reads from where that character began. Done, but it still takes in what another character did after that: step 2.
 
 **Noticing a new character**
 - [ ] The log shows The Riverbank as a level 1 area when a character starts. The app then asks: "New character? Start a fresh journal, or keep this one." It never switches by itself.
@@ -297,6 +302,6 @@ Not built. Asked for on 2026-12-31: choose which character you are playing, so t
 **What it can't do.** Tell when you go back to an older character. The lines about areas don't name the character. Names appear when someone levels up, but that seems to include other players. So you pick the character in the menu when you switch. If you forget, the areas go to the one that is picked, and setting "You are in" back in Setup closes them again.
 
 **Tests**
-- [ ] Two characters in a test copy: areas, chat, notes and red dots stay apart, also after a restart.
+- [x] Two characters in a test copy: areas, chat, notes and red dots stay apart, also after a restart.
 - [ ] A new character with an old log opens only what comes after its start, also after a reset.
-- [ ] Progress saved by today's version opens as the first character, unchanged.
+- [x] Progress saved by today's version opens as the first character, unchanged.

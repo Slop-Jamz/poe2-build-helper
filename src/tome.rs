@@ -67,9 +67,16 @@ pub struct Lore {
 }
 
 impl Lore {
-    pub fn new(ctx: &egui::Context) -> Lore {
-        let known = Known::load();
-        let mut l = Lore { first: known.seen.is_empty(), known, watch: None, page: Page::Master, chat: Chat::load(&LOREMASTER, 0), draft: String::new(), running: None, retried: false, quill: None, to_end: true, shown: Default::default(), md: CommonMarkCache::default(), cards: vec![], kind: None, search: String::new(), notes: Notes::load(), entry: None, further: false, resetting: false, rereading: false, opening: false, find: false, looked: std::time::Instant::now() };
+    pub fn new(ctx: &egui::Context, who: u32) -> Lore { Lore::of(ctx, Known::load(who)) }
+
+    /// How far one of the characters is, for the list.
+    pub fn place_of(&self, who: u32) -> String { (if who == self.known.who { self.known.furthest() } else { Known::place_of(who) }).map_or("Not started".into(), place) }
+
+    pub fn busy(&self) -> bool { self.running.is_some() }
+
+    fn of(ctx: &egui::Context, known: Known) -> Lore {
+        let who = known.who;
+        let mut l = Lore { first: known.seen.is_empty(), known, watch: None, page: Page::Master, chat: Chat::load(&LOREMASTER, who), draft: String::new(), running: None, retried: false, quill: None, to_end: true, shown: Default::default(), md: CommonMarkCache::default(), cards: vec![], kind: None, search: String::new(), notes: Notes::load(who), entry: None, further: false, resetting: false, rereading: false, opening: false, find: false, looked: std::time::Instant::now() };
         // Without the progress that belongs to it, a chat may know too much
         if l.known.seen.is_empty() && !l.known.unlimited { l.forget(); }
         l.follow(ctx);
@@ -107,6 +114,19 @@ impl Lore {
 fn stamp(ui: &mut Ui, text: &str) -> egui::Response { ui.add(egui::Button::new(RichText::new(text).color(skin::INK)).corner_radius(1)) }
 
 impl App {
+    /// The lore changes to the character now in use.
+    pub fn arrive_lore(&mut self) {
+        let who = self.s.who.id;
+        if who == self.lore.known.who { return; }
+        let next = self.lore.known.hand_over(who);
+        // The log's reader still has the old character's news, which has just been read here
+        self.lore.watch = None;
+        if self.lore.first { self.lore.known.fresh.clear(); }
+        self.keep_lore();
+        self.lore = Lore { page: self.lore.page, ..Lore::of(&self.ctx, next) };
+        self.keep_lore();
+    }
+
     /// Takes in what Claude and the game's log have said since the last frame.
     pub fn hear_lore(&mut self) {
         // The log may turn up later, as when the game starts
@@ -155,7 +175,7 @@ impl App {
                         }
                     }
                     self.lore.retried = false;
-                    if let Err(e) = self.lore.chat.save(&LOREMASTER, 0) { self.fail(e); }
+                    if let Err(e) = self.lore.chat.save(&LOREMASTER, self.lore.known.who) { self.fail(e); }
                 }
                 // Nothing of an answer is shown until all of it has been checked
                 _ => {}
@@ -251,7 +271,7 @@ impl App {
                 } else { send |= ui.act("Send").clicked(); }
                 if ui.act_if(!busy && !self.lore.chat.messages.is_empty(), "New chat").clicked() {
                     self.lore.forget();
-                    if let Err(e) = self.lore.chat.save(&LOREMASTER, 0) { self.fail(e); }
+                    if let Err(e) = self.lore.chat.save(&LOREMASTER, self.lore.known.who) { self.fail(e); }
                 }
             });
             if send { let t = self.lore.draft.clone(); self.ask_lore(&t); }
@@ -473,7 +493,7 @@ impl App {
             if self.lore.known.seen.is_empty() && !self.lore.known.log { self.lore.known.set(0); }
             self.lore.forget();
             self.lore.cards.clear();
-            if let Err(e) = self.lore.chat.save(&LOREMASTER, 0) { self.fail(e); }
+            if let Err(e) = self.lore.chat.save(&LOREMASTER, self.lore.known.who) { self.fail(e); }
             self.say("Unlimited mode is off. Only what you have discovered is open, and the loremaster starts a new chat.");
         }
         self.lore.hook();
@@ -503,7 +523,7 @@ impl App {
                 self.lore.known.back(i);
                 self.lore.forget();
                 self.lore.cards.clear();
-                if let Err(e) = self.lore.chat.save(&LOREMASTER, 0) { self.fail(e); }
+                if let Err(e) = self.lore.chat.save(&LOREMASTER, self.lore.known.who) { self.fail(e); }
                 self.say("Set back. The loremaster starts a new chat, so he can't remember what came after.");
             }
             self.lore.hook();
@@ -536,7 +556,7 @@ impl App {
         if self.lore.watch.is_none() { self.lore.known.set(0); } else { self.lore.rereading = true; self.say("Lore was reset. Reading the game's log…"); }
         self.lore.hook();
         self.keep_lore();
-        if let Err(e) = self.lore.chat.save(&LOREMASTER, 0) { self.fail(e); }
+        if let Err(e) = self.lore.chat.save(&LOREMASTER, self.lore.known.who) { self.fail(e); }
     }
 }
 

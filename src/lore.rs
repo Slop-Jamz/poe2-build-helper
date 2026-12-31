@@ -58,10 +58,13 @@ pub struct Card { pub id: String, pub name: String, pub kind: Kind, also: Vec<St
 #[derive(Deserialize)]
 pub struct Stage { at: Vec<String>, pub about: String, pub text: String, #[serde(default)] also: Vec<String> }
 
-/// How far the player has come, in lore.json in the settings folder.
+/// How far a character has come, in lore.json in the settings folder, or lore-2.json for the second that was added.
 #[derive(Serialize, Deserialize, Default, Clone)]
 #[serde(default)]
 pub struct Known {
+    /// Whose it is, as in settings::Character.
+    #[serde(skip)]
+    pub who: u32,
     /// Every area of the story the player has entered, by its code.
     pub seen: BTreeSet<String>,
     /// Whether the game's log may be read, and whether the player has chosen yet.
@@ -74,31 +77,35 @@ pub struct Known {
     /// How much of the log has been read, and how that log began. Another beginning means that it was cleared.
     at: u64,
     head: String,
+    /// Where the log was when this character was added. What is before that belongs to others.
+    from: u64,
+    from_head: String,
     /// Cards that have opened or grown and not been looked at.
     pub fresh: BTreeSet<String>,
 }
 
-/// What the player wrote on the cards, by card, in lore-notes.json. It is apart from their progress, so a reset leaves
+/// What the player wrote on the cards for one character, by card, in lore-notes.json. It is apart from their progress, so a reset leaves
 /// it alone, and Claude is never sent any of it.
 #[derive(Default)]
 pub struct Notes {
+    who: u32,
     all: BTreeMap<String, String>,
     /// The cards whose notes aren't in the file yet.
     unsaved: BTreeSet<String>,
 }
 
 impl Notes {
-    const FILE: &str = "lore-notes.json";
-    fn saved() -> BTreeMap<String, String> { settings::open(Self::FILE, |t| serde_json::from_slice(t).ok()).unwrap_or_default() }
-    pub fn load() -> Notes { Notes { all: Self::saved(), unsaved: Default::default() } }
+    fn file(who: u32) -> String { settings::file("lore-notes", who) }
+    fn saved(who: u32) -> BTreeMap<String, String> { settings::open(&Self::file(who), |t| serde_json::from_slice(t).ok()).unwrap_or_default() }
+    pub fn load(who: u32) -> Notes { Notes { who, all: Self::saved(who), unsaved: Default::default() } }
     pub fn of(&self, card: &str) -> &str { self.all.get(card).map_or("", String::as_str) }
     pub fn write(&mut self, card: &str, text: String) -> Result<(), String> {
         if text.trim().is_empty() { self.all.remove(card); } else { self.all.insert(card.into(), text); }
         self.unsaved.insert(card.into());
         // Only what was changed here goes into the file, in case a second window of this program wrote in it too
-        let mut file = Self::saved();
+        let mut file = Self::saved(self.who);
         for c in &self.unsaved { match self.all.get(c) { Some(t) => { file.insert(c.clone(), t.clone()); } None => { file.remove(c); } } }
-        settings::write(Self::FILE, &serde_json::to_vec_pretty(&file).unwrap_or_default()).map_err(|e| format!("Couldn't save your note: {e}"))?;
+        settings::write(&Self::file(self.who), &serde_json::to_vec_pretty(&file).unwrap_or_default()).map_err(|e| format!("Couldn't save your note: {e}"))?;
         self.unsaved.clear();
         Ok(())
     }
@@ -117,13 +124,37 @@ fn whole(code: String) -> String {
 fn act(code: &str) -> Option<u32> { code.strip_prefix('G')?.split_once('_')?.0.parse().ok() }
 
 impl Known {
-    pub fn load() -> Known {
-        let mut k: Known = settings::open("lore.json", |t| serde_json::from_slice(t).ok()).unwrap_or_default();
+    fn saved(who: u32) -> Option<Known> {
+        let mut k: Known = settings::open(&settings::file("lore", who), |t| serde_json::from_slice(t).ok())?;
+        k.who = who;
         // The book may have learned since that some of them are parts of one area
         k.seen = std::mem::take(&mut k.seen).into_iter().map(whole).collect();
-        k
+        Some(k)
     }
-    pub fn save(&self) -> Result<(), String> { settings::write("lore.json", &serde_json::to_vec_pretty(self).unwrap_or_default()).map_err(|e| format!("Couldn't save how far you are: {e}")) }
+    pub fn load(who: u32) -> Known {
+        // One that was added before characters had a journal of their own starts now
+        Known::saved(who).unwrap_or_else(|| if who == 0 { Known::default() } else { Known::default().hand_over(who) })
+    }
+    /// The furthest area of a character that isn't in use.
+    pub fn place_of(who: u32) -> Option<usize> { Known::saved(who).map_or((who != 0).then_some(0), |k| k.furthest()) }
+
+    /// Takes in what the log says up to now, and gives the progress of the character that is played from here on. Only
+    /// the reading of the log goes along: where it was left, and whether and where it may be read.
+    pub fn hand_over(&mut self, who: u32) -> Known {
+        let log = log_file(&self.folder);
+        self.hand_over_at(who, log.as_deref(), Known::saved(who), || Known::saved(0).unwrap_or_default())
+    }
+    fn hand_over_at(&mut self, who: u32, log: Option<&Path>, next: Option<Known>, first: impl Fn() -> Known) -> Known {
+        // Nobody was being played yet, as when the program starts with a character that has no journal
+        if self.who == 0 && !self.asked && next.is_none() { let f = first(); (self.log, self.asked, self.folder) = (f.log, f.asked, f.folder); }
+        let read = log.filter(|_| self.log).and_then(|p| read(p, self.at, &self.head).ok());
+        if let Some(mut n) = read { self.enter(std::mem::take(&mut n.found)); self.read_to(n); }
+        else if let Some(m) = log.and_then(|p| std::fs::metadata(p).ok()) { (self.at, self.head) = (m.len(), String::new()); }
+        let mut next = next.unwrap_or_else(|| { let mut k = Known { from: self.at, from_head: self.head.clone(), ..Default::default() }; k.set(0); k });
+        (next.who, next.log, next.asked, next.folder, next.at, next.head) = (who, self.log, self.asked, self.folder.clone(), self.at, self.head.clone());
+        next
+    }
+    pub fn save(&self) -> Result<(), String> { settings::write(&settings::file("lore", self.who), &serde_json::to_vec_pretty(self).unwrap_or_default()).map_err(|e| format!("Couldn't save how far you are: {e}")) }
 
     /// Whether what an area opens may be shown.
     fn may(&self, code: &str) -> bool { self.unlimited || self.been(code) }
@@ -375,8 +406,14 @@ impl Drop for Watch { fn drop(&mut self) { self.stop.store(true, Ordering::Relax
 impl Known {
     /// Remembers how far the log was read.
     pub fn read_to(&mut self, n: News) { (self.at, self.head) = (n.at, n.head); }
-    /// Locks everything again and forgets how far the player is. The next look at the log starts at its beginning.
-    pub fn reset(&mut self) { self.unlimited = false; self.seen.clear(); self.fresh.clear(); self.at = 0; self.head.clear(); }
+    /// Locks everything again and forgets how far the player is. The next look at the log starts where this character did.
+    pub fn reset(&mut self) {
+        self.unlimited = false;
+        self.seen.clear();
+        self.fresh.clear();
+        (self.at, self.head) = (self.from, self.from_head.clone());
+        if self.who != 0 { self.set(0); }
+    }
 }
 
 #[cfg(test)]
@@ -557,6 +594,39 @@ mod tests {
         assert_eq!(read(&p, n.at, &n.head).unwrap().at, 0);
         std::fs::remove_file(&p).unwrap();
         assert!(read(&p, 0, "").is_err());
+    }
+
+    #[test]
+    fn each_character_gets_only_its_own_part_of_the_log() {
+        let p = std::env::temp_dir().join(format!("bh-two-{}.txt", std::process::id()));
+        let add = |a: &str| { use std::io::Write; writeln!(std::fs::OpenOptions::new().create(true).append(true).open(&p).unwrap(), "2026/12/30 01:10:14 1 2 [DEBUG Client 3] Generating level 1 area \"{a}\" with seed 1").unwrap(); };
+        let none = || -> Known { unreachable!() };
+        std::fs::remove_file(&p).ok();
+        add("G1_1"); add("G1_4");
+        let mut one = Known { log: true, asked: true, folder: "there".into(), unlimited: true, ..Default::default() };
+        let mut two = one.hand_over_at(1, Some(&p), None, none);
+        assert!(one.seen.contains("G1_4") && two.seen.len() == 1 && two.seen.contains("G1_1"));
+        assert!(two.log && two.asked && two.folder == "there" && !two.unlimited && two.who == 1 && two.fresh.is_empty());
+        // The last thing the second one did hadn't been read yet when they changed back
+        add("G1_2");
+        let mut one = two.hand_over_at(0, Some(&p), Some(one), none);
+        assert!(two.seen.contains("G1_2") && !two.seen.contains("G1_4") && !one.seen.contains("G1_2") && one.unlimited && one.who == 0);
+        add("G1_5");
+        let n = read(&p, one.at, &one.head).unwrap();
+        assert_eq!(n.found.iter().collect::<Vec<_>>(), ["G1_5"]);
+        one.enter(n.found);
+        // A reset never goes back to before a character was there
+        two.reset();
+        assert_eq!((two.seen.len(), two.at, two.head.as_str()), (1, two.from, two.from_head.as_str()));
+        assert!(!read(&p, two.at, &two.head).unwrap().found.contains("G1_4") && two.at > 0);
+        // Without leave to read it, nothing is read, and what was there before isn't taken in when that is given later
+        let mut quiet = Known::default();
+        let three = quiet.hand_over_at(2, Some(&p), None, Known::default);
+        assert!(quiet.seen.is_empty() && !three.log && read(&p, three.at, &three.head).unwrap().found.is_empty());
+        // No log at all
+        let four = quiet.hand_over_at(3, None, None, Known::default);
+        assert_eq!((four.seen.len(), four.at), (1, three.at));
+        std::fs::remove_file(&p).unwrap();
     }
 
     #[test]

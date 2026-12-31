@@ -85,7 +85,7 @@ impl App {
         let ctx = cc.egui_ctx.clone();
         let keys = Keys::start(handle(cc), [&s.refresh_key, &s.hide_key, &s.shot_key], { let l = light.clone(); move || l.catch() }, move || ctx.request_repaint());
         let mut app = App {
-            goal: read(&s.who.goal), me: read(&s.who.me), ask: Ask::new(s.who.id), written: Written::load(s.who.id), s, advice: None, tab: Tab::Ask, page: Page::Worn, lore: Lore::new(&cc.egui_ctx), used: Default::default(), ctx: cc.egui_ctx.clone(), shelf: Shelf::new(), rates: Keeper::new(), convert: String::new(), keys, window: handle(cc), light, scaling: 0, trimmed: None, fitted: false, status: Default::default(),
+            goal: read(&s.who.goal), me: read(&s.who.me), ask: Ask::new(s.who.id), written: Written::load(s.who.id), lore: Lore::new(&cc.egui_ctx, s.who.id), s, advice: None, tab: Tab::Ask, page: Page::Worn, used: Default::default(), ctx: cc.egui_ctx.clone(), shelf: Shelf::new(), rates: Keeper::new(), convert: String::new(), keys, window: handle(cc), light, scaling: 0, trimmed: None, fitted: false, status: Default::default(),
             paste: String::new(), waiting: false, odd: String::new(), removing: false, download: None,
         };
         app.scaling = app.s.scale;
@@ -182,6 +182,7 @@ impl App {
         self.download = None;
         self.update_advice();
         self.say(format!("Now on {}.", self.title()));
+        self.arrive_lore();
         self.save();
     }
 
@@ -203,12 +204,12 @@ impl App {
     fn switcher(&mut self, ui: &mut Ui) -> egui::Rect {
         let now = self.title();
         let mut to = None;
-        let place = ui.add_enabled_ui(!self.ask.busy(), |ui| {
+        let place = ui.add_enabled_ui(!self.ask.busy() && !self.lore.busy(), |ui| {
             ui.pick(egui::ComboBox::from_id_salt("character").width(ui.available_width().min(170.0)).truncate().selected_text(&now), |ui| {
                 let mut all: Vec<(u32, String)> = self.s.others.iter().map(|c| (c.id, c.title(None))).collect();
                 all.push((self.s.who.id, now.clone()));
                 all.sort();
-                for (id, t) in all { if ui.selectable_label(id == self.s.who.id, t).clicked() && id != self.s.who.id { to = Some(Some(id)); } }
+                for (id, t) in all { if ui.selectable_label(id == self.s.who.id, t).on_hover_ui(|ui| { ui.label(self.lore.place_of(id)); }).clicked() && id != self.s.who.id { to = Some(Some(id)); } }
                 ui.separator();
                 if ui.selectable_label(false, "New character").clicked() { to = Some(None); }
             }).on_disabled_hover_text("Wait for the answer, or press Stop, to switch characters").rect
@@ -632,7 +633,7 @@ impl App {
             ui.label("Name");
             let hint = settings::Character { name: String::new(), ..self.s.who.clone() }.title(self.me.as_ref());
             if ui.field(egui::TextEdit::singleline(&mut self.s.who.name).desired_width(200.0).char_limit(40).hint_text(RichText::new(hint).color(DIM))).lost_focus() { self.save(); }
-            if self.s.others.is_empty() || self.ask.busy() { return; }
+            if self.s.others.is_empty() || self.ask.busy() || self.lore.busy() { return; }
             if !self.removing { if ui.act("Remove").clicked() { self.removing = true; } }
             else if ui.act(RichText::new("Remove it?").color(WARN)).clicked() { self.remove(); }
         });
