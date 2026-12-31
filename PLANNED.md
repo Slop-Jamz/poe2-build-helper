@@ -139,6 +139,11 @@ A place to jot down ideas for later. Nothing here is being built yet. Add a line
   - It takes the place of "Read the whole log again", which only adds and never locks.
   - Test: open cards by hand past the real place, reset, and check that only what the log shows is open and the chat is empty. Then the same with the log off.
 
+- [x] **Unlimited mode** under Lore in Setup, for people who have finished the story and want to explore all of it. Asked for and built on 2026-12-30.
+  - Off by default, and it asks first, because it spoils everything. The first page of the Lore tab offers it too.
+  - Every card is open at its last entry, and the loremaster may talk about all of them. He still answers only from the cards.
+  - Progress is kept, and the game's log still adds to it. Turning it off closes the rest again and starts a new loremaster chat.
+
 ### Lore to add or fix
 
 - [ ] Amnaah rests on one line for a quest that may have been cut from the game. If you never meet that quest, should the card go?

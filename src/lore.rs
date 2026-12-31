@@ -67,6 +67,8 @@ pub struct Known {
     /// Whether the game's log may be read, and whether the player has chosen yet.
     pub log: bool,
     pub asked: bool,
+    /// Everything is open, however far the player is. Their progress is kept beside it.
+    pub unlimited: bool,
     /// The game's folder, if it isn't found by itself.
     pub folder: String,
     /// How much of the log has been read, and how that log began. Another beginning means that it was cleared.
@@ -123,6 +125,9 @@ impl Known {
     }
     pub fn save(&self) -> Result<(), String> { settings::write("lore.json", &serde_json::to_vec_pretty(self).unwrap_or_default()).map_err(|e| format!("Couldn't save how far you are: {e}")) }
 
+    /// Whether what an area opens may be shown.
+    fn may(&self, code: &str) -> bool { self.unlimited || self.been(code) }
+
     /// Later acts open all of the earlier ones.
     fn been(&self, code: &str) -> bool { self.seen.contains(code) || self.seen.iter().filter_map(|c| act(c)).max() > act(code) }
 
@@ -139,7 +144,7 @@ impl Known {
     pub fn areas(&self) -> Vec<usize> { (0..BOOK.areas.len()).filter(|&i| self.been(&BOOK.areas[i].0)).collect() }
 
     /// What the card says so far, or nothing while it is closed.
-    pub fn stage(&self, c: &'static Card) -> Option<&'static Stage> { c.stages.iter().rev().find(|s| s.at.iter().any(|a| self.been(a))) }
+    pub fn stage(&self, c: &'static Card) -> Option<&'static Stage> { c.stages.iter().rev().find(|s| s.at.iter().any(|a| self.may(a))) }
 
     pub fn open(&self) -> Vec<(&'static Card, &'static Stage)> { BOOK.cards.iter().filter_map(|c| Some((c, self.stage(c)?))).collect() }
     pub fn card(&self, id: &str) -> Option<(&'static Card, &'static Stage)> { let c = BOOK.cards.iter().find(|c| c.id == id)?; Some((c, self.stage(c)?)) }
@@ -172,14 +177,15 @@ impl Known {
     /// Everything the player may have read: the open cards, with what they said before, and the areas entered.
     fn told(&self) -> String {
         let cards = self.open().into_iter().map(|(c, _)| {
-            let past = c.stages.iter().filter(|s| s.at.iter().any(|a| self.been(a))).map(|s| format!("{}: {} {}", s.about, s.text, s.also.join(", "))).collect::<Vec<_>>();
+            let past = c.stages.iter().filter(|s| s.at.iter().any(|a| self.may(a))).map(|s| format!("{}: {} {}", s.about, s.text, s.also.join(", "))).collect::<Vec<_>>();
             format!("On {}, {}: {}\n", mid(&c.name), c.also.join(", "), past.join(" "))
         }).collect::<String>();
-        cards + &BOOK.areas.iter().filter(|a| self.been(&a.0)).map(|a| format!("In {}.\n", a.1)).collect::<String>()
+        cards + &BOOK.areas.iter().filter(|a| self.may(&a.0)).map(|a| format!("In {}.\n", a.1)).collect::<String>()
     }
 
     /// Names the player hasn't come across. What an open card says is known, wherever else it belongs.
     pub fn locked(&self) -> Vec<&'static str> {
+        if self.unlimited { return vec![]; }
         let told = Said::new(&self.told());
         let mut all: Vec<&'static str> = vec![];
         for c in &BOOK.cards {
@@ -370,7 +376,7 @@ impl Known {
     /// Remembers how far the log was read.
     pub fn read_to(&mut self, n: News) { (self.at, self.head) = (n.at, n.head); }
     /// Locks everything again and forgets how far the player is. The next look at the log starts at its beginning.
-    pub fn reset(&mut self) { self.seen.clear(); self.fresh.clear(); self.at = 0; self.head.clear(); }
+    pub fn reset(&mut self) { self.unlimited = false; self.seen.clear(); self.fresh.clear(); self.at = 0; self.head.clear(); }
 }
 
 #[cfg(test)]
@@ -454,6 +460,30 @@ mod tests {
         assert!(k.open().len() < open && k.card("journeysend").is_none() && k.card("una").is_some());
         k.back(at("G2_7"));
         assert!(act4(&k).is_empty() && k.areas().len() == at("G2_7") + 1);
+    }
+
+    #[test]
+    fn unlimited_opens_everything_and_keeps_your_place() {
+        let mut k = upto(3);
+        let (book, place) = (k.book(), k.furthest());
+        k.unlimited = true;
+        assert_eq!(k.open().len(), BOOK.cards.len());
+        // Each card is where it ends
+        assert!(k.open().iter().all(|(c, s)| std::ptr::eq(*s, c.stages.last().unwrap())));
+        assert!(k.locked().is_empty() && !k.leaks("", &BOOK.hidden.join(". ")));
+        assert_eq!((k.furthest(), k.areas().len()), (place, 4));
+        // It is saved, and the game's log still counts
+        let mut k: Known = serde_json::from_str(&serde_json::to_string(&k).unwrap()).unwrap();
+        assert!(k.unlimited && k.enter([BOOK.areas[4].0.clone()]).is_empty());
+        k.unlimited = false;
+        assert_eq!(k.book(), upto(4).book());
+        k.back(3);
+        assert_eq!(k.book(), book);
+        k.unlimited = true;
+        k.reset();
+        assert!(!k.unlimited && k.open().is_empty());
+        // Files from before it was there
+        assert!(!serde_json::from_str::<Known>("{\"seen\":[\"G1_1\"]}").unwrap().unlimited);
     }
 
     #[test]

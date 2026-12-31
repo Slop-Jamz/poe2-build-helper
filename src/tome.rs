@@ -58,6 +58,8 @@ pub struct Lore {
     /// Whether Setup is asking if the lore should be reset, and whether the log is being read because it was.
     resetting: bool,
     rereading: bool,
+    /// Setup is asking whether to open the whole story.
+    opening: bool,
     /// Setup scrolls to Lore in the next frame.
     find: bool,
     /// When the log was last looked for.
@@ -67,9 +69,9 @@ pub struct Lore {
 impl Lore {
     pub fn new(ctx: &egui::Context) -> Lore {
         let known = Known::load();
-        let mut l = Lore { first: known.seen.is_empty(), known, watch: None, page: Page::Master, chat: Chat::load(&LOREMASTER), draft: String::new(), running: None, retried: false, quill: None, to_end: true, shown: Default::default(), md: CommonMarkCache::default(), cards: vec![], kind: None, search: String::new(), notes: Notes::load(), entry: None, further: false, resetting: false, rereading: false, find: false, looked: std::time::Instant::now() };
+        let mut l = Lore { first: known.seen.is_empty(), known, watch: None, page: Page::Master, chat: Chat::load(&LOREMASTER), draft: String::new(), running: None, retried: false, quill: None, to_end: true, shown: Default::default(), md: CommonMarkCache::default(), cards: vec![], kind: None, search: String::new(), notes: Notes::load(), entry: None, further: false, resetting: false, rereading: false, opening: false, find: false, looked: std::time::Instant::now() };
         // Without the progress that belongs to it, a chat may know too much
-        if l.known.seen.is_empty() { l.forget(); }
+        if l.known.seen.is_empty() && !l.known.unlimited { l.forget(); }
         l.follow(ctx);
         l.hook();
         l
@@ -192,7 +194,7 @@ impl App {
             let n = self.lore.known.fresh.len();
             ui.tab(&mut self.lore.page, Page::Journal, if n == 0 { "Journal".into() } else { format!("Journal ({n} new)") });
         });
-        if self.lore.known.log && self.lore.watch.is_none() { ui.label(RichText::new("The game's log wasn't found, so nothing new opens. Setup can help.").color(DIM)); }
+        if self.lore.known.log && self.lore.watch.is_none() && !self.lore.known.unlimited { ui.label(RichText::new("The game's log wasn't found, so nothing new opens. Setup can help.").color(DIM)); }
         ui.add_space(4.0);
         match self.lore.page { Page::Master => self.master(ui), Page::Journal => self.journal(ui) }
         self.card_over(ui);
@@ -216,6 +218,7 @@ impl App {
                     self.lore.find = true;
                     self.say("Choose where you are under Lore, below.");
                 }
+                if ui.act("I've finished the story").on_hover_text("Unlimited mode, with every card open. It asks once more first").clicked() { (self.tab, self.lore.find, self.lore.opening) = (Tab::Setup, true, true); }
             });
             ui.add_space(6.0);
             ui.label(RichText::new("You can change this at any time in Setup.").color(DIM));
@@ -264,7 +267,7 @@ impl App {
             skin::plain_links(ui, TEXT, skin::BLUE);
             if messages == 0 {
                 heading(ui, "Ask the loremaster");
-                ui.label("He knows what you have discovered, and nothing past it. Click a blue word to see what your journal says about it.");
+                ui.label(if self.lore.known.unlimited { "Unlimited mode is on, so he knows the whole story. Click a blue word to see what your journal says about it." } else { "He knows what you have discovered, and nothing past it. Click a blue word to see what your journal says about it." });
                 ui.add_space(6.0);
                 // The last few people met are the likeliest questions
                 let mut met: Vec<_> = self.lore.known.open().into_iter().filter(|(c, _)| c.kind == Kind::Person).collect();
@@ -440,7 +443,44 @@ impl App {
             ui.label("The log wasn't found. Paste the game's folder:");
             if ui.field(egui::TextEdit::singleline(&mut self.lore.known.folder).desired_width(f32::INFINITY).hint_text("The folder that has \"logs\" in it")).lost_focus() { self.start_log(); }
         }
+        self.setup_unlimited(ui);
         if !self.lore.known.asked { return; }
+        if !self.lore.known.unlimited { self.setup_place(ui); }
+        self.setup_reset(ui);
+    }
+
+    /// For those who have finished the story, or don't mind knowing it.
+    fn setup_unlimited(&mut self, ui: &mut Ui) {
+        let was = self.lore.known.unlimited;
+        let mut on = was;
+        if ui.checkbox(&mut on, "Unlimited mode").on_hover_text("Opens the whole story, for when you have finished it. Your own progress is kept for when you turn this off").changed() {
+            if was { self.unlimited(false); } else { self.lore.opening = !self.lore.opening; }
+        }
+        if self.lore.known.unlimited { ui.label(RichText::new("Every card is open, and the loremaster knows the whole story.").color(DIM)); }
+        if !self.lore.opening { return; }
+        ui.label("This opens every card, up to the end of the story, and lets the loremaster talk about all of it. It spoils everything you haven't played. Turning it off again closes what you haven't discovered, and ends your chat with him.");
+        ui.horizontal(|ui| {
+            if ui.act_small("Open everything").clicked() { self.unlimited(true); }
+            if ui.act_small("Cancel").clicked() { self.lore.opening = false; }
+        });
+    }
+
+    fn unlimited(&mut self, on: bool) {
+        (self.lore.known.unlimited, self.lore.opening, self.lore.resetting) = (on, false, false);
+        self.lore.known.asked = true;
+        if on { self.say("Unlimited mode is on. The whole story is open."); } else {
+            // Without the log, the player sets their place, from the start of the story
+            if self.lore.known.seen.is_empty() && !self.lore.known.log { self.lore.known.set(0); }
+            self.lore.forget();
+            self.lore.cards.clear();
+            if let Err(e) = self.lore.chat.save(&LOREMASTER) { self.fail(e); }
+            self.say("Unlimited mode is off. Only what you have discovered is open, and the loremaster starts a new chat.");
+        }
+        self.lore.hook();
+        self.keep_lore();
+    }
+
+    fn setup_place(&mut self, ui: &mut Ui) {
         let at = self.lore.known.furthest();
         let mut to = at;
         ui.horizontal(|ui| {
@@ -469,6 +509,9 @@ impl App {
             self.lore.hook();
             self.keep_lore();
         }
+    }
+
+    fn setup_reset(&mut self, ui: &mut Ui) {
         if !self.lore.resetting {
             if ui.act_small("Reset lore").on_hover_text("Locks every card again and checks how far you are from the start").clicked() { self.lore.resetting = true; }
             return;
@@ -486,7 +529,7 @@ impl App {
         self.lore.forget();
         self.lore.cards.clear();
         self.lore.entry = None;
-        (self.lore.further, self.lore.resetting, self.lore.rereading) = (false, false, false);
+        (self.lore.further, self.lore.resetting, self.lore.rereading, self.lore.opening) = (false, false, false, false);
         self.say("Lore was reset. You are back at the start of Act 1.");
         self.start_log();
         // Without the log, the player sets it
