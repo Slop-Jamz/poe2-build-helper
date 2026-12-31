@@ -10,6 +10,7 @@ use std::collections::BTreeMap;
 use std::io::{BufRead, BufReader, Read, Write};
 use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, Sender, channel};
 use std::sync::{Arc, Mutex};
 
@@ -41,6 +42,7 @@ What you know:
 Crafting on items they already own:
 - A rare item holds at most 3 prefixes and 3 suffixes, and a rare jewel 2 and 2. Never work out open slots by counting the listed lines: one affix can show as two lines, two affixes with the same stat are added together into one line, and runes, enchantments and implicits take no slot.
 - Suggest an Exalted Orb of any kind, or anything else that adds a modifier, only when the item's record says how many prefixes and suffixes are used and one is open. If it says there is no open slot, don't suggest it. If it says NOT KNOWN, leave crafting out, or ask for a screenshot of the item taken while holding Alt, which shows each prefix and suffix.
+- "Bonded" rune and idol effects only work with the Shaman passive Wisdom of the Maji, or an item that says it enables them. The item list leaves them out when they do nothing for this character, so don't count them when comparing runes either.
 - Nothing can be added to corrupted, mirrored or sanctified items. Respect the number of rune sockets listed and what is already in them.
 
 When they say an answer was wrong:
@@ -97,19 +99,67 @@ pub struct Chat {
 
 pub enum Event { Session(String), Text(String), Working(&'static str), Looked(Page), Failed(String), Done(Result<String, String>) }
 
-pub struct Running { pub events: Receiver<Event>, child: Arc<Mutex<Child>> }
+/// Claude Code and anything it started, so all of it can be stopped.
+struct Proc {
+    child: Mutex<Child>,
+    #[cfg(windows)]
+    job: Option<job::Job>,
+}
 
-impl Running {
-    pub fn stop(&self) {
-        let mut c = self.child.lock().unwrap_or_else(|e| e.into_inner());
-        if !matches!(c.try_wait(), Ok(None)) { return; }
-        // An npm install runs through a script, so the whole tree has to go
+impl Proc {
+    fn new(child: Child) -> Proc {
+        Proc {
+            #[cfg(windows)]
+            job: job::Job::holding(&child),
+            child: Mutex::new(child),
+        }
+    }
+    fn ended(&self) -> bool { !matches!(self.child.lock().unwrap_or_else(|e| e.into_inner()).try_wait(), Ok(None)) }
+    fn stop(&self) {
+        if self.ended() { return; }
+        // An npm install runs through a script, so what the script started has to go too
         #[cfg(windows)]
-        { let _ = quiet(Command::new("taskkill").args(["/PID", &c.id().to_string(), "/T", "/F"]).stdout(Stdio::null()).stderr(Stdio::null())).status(); }
-        let _ = c.kill();
+        if let Some(j) = &self.job { j.stop(); }
+        let _ = self.child.lock().unwrap_or_else(|e| e.into_inner()).kill();
+    }
+    /// After an answer Claude Code closes by itself, once it has saved the conversation.
+    fn finish(&self) {
+        for _ in 0..100 {
+            if self.ended() { return; }
+            std::thread::sleep(std::time::Duration::from_millis(100));
+        }
+        self.stop();
     }
 }
-impl Drop for Running { fn drop(&mut self) { self.stop(); } }
+
+/// A Windows job object: a group of processes that ends together, also when this program closes.
+#[cfg(windows)]
+mod job {
+    use std::os::windows::io::{AsRawHandle, FromRawHandle, OwnedHandle};
+    use windows::Win32::Foundation::HANDLE;
+    use windows::Win32::System::JobObjects::*;
+
+    pub struct Job(OwnedHandle);
+
+    impl Job {
+        pub fn holding(child: &std::process::Child) -> Option<Job> {
+            unsafe {
+                let job = Job(OwnedHandle::from_raw_handle(CreateJobObjectW(None, None).ok()?.0));
+                let mut limits = JOBOBJECT_EXTENDED_LIMIT_INFORMATION::default();
+                limits.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+                SetInformationJobObject(job.handle(), JobObjectExtendedLimitInformation, &raw const limits as *const _, size_of_val(&limits) as u32).ok()?;
+                AssignProcessToJobObject(job.handle(), HANDLE(child.as_raw_handle())).ok()?;
+                Some(job)
+            }
+        }
+        fn handle(&self) -> HANDLE { HANDLE(self.0.as_raw_handle()) }
+        pub fn stop(&self) { unsafe { let _ = TerminateJobObject(self.handle(), 1); } }
+    }
+}
+
+pub struct Running { pub events: Receiver<Event>, proc: Arc<Proc>, answered: Arc<AtomicBool> }
+
+impl Drop for Running { fn drop(&mut self) { if !self.answered.load(Ordering::Relaxed) { self.proc.stop(); } } }
 
 impl Chat {
     pub fn load() -> Chat { std::fs::read_to_string(settings::dir().join("chat.json")).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_default() }
@@ -147,15 +197,18 @@ impl Chat {
         std::thread::spawn(move || { let _ = stdin.write_all(line.as_bytes()); let _ = stdin.write_all(b"\n"); });
         let errors = std::thread::spawn(move || { let mut s = String::new(); let _ = stderr.take(64 << 10).read_to_string(&mut s); s });
         let (tx, events) = channel();
+        let (proc, answered) = (Arc::new(Proc::new(child)), Arc::new(AtomicBool::new(false)));
+        let (p, a) = (proc.clone(), answered.clone());
         std::thread::spawn(move || {
-            if !follow(BufReader::new(stdout), &tx, &wake) {
+            if !follow(BufReader::new(stdout), &tx, &wake, &a) {
                 tx.send(Event::Done(Err(explain(&errors.join().unwrap_or_default())))).ok();
             }
             wake();
+            p.finish();
         });
         self.knows = about.iter().map(|(k, t)| (k.to_string(), t.clone())).collect();
         self.messages.push(Message { mine: true, text: text.into(), shots: shots.len(), pages: vec![] });
-        Ok(Running { events, child: Arc::new(Mutex::new(child)) })
+        Ok(Running { events, proc, answered })
     }
 
     /// Whatever failed may not have reached Claude, so tell it everything next time.
@@ -163,7 +216,7 @@ impl Chat {
 }
 
 /// Reads Claude Code's stream. False if it ended without a result.
-pub fn follow(out: impl BufRead, tx: &Sender<Event>, wake: &impl Fn()) -> bool {
+pub fn follow(out: impl BufRead, tx: &Sender<Event>, wake: &impl Fn(), answered: &AtomicBool) -> bool {
     let mut after_tool = false;
     let mut any = false;
     for line in out.lines() {
@@ -201,6 +254,7 @@ pub fn follow(out: impl BufRead, tx: &Sender<Event>, wake: &impl Fn()) -> bool {
             Some("result") => {
                 let text = v["result"].as_str().unwrap_or("").to_string();
                 let bad = v["is_error"] == true || v["subtype"] != "success";
+                answered.store(true, Ordering::Relaxed);
                 tx.send(Event::Done(if bad { Err(explain(&text)) } else { Ok(text) })).ok();
                 wake();
                 return true;
@@ -231,7 +285,8 @@ pub fn find() -> Option<PathBuf> {
     // Where its installers put it, in case PATH hasn't caught up
     if let Some(h) = std::env::var_os("USERPROFILE") { dirs.push(PathBuf::from(h).join(".local").join("bin")); }
     if let Some(a) = std::env::var_os("APPDATA") { dirs.push(PathBuf::from(a).join("npm")); }
-    dirs.iter().filter(|d| d.is_absolute()).flat_map(|d| names.iter().map(move |n| d.join(n))).find(|p| p.is_file())
+    // The program itself anywhere, before a script that would need a command prompt to run it
+    names.iter().flat_map(|n| dirs.iter().filter(|d| d.is_absolute()).map(move |d| d.join(n))).find(|p| p.is_file())
 }
 
 /// Claude Code in a window of its own, to sign in.

@@ -159,7 +159,7 @@ mod chatting {
 
     fn run(stream: &str) -> (Vec<String>, Option<Result<String, String>>, bool) {
         let (tx, rx) = std::sync::mpsc::channel();
-        let ended = chat::follow(stream.as_bytes(), &tx, &|| {});
+        let ended = chat::follow(stream.as_bytes(), &tx, &|| {}, &Default::default());
         drop(tx);
         let (mut seen, mut done) = (vec![], None);
         for e in rx { match e { Event::Session(s) => seen.push(format!("s:{s}")), Event::Text(t) => seen.push(t), Event::Working(w) => seen.push(format!("w:{w}")), Event::Looked(p) => seen.push(p.line()), Event::Failed(id) => seen.push(format!("failed:{id}")), Event::Done(d) => done = Some(d) } }
@@ -287,4 +287,20 @@ fn new_runes_and_jewels_are_noticed() {
     assert_eq!(c, "- Body Armour, Hate Shroud, Corsair Coat: was +36% to Lightning Resistance; 2 rune sockets, holding Storm Rune, 1 empty, now +75 to maximum Life; 2 rune sockets, holding Body Rune, 1 empty\n");
     let s = crate::settings::Settings { before: old, ..Default::default() };
     assert!(crate::chat::state(Some(&now), None, &s, "").contains(&c));
+}
+
+/// The gloves Path of Building lists with effects only a Shaman gets.
+#[test]
+fn bonded_effects_only_count_when_they_work() {
+    let gloves = |nodes: &[u32], extra: &str| {
+        let b = build::parse(&xml(81, nodes, &[], "", &format!("<Item id=\"1\">Rarity: RARE\nLoath Fingers\nBarbed Bracers\nSockets: S\nRune: Greater Body Rune\nImplicits: 3\n{{enchant}}{{rune}}+75 to maximum Life\n{{enchant}}{{rune}}Bonded: +20 to maximum Life\n{{enchant}}{{rune}}Bonded: +20 to maximum Mana\n+82 to maximum Life{extra}</Item><ItemSet id=\"2\"><Slot name=\"Gloves\" itemId=\"1\"/></ItemSet>"))).unwrap();
+        let g = b.gear[b.active.2].slots["Gloves"].clone();
+        (g.mods, g.kinds, g.facts)
+    };
+    let (mods, kinds, facts) = gloves(&ranger(5), "");
+    assert_eq!(mods, ["+75 to maximum Life", "+82 to maximum Life"]);
+    assert_eq!(kinds, ["rune", ""]);
+    assert!(facts.contains(&"1 rune socket, holding Greater Body Rune".to_string()), "{facts:?}");
+    assert_eq!(gloves(&[42253], "").0.len(), 4);
+    assert_eq!(gloves(&ranger(5), "\nIdols socketed in this item gain the benefits of their Bonded modifiers").0.len(), 5);
 }

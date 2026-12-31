@@ -54,6 +54,15 @@ pub struct Item {
 }
 
 impl Item {
+    /// Path of Building lists every rune's "Bonded" effects, even for characters they do nothing for.
+    fn drop_bonded(&mut self) {
+        if self.mods.iter().any(|m| m.to_lowercase().contains("benefits of their bonded modifiers")) { return; }
+        let keep: Vec<bool> = self.mods.iter().map(|m| !m.starts_with("Bonded:")).collect();
+        let (mut a, mut b) = (keep.iter(), keep.iter());
+        self.mods.retain(|_| *a.next().unwrap_or(&true));
+        self.kinds.retain(|_| *b.next().unwrap_or(&true));
+    }
+
     pub fn title(&self) -> String {
         if self.base.is_empty() || self.name == self.base { self.name.clone() } else { format!("{}, {}", self.name, self.base) }
     }
@@ -149,6 +158,10 @@ fn parse_xml(xml: &str) -> Result<Build, String> {
         let jewels: Vec<Item> = b.trees.get(b.active.0).into_iter().flat_map(|t| &t.jewels).filter_map(|(_, id)| items.get(id.as_str()).cloned()).collect();
         if let Some(g) = b.gear.get_mut(b.active.2) { for (n, j) in jewels.into_iter().enumerate() { g.slots.insert(format!("Jewel {}", n + 1), j); } }
     }
+    // The Shaman's passive is what makes these work. Some items do it for the idols in them.
+    if !b.trees.get(b.active.0).is_some_and(|t| t.nodes.keys().any(|n| tree().nodes[n].stats.iter().any(|s| s.contains("benefits of Bonded modifiers")))) {
+        for i in b.gear.iter_mut().flat_map(|g| g.slots.values_mut()) { i.drop_bonded(); }
+    }
     if b.trees.iter().all(|t| t.nodes.is_empty()) && b.skills.iter().all(|s| s.skills.is_empty()) {
         return Err("That build is empty.".into());
     }
@@ -235,12 +248,13 @@ fn facts(rarity: &str, rest: &[&str], from: usize) -> Vec<String> {
         let n = s.split_whitespace().filter(|s| *s == "S").count();
         // Without names, the mods marked as coming from runes still say what is in there
         let filled = rest[from..].iter().any(|l| tags(l).any(|t| t == "rune"));
+        let word = if n == 1 { "socket" } else { "sockets" };
         if n > 0 {
             o.push(match runes.len() {
-                0 if filled => format!("{n} rune sockets, filled, rune names not given"),
-                0 => format!("{n} rune sockets, empty"),
-                r if r < n => format!("{n} rune sockets, holding {}, {} empty", runes.join(" and "), n - r),
-                _ => format!("{n} rune sockets, holding {}", runes.join(" and ")),
+                0 if filled => format!("{n} rune {word}, filled, rune names not given"),
+                0 => format!("{n} rune {word}, empty"),
+                r if r < n => format!("{n} rune {word}, holding {}, {} empty", runes.join(" and "), n - r),
+                _ => format!("{n} rune {word}, holding {}", runes.join(" and ")),
             });
         }
     }
