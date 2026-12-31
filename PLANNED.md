@@ -319,3 +319,38 @@ Built on 2026-12-31, and not tried with a real new character yet. Asked for on 2
 - [x] Two characters in a test copy: areas, chat, notes and red dots stay apart, also after a restart.
 - [x] A new character with an old log opens only what comes after its start, also after a reset.
 - [x] Progress saved by today's version opens as the first character, unchanged.
+
+## Cards for Acts 3 to 6
+
+Planned on 2026-12-31. Not started. The names are left out here so that they spoil nothing. They are in a file that stays on this computer.
+
+**The aim.** A card only where the game tells something and the journal doesn't have it yet. How many cards an act has is not a reason to add one.
+
+**A card is added only if all of these are true**
+- The game itself says something about it that the player can meet in the story. A name on the map or a boss's name isn't enough.
+- It helps the player understand the story, a person or a place.
+- It isn't on another card already. If it belongs to an older card, that card gets a new part instead.
+- At least three separate facts can be shown in the sources.
+- It is known where the player learns it, so that it can't open too early.
+
+**What the first look found**
+
+| Act | New cards to consider | Older cards that may get a new part |
+|---|---|---|
+| 3 | 2 | 3 |
+| 4 | 4 | 3 |
+| 5 | 3 | 4 |
+| 6 | 1 | 3 |
+
+Each one still has to pass the rules above, so there may be fewer. Step 1 may also turn up one that isn't counted here. Most ruins, caves, streets and estates have too little to tell.
+
+**Steps**
+- [ ] 1. Collect every line about each candidate: talk, notes found in the world, item texts and the saved wiki pages. Leave out lines the game marks as unused, and texts from parts of the game that these acts replaced.
+- [ ] 2. Hold each one against the rules. Write down why it stays or goes.
+- [ ] 3. Write one act at a time, in our own words, with the source of every fact.
+- [ ] 4. A separate agent checks every fact and when each card opens. It gets the sources, not the reasons for the choices.
+- [ ] 5. Fix what it finds, and have the changed cards checked again.
+- [ ] 6. Look for later names on earlier cards, then test with made-up progress: nothing opens early, and the loremaster can't talk about it before.
+- [ ] 7. Look at the cards in a test copy, then save. Push only when asked.
+
+What happens after the story, in the endgame, is not part of this.
