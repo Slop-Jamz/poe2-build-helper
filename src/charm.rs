@@ -1,6 +1,18 @@
-//! The medallion that stands in for the window while it is hidden. A click brings the window back, and it can be
-//! dragged anywhere. Like the shadow it is a window of its own that Windows blends over the game. It never takes the
+//! The widget that stands in for the window while it is hidden: a medallion or a book. A click brings the window back,
+//! and it can be dragged anywhere. Like the shadow it is a window of its own that Windows blends over the game. It never takes the
 //! keyboard, looks at nothing on the screen, and draws only when it changes.
+
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub enum Kind { Medallion, Book }
+
+impl Kind {
+    /// As the setting's value, and the name to show.
+    pub const ALL: [(Kind, &str, &str); 2] = [(Kind::Medallion, "medallion", "Medallion"), (Kind::Book, "book", "Book")];
+    /// None for no widget.
+    pub fn named(id: &str) -> Option<Kind> { Kind::ALL.iter().find(|k| k.1 == id).map(|k| k.0) }
+    /// `n` pixels wide, ready for Windows. Brighter with the mouse `over` it.
+    fn picture(self, gold: bool, n: usize, over: bool) -> Vec<u32> { match self { Kind::Medallion => crate::skin::medal(gold, n, over), Kind::Book => crate::skin::book(gold, n, over) } }
+}
 
 /// How wide it is at 100% scale, with its shadow.
 const WIDE: f32 = 60.0;
@@ -12,7 +24,7 @@ fn kept(at: (i32, i32), wide: i32, screen: [i32; 4]) -> (i32, i32) {
 
 #[cfg(windows)]
 mod imp {
-    use super::{WIDE, kept};
+    use super::{Kind, WIDE, kept};
     use crate::settings;
     use std::cell::{Cell, RefCell};
     use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, RECT, WPARAM};
@@ -31,11 +43,11 @@ mod imp {
     thread_local! {
         static MAIN: Cell<HWND> = const { Cell::new(HWND(std::ptr::null_mut())) };
         static CHARM: Cell<HWND> = const { Cell::new(HWND(std::ptr::null_mut())) };
-        static ON: Cell<bool> = const { Cell::new(false) };
+        static KIND: Cell<Option<Kind>> = const { Cell::new(None) };
         /// Gold or bronze, and the scale in percent.
         static WORN: Cell<(bool, u16)> = const { Cell::new((false, 100)) };
-        /// What it was last drawn as: gold, pixels, and whether the mouse is over it.
-        static DRAWN: Cell<(bool, i32, bool)> = const { Cell::new((false, 0, false)) };
+        /// What it was last drawn as: which one, gold, pixels, and whether the mouse is over it.
+        static DRAWN: Cell<(Option<Kind>, bool, i32, bool)> = const { Cell::new((None, false, 0, false)) };
         /// The window has been on the screen. Before that it is only starting.
         static SEEN: Cell<bool> = const { Cell::new(false) };
         static OVER: Cell<bool> = const { Cell::new(false) };
@@ -61,7 +73,7 @@ mod imp {
             let _ = SetWindowSubclass(h, Some(watch), 3, 0);
         }
     }
-    pub fn set(on: bool, gold: bool, scale: u16) { ON.set(on); WORN.set((gold, scale)); look(); }
+    pub fn set(kind: Option<Kind>, gold: bool, scale: u16) { KIND.set(kind); WORN.set((gold, scale)); look(); }
 
     /// Hides or shows it a little later. By then a window that was hidden to be closed is gone.
     fn look() { let c = CHARM.get(); if !c.is_invalid() { unsafe { let _ = PostMessageW(Some(c), LOOK, WPARAM(0), LPARAM(0)); } } }
@@ -88,7 +100,7 @@ mod imp {
         unsafe {
             let hidden = !IsWindowVisible(h).as_bool() || IsIconic(h).as_bool();
             if !hidden { SEEN.set(true); }
-            if !hidden || !ON.get() || !SEEN.get() {
+            if !hidden || KIND.get().is_none() || !SEEN.get() {
                 HELD.set(None);
                 OVER.set(false);
                 let _ = ShowWindow(c, SW_HIDE);
@@ -103,16 +115,17 @@ mod imp {
                 (r.left, r.top)
             });
             draw(c);
-            let (x, y) = kept(at, DRAWN.get().1, screen(at));
+            let (x, y) = kept(at, DRAWN.get().2, screen(at));
             let _ = SetWindowPos(c, Some(HWND_TOPMOST), x, y, 0, 0, SWP_NOSIZE | SWP_NOACTIVATE | SWP_SHOWWINDOW);
         }
     }
 
     fn draw(c: HWND) {
+        let Some(kind) = KIND.get() else { return };
         let (gold, scale) = WORN.get();
         let wide = (WIDE * scale as f32 / 100.0 * unsafe { GetDpiForWindow(MAIN.get()) }.max(96) as f32 / 96.0).round() as i32;
-        let now = (gold, wide, OVER.get());
-        if now != DRAWN.get() && unsafe { crate::shadow::blend(c, (wide, wide), &crate::skin::medal(gold, wide as usize, now.2)) } { DRAWN.set(now); }
+        let now = (Some(kind), gold, wide, OVER.get());
+        if now != DRAWN.get() && unsafe { crate::shadow::blend(c, (wide, wide), &kind.picture(gold, wide as usize, now.3)) } { DRAWN.set(now); }
     }
 
     unsafe extern "system" fn charm(c: HWND, msg: u32, w: WPARAM, l: LPARAM, _: usize, _: usize) -> LRESULT {
@@ -173,7 +186,7 @@ mod imp {
 #[cfg(not(windows))]
 mod imp {
     pub fn start(_: isize, _: impl Fn() + 'static) {}
-    pub fn set(_: bool, _: bool, _: u16) {}
+    pub fn set(_: Option<super::Kind>, _: bool, _: u16) {}
 }
 pub use imp::{set, start};
 
@@ -190,12 +203,14 @@ fn it_stays_on_the_screen() {
 
 #[cfg(test)]
 #[test]
-fn it_is_round_and_set_with_a_stone() {
-    for (gold, stone) in [(true, 8), (false, 16)] {
-        let (rest, over) = (crate::skin::medal(gold, 60, false), crate::skin::medal(gold, 60, true));
+fn it_is_set_with_a_stone() {
+    for (kind, gold, stone) in Kind::ALL.iter().flat_map(|k| [(k.0, true, 8), (k.0, false, 16)]) {
+        let (rest, over) = (kind.picture(gold, 60, false), kind.picture(gold, 60, true));
+        // The book is square, and the medallion isn't
+        assert_eq!(rest[9 * 60 + 9] >> 24 == 255, kind == Kind::Book);
         let at = |p: &[u32], x: usize, y: usize| p[y * 60 + x];
         assert_eq!((rest.len(), at(&rest, 0, 0), at(&rest, 59, 0)), (3600, 0, 0));
-        let mid = at(&rest, 30, 29);
+        let mid = at(&rest, 30, 29).max(at(&rest, 32, 30));
         assert_eq!(mid >> 24, 255);
         assert!((0..24).step_by(8).all(|s| s == stone || mid >> s & 255 < mid >> stone & 255), "{mid:x}");
         let sum = |p: &[u32]| p.iter().map(|c| (c >> 16 & 255) + (c >> 8 & 255) + (c & 255)).sum::<u32>();

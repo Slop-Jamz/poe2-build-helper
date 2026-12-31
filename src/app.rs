@@ -102,7 +102,7 @@ impl App {
     pub fn say(&mut self, text: impl Into<String>) { self.status = (text.into(), false); }
     pub fn fail(&mut self, text: impl Into<String>) { self.status = (text.into(), true); }
     /// The widget looks like the skin, and is as large as the scale says.
-    fn dress_widget(&self) { crate::charm::set(self.s.widget, Skin::named(&self.s.skin) == Skin::Emerald, self.s.scale); }
+    fn dress_widget(&self) { crate::charm::set(crate::charm::Kind::named(&self.s.widget), Skin::named(&self.s.skin) == Skin::Emerald, self.s.scale); }
     pub fn save(&mut self) { if let Err(e) = settings::save(&self.s) { self.fail(e); } }
     fn update_advice(&mut self) {
         self.advice = match (&self.me, &self.goal) { (Some(m), Some(g)) => Some(compare::advise(m, g, self.s.who.pick)), _ => None };
@@ -517,6 +517,22 @@ impl App {
         done
     }
 
+    /// What stays on the screen while the window is hidden.
+    fn setup_widget(&mut self, ui: &mut Ui) {
+        use crate::charm::Kind;
+        let was = self.s.widget.clone();
+        ui.horizontal(|ui| {
+            ui.label("Widget").on_hover_text("What stays on the screen while this window is hidden. Click it to open the window again, or drag it to where you want it.");
+            let name = Kind::ALL.iter().find(|k| k.1 == was).map_or("None", |k| k.2);
+            ui.pick(egui::ComboBox::from_id_salt("widget").width(150.0).selected_text(name), |ui| {
+                ui.selectable_value(&mut self.s.widget, String::new(), "None");
+                for (_, id, name) in Kind::ALL { ui.selectable_value(&mut self.s.widget, id.to_string(), name); }
+            });
+        });
+        if self.s.widget != was { self.save(); }
+        self.dress_widget();
+    }
+
     fn setup_look(&mut self, ui: &mut Ui) {
         heading(ui, "Look");
         let skin = Skin::named(&self.s.skin);
@@ -536,8 +552,7 @@ impl App {
             self.save();
         }
         self.setup_scale(ui);
-        if ui.checkbox(&mut self.s.widget, "Widget while hidden").on_hover_text("When this window is hidden, a small medallion stays on the screen. Click it to open the window again, or drag it to where you want it.").changed() { self.save(); }
-        self.dress_widget();
+        self.setup_widget(ui);
         // The original look has no bumps for light to catch
         if chosen.worn() && ui.checkbox(&mut self.s.light, "Light from the game").on_hover_text("Lights the metal and stone with the colors on your screen just around this window, as they change, and a little with your mouse. While this window shows, it looks at the screen as often as Updates says. The game's policy for tools says once per key press, so turn it on at your own risk. Nothing is saved or sent.").changed() { self.save(); }
         if chosen.worn() && self.s.light && self.s.tune.controls(ui) { self.save(); }

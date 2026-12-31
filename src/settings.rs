@@ -68,8 +68,9 @@ pub struct Settings {
     pub scale: u16,
     /// A shadow around the window.
     pub shadow: bool,
-    /// Whether a small medallion stands in for the window while it is hidden.
-    pub widget: bool,
+    /// What stands in for the window while it is hidden, one of charm::Kind::ALL. Empty is nothing.
+    #[serde(deserialize_with = "widget")]
+    pub widget: String,
     /// Whether the worn skin is lit by the colours on the screen around the window, and by the mouse.
     pub light: bool,
     /// How that light looks.
@@ -91,9 +92,17 @@ pub struct Settings {
     pub ticked: BTreeSet<String>,
 }
 
+/// For a day this only said whether there was one, which was the medallion.
+fn widget<'a, D: serde::Deserializer<'a>>(d: D) -> Result<String, D::Error> {
+    #[derive(Deserialize)]
+    #[serde(untagged)]
+    enum Was { On(bool), Named(String) }
+    Ok(match Was::deserialize(d)? { Was::On(true) => "medallion".into(), Was::On(false) => String::new(), Was::Named(s) => s })
+}
+
 impl Default for Settings {
     fn default() -> Self {
-        Settings { who: Default::default(), others: vec![], made: 0, refresh_key: "F7".into(), hide_key: "F8".into(), shot_key: "F9".into(), currency: String::new(), model: String::new(), skin: "exile".into(), font: String::new(), scale: 100, shadow: true, widget: true, light: false, tune: Default::default(), blur: false, glass: Default::default(), fps: 60, pointer: String::new(), pointer_scale: 100, old_pointer_size: None, looks: 10, ticked: BTreeSet::new() }
+        Settings { who: Default::default(), others: vec![], made: 0, refresh_key: "F7".into(), hide_key: "F8".into(), shot_key: "F9".into(), currency: String::new(), model: String::new(), skin: "exile".into(), font: String::new(), scale: 100, shadow: true, widget: String::new(), light: false, tune: Default::default(), blur: false, glass: Default::default(), fps: 60, pointer: String::new(), pointer_scale: 100, old_pointer_size: None, looks: 10, ticked: BTreeSet::new() }
     }
 }
 

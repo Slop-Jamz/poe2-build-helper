@@ -695,8 +695,6 @@ fn cast(gold: bool, w: usize, h: usize, scale: f32, period: f32, shape: impl Fn(
 /// The medallion that stands in for the hidden window, `n` pixels wide, as blue, green, red and how solid it is. A
 /// twisted rim around a cut stone, brighter while the mouse is over it.
 pub fn medal(gold: bool, n: usize, over: bool) -> Vec<u32> {
-    // It is worked out this many times finer than it is shown
-    const FINE: usize = 3;
     let scale = (n * FINE) as f32 / 60.0;
     let art = cast(gold, n * FINE, n * FINE, scale, 60.0, |x, y| {
         let (x, y) = (x - 30.0, y - 29.0);
@@ -726,20 +724,96 @@ pub fn medal(gold: bool, n: usize, over: bool) -> Vec<u32> {
         let to = |a: f32| -(a.cos() * 0.57 + a.sin() * 0.82);
         if r * (turn * std::f32::consts::TAU - mid).cos() < 8.8 { 0.80 - 0.022 * (x * 0.57 + y * 0.82) } else { 0.92 + 0.55 * to(mid) }
     };
-    let far = |x: usize, y: usize| (x as f32 + 0.5 - n as f32 * 0.5).hypot(y as f32 + 0.5 - n as f32 * 0.52) * 60.0 / n as f32;
+    let px = art.px.iter().enumerate().map(|(i, p)| { let (p, cut) = (p.to_array().map(f32::from), cut(i)); [p[0] * cut, p[1] * cut, p[2] * cut, p[3]] }).collect::<Vec<_>>();
+    shrunk(&px, n, over, |x, y| (x - 30.0).hypot(y - 31.2) - 22.5)
+}
+
+/// How many times finer than it is shown a widget is worked out.
+const FINE: usize = 3;
+
+/// A widget as Windows takes it, from one `FINE` times as large. `out` is how far a place is outside of the shape its
+/// shadow has, where the whole is 60 wide.
+fn shrunk(px: &[[f32; 4]], n: usize, over: bool, out: impl Fn(f32, f32) -> f32) -> Vec<u32> {
     (0..n * n).map(|i| {
         let (x, y) = (i % n, i / n);
         let mut sum = [0.0f32; 4];
         for k in 0..FINE * FINE { 
-            let i = (y * FINE + k / FINE) * n * FINE + x * FINE + k % FINE;
-            let (px, cut) = (art.px[i].to_array(), cut(i));
-            for (j, s) in sum.iter_mut().enumerate() { *s += px[j] as f32 * if j < 3 { cut } else { 1.0 } / (FINE * FINE) as f32; }
+            let p = px[(y * FINE + k / FINE) * n * FINE + x * FINE + k % FINE];
+            for (s, v) in sum.iter_mut().zip(p) { *s += v / (FINE * FINE) as f32; }
         }
-        let shade = 150.0 * (1.0 - step(22.5, 29.0, far(x, y))) * (1.0 - sum[3] / 255.0);
+        let shade = 150.0 * (1.0 - step(0.0, 6.5, out((x as f32 + 0.5) * 60.0 / n as f32, (y as f32 + 0.5) * 60.0 / n as f32))) * (1.0 - sum[3] / 255.0);
         let a = (sum[3] + shade).round().min(255.0);
         let c = |v: f32| ((v * if over { 1.28 } else { 1.0 }).min(a)) as u32;
         (a as u32) << 24 | c(sum[0]) << 16 | c(sum[1]) << 8 | c(sum[2])
     }).collect()
+}
+
+/// The same as a square book: worn leather with a banded spine, bound at its corners and set with a stone.
+pub fn book(gold: bool, n: usize, over: bool) -> Vec<u32> {
+    let (wide, scale) = (n * FINE, (n * FINE) as f32 / 60.0);
+    // The cover, and the pages that show below it and beside it
+    let (left, top, right, low) = (6.0, 6.0, 51.5, 50.5);
+    const PAGES: f32 = 2.6;
+    let (cx, cy) = (33.0, 28.25);
+    let metal = cast(gold, wide, wide, scale, 60.0, |x, y| {
+        let mut p = Point::default();
+        let (dx, dy) = ((x - 15.0).min(right - x), (y - top).min(low - y));
+        // A rim all round the cover, and plates across its corners
+        if x > 14.0 { p.over(1.3 - (dx.min(dy) - 1.3).abs(), 0.55 + 0.35 * ridge(dx.min(dy), 1.3, 1.4)); }
+        if dx > 0.0 && dy > 0.0 {
+            let d = 11.5 - dx - dy;
+            p.over(d, 0.62 + 0.42 * ridge(d, 1.3, 1.4));
+            let stud = 1.9 - (dx - 3.6).hypot(dy - 3.6);
+            if stud > 0.0 { p.over(stud, 0.8 + 0.5 * (stud / 1.9).sqrt()); }
+        }
+        // Bands around the spine
+        for at in [13.0, 28.25, 43.5] { if x < 14.6 { p.over((1.5 - (y - at).abs()).min(x - left + 0.6), 0.5 + 0.6 * ridge(y, at, 1.6)); } }
+        let (x, y) = (x - cx, y - cy);
+        p.ring(x, y, 11.6, 1.0, 0.8);
+        for (a, b) in [(x, y), (-x, y), (y, x), (-y, x)] { p.leaf(a - 9.6, b, 5.2, 1.7); }
+        p.boss(x, y, 14.0, true);
+        p
+    });
+    let leather = |x: f32, y: f32| -> [f32; 4] {
+        let solid = |d: f32| (d * 2.0 + 0.5).clamp(0.0, 1.0);
+        let cover = solid((x - left).min(right - x).min(y - top).min(low - y));
+        let high = |x: f32, y: f32| {
+            // The spine is round, with a crease where the cover folds
+            let spine = if x < 14.0 { 1.5 * ridge(x, 10.0, 5.2) } else { 0.0 };
+            let edge = (right - x).min(y - top).min(low - y).clamp(0.0, 1.6) * 0.5;
+            spine + edge - 0.9 * ridge(x, 14.6, 1.2) + 0.8 * rough(x / 60.0, y / 60.0, 34, 3, 71)
+        };
+        let (gx, gy) = ((high(x + 0.3, y) - high(x - 0.3, y)) / 0.6, (high(x, y + 0.3) - high(x, y - 0.3)) / 0.6);
+        let light = ((gx * 0.5 + gy * 0.72 + 0.62) / (gx * gx + gy * gy + 1.0).sqrt()).max(0.0);
+        // Rubbed pale where it has been held
+        let worn = step(0.45, 0.8, rough(x / 60.0, y / 60.0, 6, 4, 77));
+        let l = 0.30 + 1.05 * light;
+        let own = if gold { [62.0 + 26.0 * worn, 37.0 + 17.0 * worn, 22.0 + 9.0 * worn] } else { [70.0 + 26.0 * worn, 30.0 + 15.0 * worn, 22.0 + 9.0 * worn] };
+        let paper = solid((x - left - 1.5).min(right + PAGES - x).min(y - top - 1.5).min(low + PAGES - y));
+        let leaf = if x - right > y - low { x - right } else { y - low };
+        // Lines between the pages, darker close under the cover
+        let page = (0.42 + 0.40 * (leaf / PAGES).clamp(0.0, 1.0)) * (0.84 + 0.16 * (leaf * 5.2).sin());
+        let paper_own = [226.0 * page, 200.0 * page, 150.0 * page];
+        let a = cover + paper * (1.0 - cover);
+        let c = |k: usize| own[k] * l * cover + paper_own[k] * paper * (1.0 - cover);
+        [c(0), c(1), c(2), a * 255.0]
+    };
+    let solid = |x: i32, y: i32| if x < 0 || y < 0 { 0.0 } else { metal.px[y as usize * wide + x as usize].a() as f32 / 255.0 };
+    let (fall_x, fall_y) = ((0.8 * scale) as i32, (1.2 * scale) as i32);
+    let px = (0..wide * wide).map(|i| {
+        let (px, py) = (i % wide, i / wide);
+        let (x, y) = (px as f32 / scale + 0.17, py as f32 / scale + 0.17);
+        let (m, under) = (metal.px[i].to_array().map(f32::from), leather(x, y));
+        // The metal throws a small shadow on the leather
+        let dark = 1.0 - 0.55 * solid(px as i32 - fall_x, py as i32 - fall_y);
+        // Each side of the stone takes its own share of the light
+        let (dx, dy) = (x - cx, y - cy);
+        let r = dx.abs() + dy.abs();
+        let cut = if !gold || r > 5.9 { 1.0 } else if r < 2.9 { 0.85 } else { 0.95 - 0.42 * (dx.signum() * 0.4 + dy.signum() * 0.6) };
+        let clear = 1.0 - m[3] / 255.0;
+        [m[0] * cut + under[0] * dark * clear, m[1] * cut + under[1] * dark * clear, m[2] * cut + under[2] * dark * clear, m[3] + under[3] * clear]
+    }).collect::<Vec<_>>();
+    shrunk(&px, n, over, |x, y| { let (dx, dy) = ((left - x).max(x - right - PAGES), (top + 1.2 - y).max(y - low - PAGES - 1.2)); dx.max(0.0).hypot(dy.max(0.0)) + dx.max(dy).min(0.0) + 0.5 })
 }
 
 /// The window's frame: a plaited band between two rims, with a set stone and scrolls at each corner. The gold one

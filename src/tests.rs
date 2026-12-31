@@ -318,6 +318,9 @@ fn bonded_effects_only_count_when_they_work() {
 fn characters_are_kept_apart() {
     use crate::settings::{Settings, file};
     // Saved before there could be more than one
+    // The widget was a yes or no at first
+    for (was, is) in [("true", "medallion"), ("false", ""), ("\"book\"", "book")] { assert_eq!(serde_json::from_str::<Settings>(&format!(r#"{{"widget":{was}}}"#)).unwrap().widget, is); }
+    assert_eq!(serde_json::from_str::<Settings>("{}").unwrap().widget, "");
     let old = r#"{"profile":"https://poe.ninja/poe2/profile/A-1/league/character/Bowy","notes":"Keep the boots","pick":[1,0,2],"me":"code","currency":"9 div","hide_key":"F5","ticked":["a / b / c"]}"#;
     let mut s: Settings = serde_json::from_str(old).unwrap();
     assert_eq!((s.who.id, s.who.pick, s.who.title(None).as_str(), s.hide_key.as_str(), s.ticked.len()), (0, (1, 0, 2), "Bowy", "F5", 1));

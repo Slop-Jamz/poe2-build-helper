@@ -14,7 +14,7 @@ A small window over Path of Exile 2 where you ask Claude about your own characte
 | Key | What it does |
 |---|---|
 | F7 | Opens your poe.ninja page. Refresh there, copy the Path of Building code, and press F7 again |
-| F8 | Shows or hides the window. While it is hidden, a small medallion stays: click it to open the window, or drag it where you want it |
+| F8 | Shows or hides the window. For a button to click instead, choose a **Widget** in Setup: a medallion or a book stays on the screen while the window is hidden, and you can drag it where you want it |
 | F9 | Adds the screenshot you copied with Win+Shift+S to your question |
 
 - **Ask:** type a question or press one of the quick ones. Claude is told your gear, skills, totals and what changed since the last read, passives, currency, notes and guide progress. It can search the web and nothing else on your computer.
