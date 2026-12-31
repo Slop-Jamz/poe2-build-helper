@@ -20,6 +20,7 @@ mod single;
 mod skin;
 #[cfg(test)]
 mod tests;
+mod timeline;
 mod tome;
 mod written;
 

@@ -165,7 +165,8 @@ A place to jot down ideas for later. Nothing here is being built yet. Add a line
 
 - [x] Your own notes on a card. Built on 2026-12-30. They are saved as you type, kept through a reset, and never sent to Claude.
 - [x] A search box in the journal. Built on 2026-12-30. It looks in names, entries and your notes, and a locked name finds as little as a made-up one.
-- [ ] A timeline that fills in as you play, and a family tree. Explained in section 9.
+- [x] A timeline that fills in as you play. Explained in section 9. Built on 2026-12-31.
+- [ ] A family tree, later. Explained in section 9.
 - Shelved on 2026-12-31: small drawings for people and places. The first three samples were not liked. The idea stays in section 10.
 
 ## 7. Hiding the window
@@ -187,7 +188,13 @@ A place to jot down ideas for later. Nothing here is being built yet. Add a line
 
 ## 9. The timeline
 
-Not built. This explains how it would work, so that you can change it first.
+Built on 2026-12-31, but for the family tree. Tried on a copy of your progress with the real log, not over the running game.
+
+**As built.** 87 events, each resting on a journal card, checked twice by a separate agent. Oldest at the top, your own journey at the bottom, with the day you first reached each area. A test makes sure that nothing shows early, at every point of the story. Two things differ from the plan below:
+- A few old tales have no date and no certain place. They stand at the very top under "Long ago", which says so, instead of staying off the timeline.
+- Every area of your journey has its date beside it. An area set by hand has none, because only the log knows the day.
+
+**The plan as it was:**
 
 **What you see.** A third button in the Lore tab, next to Loremaster and Journal. It opens a long strip of the same paper, which you scroll from the oldest events at the top to your own journey at the bottom. A line of ink runs down the left side. Each event is a dot on it, with a few words, and a date where the game gives one. With what you have found so far it would look about like this:
 
@@ -232,9 +239,9 @@ Not built. This explains how it would work, so that you can change it first.
 5. The family tree, after you have tried the timeline.
 
 **To decide together**
-- [ ] Oldest at the top, or your own journey at the top?
-- [ ] Should your own journey list every area with the date you reached it? The game's log has those dates.
-- [ ] Is the family tree wanted at all, or is the timeline enough?
+- [x] Oldest at the top, or your own journey at the top? Oldest at the top.
+- [x] Should your own journey list every area with the date you reached it? The game's log has those dates. Yes, with dates.
+- [x] Is the family tree wanted at all, or is the timeline enough? Not for now.
 
 ## 10. The drawings (shelved)
 

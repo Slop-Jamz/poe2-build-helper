@@ -1,0 +1,894 @@
+{
+ "note": "What happened, and in what order. It has spoilers for the whole story.",
+ "eras": [
+  {
+   "id": "tales",
+   "name": "Long ago",
+   "note": "Old tales. Nobody can say just when these happened."
+  },
+  {
+   "id": "first",
+   "name": "The older world",
+   "note": ""
+  },
+  {
+   "id": "gods",
+   "name": "The age of the gods",
+   "note": "Pieced together from old tales, and from what people say."
+  },
+  {
+   "id": "vaal",
+   "name": "The age of the Vaal",
+   "note": ""
+  },
+  {
+   "id": "empire",
+   "name": "The Eternal Empire",
+   "note": ""
+  },
+  {
+   "id": "twenty",
+   "name": "Twenty years ago",
+   "note": ""
+  },
+  {
+   "id": "before",
+   "name": "Before your journey",
+   "note": ""
+  },
+  {
+   "id": "journey",
+   "name": "Your journey",
+   "note": ""
+  }
+ ],
+ "events": [
+  {
+   "id": "tales-agnar",
+   "era": "tales",
+   "at": [
+    "G1_6"
+   ],
+   "text": "Agnar is made for the first clan leader, who leads his people to Ogham with it.",
+   "card": "agnar"
+  },
+  {
+   "id": "tales-nasima",
+   "era": "tales",
+   "at": [
+    "G2_town"
+   ],
+   "text": "Nasima, sent to raid her own people, knows her mother's voice and turns on her captors.",
+   "card": "nasima"
+  },
+  {
+   "id": "tales-jamanra",
+   "era": "tales",
+   "at": [
+    "G2_4_1",
+    "G2_5_1",
+    "G2_6"
+   ],
+   "text": "Jamanra asks the Maraketh to treat the Faridun as equals, and is shamed for it.",
+   "card": "jamanra"
+  },
+  {
+   "id": "first-precursors",
+   "era": "first",
+   "at": [
+    "G4_town"
+   ],
+   "text": "An old civilization makes a weapon against Corruption.",
+   "card": "precursors",
+   "when": "thousands of years ago"
+  },
+  {
+   "id": "first-hooded",
+   "era": "first",
+   "at": [
+    "G4_8b"
+   ],
+   "text": "Sin, still a mortal boy, is sent away with his brother and sister to live among the Azmeri.",
+   "card": "hooded",
+   "when": "thousands of years ago"
+  },
+  {
+   "id": "first-azmeri",
+   "era": "first",
+   "at": [
+    "G4_8b"
+   ],
+   "text": "A great fire ends the older world. The Azmeri live through it.",
+   "card": "azmeri"
+  },
+  {
+   "id": "first-wasting",
+   "era": "first",
+   "at": [
+    "G4_4_2"
+   ],
+   "text": "The Great Wasting wipes out all history before it.",
+   "card": "wasting",
+   "when": "the same time"
+  },
+  {
+   "id": "gods-varashta",
+   "era": "gods",
+   "at": [
+    "G2_13"
+   ],
+   "text": "Varashta builds the proving grounds, with a helper named Zarokh.",
+   "card": "varashta",
+   "when": "in the Winter of the World"
+  },
+  {
+   "id": "gods-lostcity",
+   "era": "gods",
+   "at": [
+    "G2_4_2"
+   ],
+   "text": "The first stone of Keth is laid, where seven waters meet.",
+   "card": "lostcity"
+  },
+  {
+   "id": "gods-orbala",
+   "era": "gods",
+   "at": [
+    "G2_4_1",
+    "G2_5_1",
+    "G2_6"
+   ],
+   "text": "Orbala makes the Horn of the Vastiri, to stand against Saresh.",
+   "card": "orbala"
+  },
+  {
+   "id": "gods-innocence",
+   "era": "gods",
+   "at": [
+    "G5_8_1"
+   ],
+   "text": "Innocence turns people against his own brother, and becomes a god by it.",
+   "card": "innocence"
+  },
+  {
+   "id": "gods-hooded",
+   "era": "gods",
+   "at": [
+    "G3_1"
+   ],
+   "text": "Sin's brother makes a god of him, against his will.",
+   "card": "hooded",
+   "when": "thousands of years ago"
+  },
+  {
+   "id": "gods-oriath",
+   "era": "gods",
+   "at": [
+    "G5_8_1"
+   ],
+   "text": "The followers of Innocence found Oriath.",
+   "card": "oriath"
+  },
+  {
+   "id": "gods-twilight",
+   "era": "gods",
+   "at": [
+    "G5_14"
+   ],
+   "text": "The Twilight Order begins, out of hatred for Innocence.",
+   "card": "twilight",
+   "when": "soon after Oriath was settled"
+  },
+  {
+   "id": "gods-balbala",
+   "era": "gods",
+   "at": [
+    "G2_2"
+   ],
+   "text": "Balbala leads foreign warriors to the top of the Halani Gates, and every defender is killed.",
+   "card": "balbala",
+   "when": "at least two or three thousand years ago, by Zarka's reckoning"
+  },
+  {
+   "id": "gods-azarian",
+   "era": "gods",
+   "at": [
+    "G2_8"
+   ],
+   "text": "The Faridun take in Azarian, a child left to die. His mother later becomes a goddess.",
+   "card": "azarian"
+  },
+  {
+   "id": "gods-garukhan",
+   "era": "gods",
+   "at": [
+    "G3_1"
+   ],
+   "text": "Sin loves Garukhan in Keth, and they have a daughter.",
+   "card": "garukhan"
+  },
+  {
+   "id": "gods-beast",
+   "era": "gods",
+   "at": [
+    "G4_town"
+   ],
+   "text": "Sin makes the first Beast, and the gods fall asleep.",
+   "card": "beast"
+  },
+  {
+   "id": "gods-keth",
+   "era": "gods",
+   "at": [
+    "G2_4_1"
+   ],
+   "text": "Keth fades, and the sands close over it.",
+   "card": "keth",
+   "when": "over centuries"
+  },
+  {
+   "id": "vaal-beast",
+   "era": "vaal",
+   "at": [
+    "G4_town"
+   ],
+   "text": "The Vaal study the Beast for centuries.",
+   "card": "beast"
+  },
+  {
+   "id": "vaal-vaal",
+   "era": "vaal",
+   "at": [
+    "G3_6_2"
+   ],
+   "text": "The Vaal run short of workers, and sacrifice their own people to drive machines of stone.",
+   "card": "vaal"
+  },
+  {
+   "id": "vaal-doryani",
+   "era": "vaal",
+   "at": [
+    "G3_town"
+   ],
+   "text": "Doryani has a device built in secret, even from his Queen, to save the Vaal.",
+   "card": "doryani"
+  },
+  {
+   "id": "vaal-atziri",
+   "era": "vaal",
+   "at": [
+    "G4_town"
+   ],
+   "text": "Queen Atziri will not be patient. She means to commune with the Beast.",
+   "card": "atziri"
+  },
+  {
+   "id": "vaal-vaal-2",
+   "era": "vaal",
+   "at": [
+    "G1_1"
+   ],
+   "text": "The empire of the Vaal ends in a great disaster.",
+   "card": "vaal",
+   "when": "about 2,000 years ago"
+  },
+  {
+   "id": "vaal-utzaal",
+   "era": "vaal",
+   "at": [
+    "G3_1"
+   ],
+   "text": "Utzaal is flooded, and most of its people drown.",
+   "card": "utzaal",
+   "when": "in the same disaster"
+  },
+  {
+   "id": "vaal-cataclysm",
+   "era": "vaal",
+   "at": [
+    "G4_town"
+   ],
+   "text": "The survivors reach the Azmeri in the mountains. History counts 3,126 of them.",
+   "card": "cataclysm",
+   "when": "after the disaster"
+  },
+  {
+   "id": "vaal-azak",
+   "era": "vaal",
+   "at": [
+    "G3_2_1"
+   ],
+   "text": "The Azak and the Orok begin their long war.",
+   "card": "azak"
+  },
+  {
+   "id": "empire-azmeri",
+   "era": "empire",
+   "at": [
+    "G1_1"
+   ],
+   "text": "Thousands of Azmeri come down from the mountains and found the Eternal Empire.",
+   "card": "azmeri",
+   "when": "after the Vaal fell"
+  },
+  {
+   "id": "empire-eternals",
+   "era": "empire",
+   "at": [
+    "G1_1"
+   ],
+   "text": "The Empire conquers the Ezomytes and the Maraketh, and raids the Karui for slaves.",
+   "card": "eternals",
+   "when": "over many years"
+  },
+  {
+   "id": "empire-cemetery",
+   "era": "empire",
+   "at": [
+    "G1_7"
+   ],
+   "text": "The Empire builds its tombs over the graves of the Ezomytes.",
+   "card": "cemetery"
+  },
+  {
+   "id": "empire-lachlann",
+   "era": "empire",
+   "at": [
+    "G1_11"
+   ],
+   "text": "The wife and sons of a Count of Ogham are murdered by the Eternals.",
+   "card": "lachlann",
+   "when": "1215, on a gravestone"
+  },
+  {
+   "id": "empire-prison",
+   "era": "empire",
+   "at": [
+    "G4_5_1"
+   ],
+   "text": "The Empire builds an island prison in the waters of the Karui.",
+   "card": "prison",
+   "when": "1315, on its founding plaque"
+  },
+  {
+   "id": "empire-skothe",
+   "era": "empire",
+   "at": [
+    "G1_5"
+   ],
+   "text": "Rigwald kills King Skothe, who bowed to the emperor.",
+   "card": "skothe"
+  },
+  {
+   "id": "empire-greatwolf",
+   "era": "empire",
+   "at": [
+    "G1_1"
+   ],
+   "text": "Rigwald calls on the First Ones for help, and the Greatwolf answers.",
+   "card": "greatwolf"
+  },
+  {
+   "id": "empire-purity",
+   "era": "empire",
+   "at": [
+    "G1_1"
+   ],
+   "text": "The Purity Rebellion. Emperor Chitus is killed, and High Templar Voll takes his crown.",
+   "card": "purity",
+   "when": "about 300 years ago"
+  },
+  {
+   "id": "empire-redvale",
+   "era": "empire",
+   "at": [
+    "G1_5"
+   ],
+   "text": "The last battle in the Red Vale. The clans of Ogham win their freedom.",
+   "card": "redvale"
+  },
+  {
+   "id": "empire-eternals-2",
+   "era": "empire",
+   "at": [
+    "G1_1"
+   ],
+   "text": "The Eternal Empire is gone.",
+   "card": "eternals",
+   "when": "about 300 years ago"
+  },
+  {
+   "id": "empire-prison-2",
+   "era": "empire",
+   "at": [
+    "G4_5_1"
+   ],
+   "text": "No ship comes for the island prison, and nobody unlocks the cells.",
+   "card": "prison",
+   "when": "about 300 years ago"
+  },
+  {
+   "id": "twenty-dominus",
+   "era": "twenty",
+   "at": [
+    "G5_12"
+   ],
+   "text": "High Templar Dominus sends hundreds of exiles to Wraeclast.",
+   "card": "dominus"
+  },
+  {
+   "id": "twenty-beast",
+   "era": "twenty",
+   "at": [
+    "G4_town"
+   ],
+   "text": "The first Beast is slain.",
+   "card": "beast",
+   "when": "20 years ago"
+  },
+  {
+   "id": "twenty-falloriath",
+   "era": "twenty",
+   "at": [
+    "G5_town"
+   ],
+   "text": "The slaves of Oriath turn to Kitava and break free. Then he lays the city waste.",
+   "card": "falloriath",
+   "when": "20 years ago"
+  },
+  {
+   "id": "twenty-tukohama",
+   "era": "twenty",
+   "at": [
+    "G1_1"
+   ],
+   "text": "Another exile slays Tukohama, the Karui god of war.",
+   "card": "tukohama",
+   "when": "about 20 years ago"
+  },
+  {
+   "id": "twenty-hooded",
+   "era": "twenty",
+   "at": [
+    "G3_1"
+   ],
+   "text": "Sin has his own daughter killed. He believes it is the only way to save humanity.",
+   "card": "hooded"
+  },
+  {
+   "id": "twenty-kitava",
+   "era": "twenty",
+   "at": [
+    "G1_1"
+   ],
+   "text": "The same exile slays Kitava, the god of hunger.",
+   "card": "kitava",
+   "when": "about 20 years ago"
+  },
+  {
+   "id": "twenty-kalguurans",
+   "era": "twenty",
+   "at": [
+    "G1_1"
+   ],
+   "text": "Kalguuran traders come back to Wraeclast.",
+   "card": "kalguurans",
+   "when": "about 20 years ago"
+  },
+  {
+   "id": "twenty-hooded-2",
+   "era": "twenty",
+   "at": [
+    "G1_13_1"
+   ],
+   "text": "The Hooded One keeps the Seed of Corruption hidden from ambitious men.",
+   "card": "hooded",
+   "when": "for twenty years"
+  },
+  {
+   "id": "twenty-twilight",
+   "era": "twenty",
+   "at": [
+    "G5_town"
+   ],
+   "text": "The Twilight Order makes the ruins of Oriath its own.",
+   "card": "twilight",
+   "when": "after Oriath fell"
+  },
+  {
+   "id": "twenty-cradle",
+   "era": "twenty",
+   "at": [
+    "G5_14"
+   ],
+   "text": "Nine children are picked in the Cradle, so that one can be the Saviour.",
+   "card": "cradle"
+  },
+  {
+   "id": "before-faridun",
+   "era": "before",
+   "at": [
+    "G2_2"
+   ],
+   "text": "A foreign woman offers the Faridun the power to take back what was theirs.",
+   "card": "faridun"
+  },
+  {
+   "id": "before-oriana",
+   "era": "before",
+   "at": [
+    "G1_14"
+   ],
+   "text": "Oriana comes from the Vastiri Desert to marry Count Geonor.",
+   "card": "oriana"
+  },
+  {
+   "id": "before-geonor",
+   "era": "before",
+   "at": [
+    "G1_town"
+   ],
+   "text": "Count Geonor takes his most loyal men into the Grelwood.",
+   "card": "geonor",
+   "when": "one night"
+  },
+  {
+   "id": "before-seed",
+   "era": "before",
+   "at": [
+    "G1_13_1"
+   ],
+   "text": "The Count steals the Seed of Corruption.",
+   "card": "seed",
+   "when": "that night"
+  },
+  {
+   "id": "before-tree",
+   "era": "before",
+   "at": [
+    "G1_6"
+   ],
+   "text": "The Count binds a stranger in a hood to the Tree of Souls, with the sword Agnar.",
+   "card": "tree",
+   "when": "that night"
+  },
+  {
+   "id": "before-una",
+   "era": "before",
+   "at": [
+    "G1_town"
+   ],
+   "text": "The Count's justice grows cruel. Una flees when soldiers come for her family.",
+   "card": "una"
+  },
+  {
+   "id": "before-freythorn",
+   "era": "before",
+   "at": [
+    "G1_12"
+   ],
+   "text": "Strangers bring their cult to Freythorn.",
+   "card": "freythorn",
+   "when": "a little while back, says Finn"
+  },
+  {
+   "id": "before-manor",
+   "era": "before",
+   "at": [
+    "G1_14"
+   ],
+   "text": "The Count has the floor of his manor torn up, and twisted shapes are found under a layer of ash.",
+   "card": "manor"
+  },
+  {
+   "id": "before-connal",
+   "era": "before",
+   "at": [
+    "G2_1"
+   ],
+   "text": "Connal Preas plans to take hold of the Count, and is put on the rack for it.",
+   "card": "connal"
+  },
+  {
+   "id": "journey-hanging",
+   "era": "journey",
+   "at": [
+    "G1_1"
+   ],
+   "text": "You are sentenced to hang in Ogham, and break free.",
+   "card": "hanging",
+   "before": true
+  },
+  {
+   "id": "journey-miller",
+   "era": "journey",
+   "at": [
+    "G1_town"
+   ],
+   "text": "You kill the miller, who came back from the dead.",
+   "card": "miller",
+   "before": true
+  },
+  {
+   "id": "journey-clearfell",
+   "era": "journey",
+   "at": [
+    "G1_town"
+   ],
+   "text": "Clearfell takes you in, behind its wooden walls.",
+   "card": "clearfell"
+  },
+  {
+   "id": "journey-rustking",
+   "era": "journey",
+   "at": [
+    "G1_6"
+   ],
+   "text": "You bring down the Rust King.",
+   "card": "rustking",
+   "before": true
+  },
+  {
+   "id": "journey-hooded",
+   "era": "journey",
+   "at": [
+    "G1_6"
+   ],
+   "text": "You cut a hooded shade down from the Tree of Souls.",
+   "card": "hooded",
+   "before": true
+  },
+  {
+   "id": "journey-lachlann",
+   "era": "journey",
+   "at": [
+    "G1_11"
+   ],
+   "text": "Lachlann finds the graves of his family, and turns on you.",
+   "card": "lachlann",
+   "before": true
+  },
+  {
+   "id": "journey-ogham",
+   "era": "journey",
+   "at": [
+    "G1_14"
+   ],
+   "text": "The Count's guard burns Ogham village to the ground.",
+   "card": "ogham",
+   "before": true
+  },
+  {
+   "id": "journey-leitis",
+   "era": "journey",
+   "at": [
+    "G1_14"
+   ],
+   "text": "You save Leitis from the Executioner, too late for Eamon.",
+   "card": "leitis",
+   "before": true
+  },
+  {
+   "id": "journey-oriana",
+   "era": "journey",
+   "at": [
+    "G2_1"
+   ],
+   "text": "Countess Oriana flees towards the desert with the Seed of Corruption.",
+   "card": "oriana",
+   "before": true
+  },
+  {
+   "id": "journey-geonor",
+   "era": "journey",
+   "at": [
+    "G2_1"
+   ],
+   "text": "Count Geonor dies in the depths of his manor, in the shape of a wolf.",
+   "card": "geonor",
+   "before": true
+  },
+  {
+   "id": "journey-ardura",
+   "era": "journey",
+   "at": [
+    "G2_town"
+   ],
+   "text": "You drive off raiders, and earn a place on the Ardura's caravan.",
+   "card": "ardura"
+  },
+  {
+   "id": "journey-faridun",
+   "era": "journey",
+   "at": [
+    "G2_2"
+   ],
+   "text": "The foreign woman brings the Beast to the Faridun. Some of them are horrified.",
+   "card": "faridun",
+   "before": true,
+   "stands": "G2_town"
+  },
+  {
+   "id": "journey-risu",
+   "era": "journey",
+   "at": [
+    "G2_2"
+   ],
+   "text": "You find Risu, left to die in Mawdun Mine.",
+   "card": "risu",
+   "before": true
+  },
+  {
+   "id": "journey-jamanra",
+   "era": "journey",
+   "at": [
+    "G2_4_1",
+    "G2_5_1",
+    "G2_6"
+   ],
+   "text": "Jamanra turns the sands against the Ardura at the Halani Gates.",
+   "card": "jamanra",
+   "before": true
+  },
+  {
+   "id": "journey-watergoddess",
+   "era": "journey",
+   "at": [
+    "G2_8"
+   ],
+   "text": "Azarian falls before his mother's shrine. She asks you to end her with fire.",
+   "card": "watergoddess",
+   "before": true
+  },
+  {
+   "id": "journey-zalmarath",
+   "era": "journey",
+   "at": [
+    "G2_8"
+   ],
+   "text": "You win the flame ruby from Zalmarath in the Titan Grotto.",
+   "card": "zalmarath",
+   "before": true
+  },
+  {
+   "id": "journey-dreadnought",
+   "era": "journey",
+   "at": [
+    "G2_12"
+   ],
+   "text": "The clans of the Maraketh join to catch the Dreadnought.",
+   "card": "dreadnought",
+   "before": true
+  },
+  {
+   "id": "journey-jamanra-2",
+   "era": "journey",
+   "at": [
+    "G3_1"
+   ],
+   "text": "You fight Jamanra aboard the Dreadnought, and Sekhema Asala takes his head.",
+   "card": "jamanra",
+   "before": true
+  },
+  {
+   "id": "journey-utzaal",
+   "era": "journey",
+   "at": [
+    "G3_8"
+   ],
+   "text": "You drain the lake over Utzaal through the old waterways.",
+   "card": "utzaal",
+   "before": true
+  },
+  {
+   "id": "journey-utzaal-2",
+   "era": "journey",
+   "at": [
+    "G3_14"
+   ],
+   "text": "You step through the Gateway, into Utzaal before its fall.",
+   "card": "utzaal",
+   "before": true
+  },
+  {
+   "id": "journey-doryani",
+   "era": "journey",
+   "at": [
+    "G4_town"
+   ],
+   "text": "You fight Doryani in the past, and he comes back with you.",
+   "card": "doryani",
+   "before": true
+  },
+  {
+   "id": "journey-weapon",
+   "era": "journey",
+   "at": [
+    "G4_8b"
+   ],
+   "text": "All the pieces of the Weapon are found.",
+   "card": "weapon",
+   "before": true
+  },
+  {
+   "id": "journey-tavakai",
+   "era": "journey",
+   "at": [
+    "G4_11_1b"
+   ],
+   "text": "The Weapon is forged. Tavakai takes it, and goes back to Ngakanu.",
+   "card": "tavakai",
+   "before": true
+  },
+  {
+   "id": "journey-tavakai-2",
+   "era": "journey",
+   "at": [
+    "G5_1"
+   ],
+   "text": "You defeat Tavakai, and the Hooded One cures his fever.",
+   "card": "tavakai",
+   "before": true
+  },
+  {
+   "id": "journey-asala",
+   "era": "journey",
+   "at": [
+    "G5_1"
+   ],
+   "text": "The Karui and the Maraketh sail for Oriath.",
+   "card": "asala",
+   "before": true
+  },
+  {
+   "id": "journey-innocence",
+   "era": "journey",
+   "at": [
+    "G5_14"
+   ],
+   "text": "Innocence gives up his Divinity, and passes the power to Sin.",
+   "card": "innocence",
+   "before": true
+  },
+  {
+   "id": "journey-lumerius",
+   "era": "journey",
+   "at": [
+    "G6_town"
+   ],
+   "text": "You kill Lumerius, the chosen Saviour.",
+   "card": "lumerius",
+   "before": true
+  },
+  {
+   "id": "journey-cataclysm",
+   "era": "journey",
+   "at": [
+    "G6_town"
+   ],
+   "text": "A new Cataclysm tears Oriath apart.",
+   "card": "cataclysm",
+   "before": true
+  },
+  {
+   "id": "journey-asala-2",
+   "era": "journey",
+   "at": [
+    "G6_5"
+   ],
+   "text": "You break the nightmare that holds Asala.",
+   "card": "asala",
+   "before": true
+  },
+  {
+   "id": "journey-oriana-2",
+   "era": "journey",
+   "at": [
+    "G6_6_1"
+   ],
+   "text": "Oriana falls in a nightmare, still searching for her son.",
+   "card": "oriana",
+   "before": true
+  }
+ ]
+}

@@ -28,7 +28,7 @@ const NOTHING: &str = "My book has nothing on that.";
 const AGAIN: &str = "That answer used something that isn't in the book. Answer the same question again from the book alone, without mentioning this. If the book doesn't hold it, say only \"My book has nothing on that.\"";
 
 #[derive(PartialEq, Clone, Copy)]
-enum Page { Master, Journal }
+enum Page { Master, Journal, Timeline }
 
 pub struct Lore {
     pub known: Known,
@@ -56,6 +56,7 @@ pub struct Lore {
     search: String,
     notes: Notes,
     entry: Option<String>,
+    timeline: crate::timeline::View,
     further: bool,
     /// Whether Setup is asking if the lore should be reset, and whether the log is being read because it was.
     resetting: bool,
@@ -78,7 +79,7 @@ impl Lore {
 
     fn of(ctx: &egui::Context, known: Known) -> Lore {
         let who = known.who;
-        let mut l = Lore { first: known.seen.is_empty(), known, watch: None, start: None, page: Page::Master, chat: Chat::load(&LOREMASTER, who), draft: String::new(), running: None, retried: false, quill: None, to_end: true, shown: Default::default(), md: CommonMarkCache::default(), cards: vec![], kind: None, search: String::new(), notes: Notes::load(who), entry: None, further: false, resetting: false, rereading: false, opening: false, find: false, looked: std::time::Instant::now() };
+        let mut l = Lore { first: known.seen.is_empty(), known, watch: None, start: None, page: Page::Master, chat: Chat::load(&LOREMASTER, who), draft: String::new(), running: None, retried: false, quill: None, to_end: true, shown: Default::default(), md: CommonMarkCache::default(), cards: vec![], kind: None, search: String::new(), notes: Notes::load(who), entry: None, timeline: Default::default(), further: false, resetting: false, rereading: false, opening: false, find: false, looked: std::time::Instant::now() };
         // Without the progress that belongs to it, a chat may know too much
         if l.known.seen.is_empty() && !l.known.unlimited { l.forget(); }
         l.follow(ctx);
@@ -123,7 +124,7 @@ impl App {
         let next = self.lore.known.hand_over(who);
         // The log's reader still has the old character's news, which has just been read here
         self.lore.watch = None;
-        if self.lore.first { self.lore.known.fresh.clear(); }
+        if self.lore.first { self.lore.known.looked(); }
         self.keep_lore();
         self.lore = Lore { page: self.lore.page, ..Lore::of(&self.ctx, next) };
         self.keep_lore();
@@ -140,7 +141,7 @@ impl App {
         while let Some(n) = self.lore.watch.as_ref().and_then(|w| w.news.try_recv().ok()) {
             self.lore.start = n.start.map(|s| (s, self.s.others.iter().map(|c| c.id).find(|&id| Known::started(id, s))));
             let grown = self.lore.known.take(n);
-            if self.lore.first { self.lore.known.fresh.clear(); }
+            if self.lore.first { self.lore.known.looked(); }
             else if !grown.is_empty() { self.say(if grown.len() > 3 { format!("{} entries in your journal have opened or grown.", grown.len()) } else { format!("New in your journal: {}.", grown.join(", ")) }); }
             self.lore.first = false;
             self.lore.hook();
@@ -238,10 +239,13 @@ impl App {
             ui.tab(&mut self.lore.page, Page::Master, "Loremaster");
             let n = self.lore.known.fresh.len();
             ui.tab(&mut self.lore.page, Page::Journal, if n == 0 { "Journal".into() } else { format!("Journal ({n} new)") });
+            let n = self.lore.known.events.len();
+            ui.tab(&mut self.lore.page, Page::Timeline, if n == 0 { "Timeline".into() } else { format!("Timeline ({n} new)") });
         });
         if self.lore.known.log && self.lore.watch.is_none() && !self.lore.known.unlimited { ui.label(RichText::new("The game's log wasn't found, so nothing new opens. Setup can help.").color(DIM)); }
         ui.add_space(4.0);
-        match self.lore.page { Page::Master => self.master(ui), Page::Journal => self.journal(ui) }
+        match self.lore.page { Page::Master => self.master(ui), Page::Journal => self.journal(ui), Page::Timeline => self.timeline(ui) }
+        if self.lore.page != Page::Timeline { self.lore.timeline.leave(); }
         self.card_over(ui);
     }
 
@@ -251,7 +255,7 @@ impl App {
             heading(ui, "How far have you come?");
             ui.label("The loremaster tells you only about what you have discovered, so he needs to know where you are in the story.");
             ui.add_space(6.0);
-            ui.label("The game keeps a log on your computer that names each area you enter. This program can read those lines, now and as you play. It passes over everything else in the log, your chat included, and sends none of it anywhere.");
+            ui.label("The game keeps a log on your computer that names each area you enter, and when. This program can read those lines, now and as you play. It passes over everything else in the log, your chat included, and sends none of it anywhere.");
             ui.add_space(6.0);
             ui.horizontal_wrapped(|ui| {
                 if ui.act("Read the game's log").clicked() { self.lore.known.log = true; self.lore.known.asked = true; self.start_log(); }
@@ -422,6 +426,19 @@ impl App {
         if let Some(q) = ask { self.ask_lore(&q); }
     }
 
+    fn timeline(&mut self, ui: &mut Ui) {
+        let book = ui.available_rect_before_wrap();
+        ui.painter().add(skin::page(ui.ctx(), book));
+        let mut ui = ui.new_child(egui::UiBuilder::new().max_rect(book.shrink2(vec2(18.0, 14.0))));
+        skin::inked(&mut ui);
+        let (open, looked) = self.lore.timeline.show(&mut ui, &mut self.lore.known);
+        if looked { self.keep_lore(); }
+        if let Some(id) = open {
+            (self.lore.page, self.lore.entry, self.lore.kind) = (Page::Journal, Some(id), None);
+            self.lore.search.clear();
+        }
+    }
+
     /// What a card says, on paper. Returns the card of a blue word that was clicked.
     fn entry(&mut self, ui: &mut Ui, id: &str, ask: &mut Option<String>) -> Option<String> {
         let (c, s) = self.lore.known.card(id)?;
@@ -432,9 +449,16 @@ impl App {
         let go = self.lore.read(ui, &self.lore.known.linked(&s.text, id));
         ui.add_space(8.0);
         let busy = self.lore.running.is_some();
-        if ui.add_enabled_ui(!busy, |ui| stamp(ui, "Ask about this")).inner.on_hover_text("Asks the loremaster, who is Claude").clicked() {
-            *ask = Some(match c.kind { Kind::Person => format!("Tell me about {}. Who is this?", mid(&c.name)), _ => format!("Tell me about {}.", mid(&c.name)) });
-        }
+        ui.horizontal_wrapped(|ui| {
+            if ui.add_enabled_ui(!busy, |ui| stamp(ui, "Ask about this")).inner.on_hover_text("Asks the loremaster, who is Claude").clicked() {
+                *ask = Some(match c.kind { Kind::Person => format!("Tell me about {}. Who is this?", mid(&c.name)), _ => format!("Tell me about {}.", mid(&c.name)) });
+            }
+            if self.lore.known.happened().any(|e| e.card == id) && stamp(ui, "On the timeline").clicked() {
+                self.lore.timeline.find(id);
+                self.lore.page = Page::Timeline;
+                self.lore.cards.clear();
+            }
+        });
         ui.add_space(10.0);
         ui.label(RichText::new("Your notes").color(skin::FADED));
         let mut note = self.lore.notes.of(id).to_string();
@@ -483,7 +507,7 @@ impl App {
         if std::mem::take(&mut self.lore.find) { ui.scroll_to_cursor_animation(Some(egui::Align::Min), egui::style::ScrollAnimation::none()); }
         heading(ui, "Lore");
         ui.label(RichText::new("The loremaster and the journal open up as you go through the story.").color(DIM));
-        if ui.checkbox(&mut self.lore.known.log, "Follow my progress in the game's log").on_hover_text("Reads only the lines that name an area you entered. It passes over everything else, your chat included, and sends none of it anywhere").changed() { self.lore.known.asked = true; self.start_log(); }
+        if ui.checkbox(&mut self.lore.known.log, "Follow my progress in the game's log").on_hover_text("Reads only the lines that name an area you entered, with their dates. It passes over everything else, your chat included, and sends none of it anywhere").changed() { self.lore.known.asked = true; self.start_log(); }
         if self.lore.known.log && self.lore.watch.is_none() {
             ui.label("The log wasn't found. Paste the game's folder:");
             if ui.field(egui::TextEdit::singleline(&mut self.lore.known.folder).desired_width(f32::INFINITY).hint_text("The folder that has \"logs\" in it")).lost_focus() { self.start_log(); }

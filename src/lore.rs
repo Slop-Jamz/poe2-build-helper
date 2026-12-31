@@ -88,6 +88,12 @@ pub struct Known {
     starts: BTreeSet<u64>,
     /// Cards that have opened or grown and not been looked at.
     pub fresh: BTreeSet<String>,
+    /// The same for the events of the timeline.
+    pub events: BTreeSet<String>,
+    /// When each area was first entered, as the log writes it: 2026/12/30 01:10:14.
+    pub days: BTreeMap<String, String>,
+    /// Whether the parts of the log that were read before the program kept those have been searched for them.
+    dated: bool,
 }
 
 /// What the player wrote on the cards for one character, by card, in lore-notes.json. It is apart from their progress, so a reset leaves
@@ -172,7 +178,7 @@ impl Known {
     pub fn save(&self) -> Result<(), String> { settings::write(&settings::file("lore", self.who), &serde_json::to_vec_pretty(self).unwrap_or_default()).map_err(|e| format!("Couldn't save how far you are: {e}")) }
 
     /// Whether what an area opens may be shown.
-    fn may(&self, code: &str) -> bool { self.unlimited || self.been(code) }
+    pub fn may(&self, code: &str) -> bool { self.unlimited || self.been(code) }
 
     /// Later acts open all of the earlier ones.
     fn been(&self, code: &str) -> bool { self.seen.contains(code) || self.seen.iter().filter_map(|c| act(c)).max() > act(code) }
@@ -181,10 +187,13 @@ impl Known {
     pub fn furthest(&self) -> Option<usize> { BOOK.areas.iter().rposition(|a| self.been(&a.0)) }
 
     /// Sets it by hand, to everything up to an area.
-    pub fn set(&mut self, to: usize) { self.seen = BOOK.areas.iter().take(to + 1).map(|a| a.0.clone()).collect(); self.fresh.clear(); }
+    pub fn set(&mut self, to: usize) { self.seen = BOOK.areas.iter().take(to + 1).map(|a| a.0.clone()).collect(); self.looked(); }
+
+    /// Nothing is new any more.
+    pub fn looked(&mut self) { self.fresh.clear(); self.events.clear(); }
 
     /// Goes back to an area. What was entered before it stays open, and nothing else.
-    pub fn back(&mut self, to: usize) { self.seen = BOOK.areas.iter().take(to + 1).filter(|a| self.been(&a.0)).map(|a| a.0.clone()).collect(); self.fresh.clear(); }
+    pub fn back(&mut self, to: usize) { self.seen = BOOK.areas.iter().take(to + 1).filter(|a| self.been(&a.0)).map(|a| a.0.clone()).collect(); self.looked(); }
 
     /// The areas the player has been in, as their places in the book.
     pub fn areas(&self) -> Vec<usize> { (0..BOOK.areas.len()).filter(|&i| self.been(&BOOK.areas[i].0)).collect() }
@@ -211,9 +220,12 @@ impl Known {
     /// Adds areas and returns the names of the cards that opened or grew.
     pub fn enter(&mut self, codes: impl IntoIterator<Item = String>) -> Vec<&'static str> {
         let before: Vec<Option<&Stage>> = BOOK.cards.iter().map(|c| self.stage(c)).collect();
+        let told: BTreeSet<String> = self.happened().map(|e| e.id.clone()).collect();
         self.seen.extend(codes.into_iter().filter(|c| act(c).is_some()).map(whole));
         let grown: Vec<&'static Card> = BOOK.cards.iter().zip(before).filter(|(c, was)| self.stage(c).map(std::ptr::from_ref) != was.map(std::ptr::from_ref)).map(|(c, _)| c).collect();
         self.fresh.extend(grown.iter().map(|c| c.id.clone()));
+        let new: Vec<String> = self.happened().filter(|e| !told.contains(&e.id)).map(|e| e.id.clone()).collect();
+        self.events.extend(new);
         grown.iter().map(|c| c.name.as_str()).collect()
     }
 
@@ -343,10 +355,25 @@ fn start_in(line: &[u8]) -> Option<u64> {
     std::str::from_utf8(rest).ok()?.trim().parse().ok()
 }
 
+/// When a line of the log was written, as in 2026/12/30 01:10:14.
+fn day_in(line: &[u8]) -> Option<String> {
+    let d = std::str::from_utf8(line.get(..19)?).ok()?;
+    d.bytes().zip(b"0000/00/00 00:00:00").all(|(c, &p)| if p == b'0' { c.is_ascii_digit() } else { c == p }).then(|| d.into())
+}
+
+/// Keeps when the line says that an area was entered, if that is the first time.
+fn date(line: &[u8], days: &mut BTreeMap<String, String>) {
+    let (Some(a), Some(d)) = (area_in(line), day_in(line)) else { return };
+    let first = days.entry(whole(a)).or_insert_with(|| d.clone());
+    if d < *first { *first = d; }
+}
+
 /// The areas entered since a place in the log.
 #[derive(Default, Clone)]
 pub struct News {
     pub found: BTreeSet<String>,
+    /// When, for the first time in what was read.
+    days: BTreeMap<String, String>,
     at: u64,
     head: String,
     starts: BTreeSet<u64>,
@@ -357,11 +384,11 @@ pub struct News {
 /// The areas entered since `at`, and where to go on from. A log that was cleared is read from its start, even if it
 /// has grown past `at` since.
 #[cfg(test)]
-fn read(log: &Path, at: u64, head: &str) -> std::io::Result<News> { scan(log, at, head, &[], |_, _| false) }
+fn read(log: &Path, at: u64, head: &str) -> std::io::Result<News> { scan(log, at, head, &[], &[], |_, _| false) }
 
-/// Reads the parts in `again` too, if it is still the same log. Stops before a start that `other` says is another
+/// Reads the parts in `again` too, and those in `dates` for their dates alone, if it is still the same log. Stops before a start that `other` says is another
 /// character's, given the areas found so far.
-fn scan(log: &Path, at: u64, head: &str, again: &[(u64, u64)], other: impl Fn(u64, &BTreeSet<String>) -> bool) -> std::io::Result<News> {
+fn scan(log: &Path, at: u64, head: &str, again: &[(u64, u64)], dates: &[(u64, u64)], other: impl Fn(u64, &BTreeSet<String>) -> bool) -> std::io::Result<News> {
     let mut f = std::fs::File::open(log)?;
     let mut start = vec![];
     // Only its date, time and count, and nothing of what the line says
@@ -371,12 +398,15 @@ fn scan(log: &Path, at: u64, head: &str, again: &[(u64, u64)], other: impl Fn(u6
     let same = f.metadata()?.len() >= at && start.starts_with(head);
     let mut at = if same { at } else { 0 };
     let (mut lines, mut line, mut found, mut starts) = (BufReader::with_capacity(1 << 20, f), vec![], BTreeSet::new(), BTreeSet::new());
-    for &(from, to) in again.iter().filter(|_| same) {
+    let mut days = BTreeMap::new();
+    for (&(from, to), whole) in again.iter().map(|p| (p, true)).chain(dates.iter().map(|p| (p, false))).filter(|_| same) {
         lines.seek(SeekFrom::Start(from))?;
         let mut part = (&mut lines).take(to.saturating_sub(from));
         loop {
             line.clear();
             if part.read_until(b'\n', &mut line)? == 0 { break; }
+            date(&line, &mut days);
+            if !whole { continue; }
             found.extend(area_in(&line));
             starts.extend(start_in(&line));
         }
@@ -386,12 +416,13 @@ fn scan(log: &Path, at: u64, head: &str, again: &[(u64, u64)], other: impl Fn(u6
         line.clear();
         let n = lines.read_until(b'\n', &mut line)?;
         // Half a line is read again once it is whole
-        if n == 0 || !line.ends_with(b"\n") { return Ok(News { found, at, head: start, starts, start: None }); }
+        if n == 0 || !line.ends_with(b"\n") { return Ok(News { found, days, at, head: start, starts, start: None }); }
         if let Some(s) = start_in(&line) {
-            if other(s, &found) { return Ok(News { found, at, head: start, starts, start: Some(s) }); }
+            if other(s, &found) { return Ok(News { found, days, at, head: start, starts, start: Some(s) }); }
             starts.insert(s);
         }
         at += n as u64;
+        date(&line, &mut days);
         found.extend(area_in(&line));
     }
 }
@@ -463,11 +494,18 @@ impl Known {
     fn look(&self, log: &Path) -> std::io::Result<News> {
         let begun = |a: &String| a != "G1_1";
         let far = !self.head.is_empty() && self.seen.iter().any(begun);
-        scan(log, self.at, &self.head, &self.again, |s, found| !self.starts.contains(&s) && (far || !self.head.is_empty() && found.iter().any(begun)))
+        // Progress from before the dates were kept gets them once, from this character's own parts. What is read again anyway has them
+        let dates = if self.dated || !self.again.is_empty() { vec![] } else { self.own() };
+        scan(log, self.at, &self.head, &self.again, &dates, |s, found| !self.starts.contains(&s) && (far || !self.head.is_empty() && found.iter().any(begun)))
     }
     /// Takes that in, and returns the names of the cards that opened or grew.
     pub fn take(&mut self, n: News) -> Vec<&'static str> {
         let grown = self.enter(n.found);
+        for (a, d) in n.days {
+            let first = self.days.entry(a).or_insert_with(|| d.clone());
+            if d < *first { *first = d; }
+        }
+        self.dated = true;
         self.starts.extend(n.starts);
         // Cleared since
         if !n.head.starts_with(&self.from_head) || n.at < self.from { self.parts.clear(); self.from = 0; }
@@ -476,6 +514,8 @@ impl Known {
         self.again.clear();
         grown
     }
+    /// The parts of the log that belong to this character.
+    fn own(&self) -> Vec<(u64, u64)> { self.parts.iter().copied().chain((self.at > self.from).then_some((self.from, self.at))).collect() }
     /// The start in the log was this character's after all.
     pub fn mine(&mut self, start: u64) { self.starts.insert(start); }
     /// Whether a character had this start.
@@ -486,9 +526,9 @@ impl Known {
     pub fn reset(&mut self) {
         self.unlimited = false;
         self.seen.clear();
-        self.fresh.clear();
-        self.again = self.parts.clone();
-        if self.at > self.from { self.again.push((self.from, self.at)); }
+        self.days.clear();
+        self.looked();
+        self.again = self.own();
         if self.who != 0 { self.set(0); }
     }
 }
@@ -715,6 +755,42 @@ mod tests {
         // No log at all
         let four = quiet.hand_over_at(3, None, None, Known::default);
         assert_eq!((four.seen.len(), four.at), (1, three.at));
+        std::fs::remove_file(&p).unwrap();
+    }
+
+    #[test]
+    fn the_log_says_when_each_area_was_reached() {
+        let p = std::env::temp_dir().join(format!("bh-days-{}.txt", std::process::id()));
+        let add = |day: &str, a: &str| { use std::io::Write; writeln!(std::fs::OpenOptions::new().create(true).append(true).open(&p).unwrap(), "{day} 1 2 [DEBUG Client 3] Generating level 1 area \"{a}\" with seed 1").unwrap(); };
+        std::fs::remove_file(&p).ok();
+        add("2026/12/01 01:00:00", "G1_1"); add("2026/12/02 01:00:00", "G1_2"); add("2026/12/03 01:00:00", "G1_2"); add("2026/12/04 01:00:00", "G2_12_1"); add("broken line, no date", "G1_3");
+        let day = |k: &Known, a: &str| k.days.get(a).map(|d| d[..10].to_string());
+        let mut k = Known { log: true, asked: true, ..Default::default() };
+        k.take(k.look(&p).unwrap());
+        assert_eq!((day(&k, "G1_2").as_deref(), day(&k, "G2_12").as_deref(), day(&k, "G1_3")), (Some("2026/12/02"), Some("2026/12/04"), None));
+        // Coming back changes nothing
+        add("2026/12/05 01:00:00", "G1_1");
+        k.take(k.look(&p).unwrap());
+        assert_eq!(day(&k, "G1_1").as_deref(), Some("2026/12/01"));
+        // Progress from before has none. It gets them once, and nothing that was set back opens
+        let mut text = serde_json::to_value(&k).unwrap();
+        for gone in ["days", "dated", "events"] { text.as_object_mut().unwrap().remove(gone); }
+        let mut old: Known = serde_json::from_value(text).unwrap();
+        old.back(1);
+        let seen = old.seen.clone();
+        assert!(old.days.is_empty());
+        old.take(old.look(&p).unwrap());
+        assert_eq!((&old.seen, day(&old, "G1_1").as_deref()), (&seen, Some("2026/12/01")));
+        assert!(old.look(&p).unwrap().days.is_empty());
+        // Another character's dates are its own, also after a reset
+        let mut two = old.hand_over_at(1, Some(&p), None, Known::default);
+        add("2026/12/09 01:00:00", "G1_2");
+        two.take(two.look(&p).unwrap());
+        assert_eq!((day(&two, "G1_1"), day(&two, "G1_2").as_deref()), (None, Some("2026/12/09")));
+        two.reset();
+        assert!(two.days.is_empty());
+        two.take(two.look(&p).unwrap());
+        assert_eq!((day(&two, "G1_1"), day(&two, "G1_2").as_deref()), (None, Some("2026/12/09")));
         std::fs::remove_file(&p).unwrap();
     }
 
