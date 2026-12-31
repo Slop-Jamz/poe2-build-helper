@@ -282,7 +282,9 @@ Not built. Asked for on 2026-12-31: choose which character you are playing, so t
 - [ ] Areas you enter count only for the character that is picked.
 - [ ] Each character has its own progress, red dots and loremaster chat, so he can't tell a new character what an old one saw.
 - [ ] The app reads the game's log on from where it was. A new character never takes in areas from the older part.
-- [ ] Your notes on cards are shared by all characters. A note shows only once the picked character has opened its card. Decided on 2026-12-31.
+- [ ] Each character has its own notes on cards. A new character starts with none, and the notes you have now stay with your first character. Decided on 2026-12-31.
+- [ ] Unlimited mode belongs to the picked character only. A new character starts with it off. Decided on 2026-12-31.
+- [ ] "Reset lore" still leaves the notes alone. Removing a character removes its notes too, and the question before it says so.
 - [ ] "Reset lore" clears only the character that is picked. It must not read the whole log again for one that started later, or the old character's areas would come back. It reads from where that character began.
 
 **Noticing a new character**
@@ -293,9 +295,6 @@ Not built. Asked for on 2026-12-31: choose which character you are playing, so t
 **What it can't do.** Tell when you go back to an older character. The lines about areas don't name the character. Names appear when someone levels up, but that seems to include other players. So you pick the character in the menu when you switch. If you forget, the areas go to the one that is picked, and setting "You are in" back in Setup closes them again.
 
 **Tests**
-- [ ] Two characters in a test copy: areas, chat and red dots stay apart, also after a restart.
+- [ ] Two characters in a test copy: areas, chat, notes and red dots stay apart, also after a restart.
 - [ ] A new character with an old log opens only what comes after its start, also after a reset.
 - [ ] Progress saved by today's version opens as the first character, unchanged.
-
-**To decide together**
-- [ ] Unlimited mode: for all characters or only the one picked? Suggested: only the one picked.
