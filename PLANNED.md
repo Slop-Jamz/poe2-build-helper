@@ -171,7 +171,7 @@ A place to jot down ideas for later. Nothing here is being built yet. Add a line
 ## 7. Hiding the window
 
 - [x] The **Hide (F8)** button at the top does the same as pressing F8. Asked for on 2026-12-30. It was already there, and was checked again that day by clicking it. F8 brings the window back.
-- [x] A small widget stays on the screen while the window is hidden. **Widget** in Setup, under Look, chooses a medallion, a square book or none, and none is the default. Click it to open the window, or drag it anywhere. It remembers its place, and never takes the keyboard from the game. Asked for and built on 2026-12-31.
+- [x] A small widget stays on the screen while the window is hidden. **Widget** in Setup, under Look, chooses a medallion, an old tome or none, and none is the default. Click it to open the window, or drag it anywhere. It remembers its place, and never takes the keyboard from the game. Asked for and built on 2026-12-31.
 - [ ] Try the widget over the running game.
 
 ## 8. Setup

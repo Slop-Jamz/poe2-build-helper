@@ -748,72 +748,172 @@ fn shrunk(px: &[[f32; 4]], n: usize, over: bool, out: impl Fn(f32, f32) -> f32) 
     }).collect()
 }
 
-/// The same as a square book: worn leather with a banded spine, bound at its corners and set with a stone.
+/// Where the corners of a flat face are seen, and the way back from there: across from the first to the second, and down.
+struct Face([[f32; 3]; 3]);
+
+impl Face {
+    /// `a` to `b` is across the top, and `d` and `c` lie below them.
+    fn new(a: [f32; 2], b: [f32; 2], c: [f32; 2], d: [f32; 2]) -> Face {
+        let (x1, x2, x3) = (b[0] - c[0], d[0] - c[0], a[0] - b[0] + c[0] - d[0]);
+        let (y1, y2, y3) = (b[1] - c[1], d[1] - c[1], a[1] - b[1] + c[1] - d[1]);
+        let det = x1 * y2 - x2 * y1;
+        let (g, h) = ((x3 * y2 - x2 * y3) / det, (x1 * y3 - x3 * y1) / det);
+        let m = [[b[0] - a[0] + g * b[0], d[0] - a[0] + h * d[0], a[0]], [b[1] - a[1] + g * b[1], d[1] - a[1] + h * d[1], a[1]], [g, h, 1.0]];
+        let minor = |r: usize, c: usize| { let (i, j, k, l) = ((r + 1) % 3, (r + 2) % 3, (c + 1) % 3, (c + 2) % 3); m[i][k] * m[j][l] - m[i][l] * m[j][k] };
+        Face([0, 1, 2].map(|r| [0, 1, 2].map(|c| minor(c, r))))
+    }
+    /// How far across and down a seen place is, both from 0 to 1 on the face.
+    fn find(&self, x: f32, y: f32) -> (f32, f32) {
+        let [a, b, c] = self.0.map(|r| r[0] * x + r[1] * y + r[2]);
+        (a / c, b / c)
+    }
+}
+
+/// A place on the tome: how high it stands, how solid it is, how much of it is metal, and its own color.
+#[derive(Clone, Copy)]
+struct Bit { high: f32, solid: f32, metal: f32, own: [f32; 3] }
+
+/// The same as an old tome seen from above one corner: tooled leather, straps on the spine, and metal corners and clasps.
 pub fn book(gold: bool, n: usize, over: bool) -> Vec<u32> {
     let (wide, scale) = (n * FINE, (n * FINE) as f32 / 60.0);
-    // The cover, and the pages that show below it and beside it
-    let (left, top, right, low) = (6.0, 6.0, 51.5, 50.5);
-    const PAGES: f32 = 2.6;
-    let (cx, cy) = (33.0, 28.25);
-    let metal = cast(gold, wide, wide, scale, 60.0, |x, y| {
-        let mut p = Point::default();
-        let (dx, dy) = ((x - 15.0).min(right - x), (y - top).min(low - y));
-        // A rim all round the cover, and plates across its corners
-        if x > 14.0 { p.over(1.3 - (dx.min(dy) - 1.3).abs(), 0.55 + 0.35 * ridge(dx.min(dy), 1.3, 1.4)); }
-        if dx > 0.0 && dy > 0.0 {
-            let d = 11.5 - dx - dy;
-            p.over(d, 0.62 + 0.42 * ridge(d, 1.3, 1.4));
-            let stud = 1.9 - (dx - 3.6).hypot(dy - 3.6);
-            if stud > 0.0 { p.over(stud, 0.8 + 0.5 * (stud / 1.9).sqrt()); }
-        }
-        // Bands around the spine
-        for at in [13.0, 28.25, 43.5] { if x < 14.6 { p.over((1.5 - (y - at).abs()).min(x - left + 0.6), 0.5 + 0.6 * ridge(y, at, 1.6)); } }
-        let (x, y) = (x - cx, y - cy);
-        p.ring(x, y, 11.6, 1.0, 0.8);
-        for (a, b) in [(x, y), (-x, y), (y, x), (-y, x)] { p.leaf(a - 9.6, b, 5.2, 1.7); }
-        p.boss(x, y, 14.0, true);
-        p
-    });
-    let leather = |x: f32, y: f32| -> [f32; 4] {
-        let solid = |d: f32| (d * 2.0 + 0.5).clamp(0.0, 1.0);
-        let cover = solid((x - left).min(right - x).min(y - top).min(low - y));
-        let high = |x: f32, y: f32| {
-            // The spine is round, with a crease where the cover folds
-            let spine = if x < 14.0 { 1.5 * ridge(x, 10.0, 5.2) } else { 0.0 };
-            let edge = (right - x).min(y - top).min(low - y).clamp(0.0, 1.6) * 0.5;
-            spine + edge - 0.9 * ridge(x, 14.6, 1.2) + 0.8 * rough(x / 60.0, y / 60.0, 34, 3, 71)
-        };
-        let (gx, gy) = ((high(x + 0.3, y) - high(x - 0.3, y)) / 0.6, (high(x, y + 0.3) - high(x, y - 0.3)) / 0.6);
-        let light = ((gx * 0.5 + gy * 0.72 + 0.62) / (gx * gx + gy * gy + 1.0).sqrt()).max(0.0);
-        // Rubbed pale where it has been held
-        let worn = step(0.45, 0.8, rough(x / 60.0, y / 60.0, 6, 4, 77));
-        let l = 0.30 + 1.05 * light;
-        let own = if gold { [62.0 + 26.0 * worn, 37.0 + 17.0 * worn, 22.0 + 9.0 * worn] } else { [70.0 + 26.0 * worn, 30.0 + 15.0 * worn, 22.0 + 9.0 * worn] };
-        let paper = solid((x - left - 1.5).min(right + PAGES - x).min(y - top - 1.5).min(low + PAGES - y));
-        let leaf = if x - right > y - low { x - right } else { y - low };
-        // Lines between the pages, darker close under the cover
-        let page = (0.42 + 0.40 * (leaf / PAGES).clamp(0.0, 1.0)) * (0.84 + 0.16 * (leaf * 5.2).sin());
-        let paper_own = [226.0 * page, 200.0 * page, 150.0 * page];
-        let a = cover + paper * (1.0 - cover);
-        let c = |k: usize| own[k] * l * cover + paper_own[k] * paper * (1.0 - cover);
-        [c(0), c(1), c(2), a * 255.0]
+    const LONG: f32 = 1.3;
+    let [a, b, c, d, b2, c2, d2] = [[27.0, 5.6], [56.0, 14.6], [36.4, 46.6], [4.2, 34.4], [56.0, 21.4], [36.4, 54.0], [4.2, 41.4]];
+    let (cover, front, side) = (Face::new(a, b, c, d), Face::new(d, c, c2, d2), Face::new(c, b, b2, c2));
+    let grain = |x: f32, y: f32, cells, seed| rough(x / 60.0, y / 60.0, cells, 3, seed);
+    let near = |d: f32, wide: f32| ridge(d, 0.0, wide);
+    // One is about 30 of the picture's 60 across, so an edge is this soft
+    let on = |d: f32| (d * 40.0 + 0.5).clamp(0.0, 1.0);
+    let hide = |x: f32, y: f32, pale: f32| {
+        let old = step(0.35, 0.75, grain(x, y, 9, 77)) * 0.75 + pale;
+        let red = if gold { 0.0 } else { 0.022 };
+        [0.074 + red + 0.150 * old, 0.040 + 0.076 * old, 0.027 + 0.040 * old]
     };
-    let solid = |x: i32, y: i32| if x < 0 || y < 0 { 0.0 } else { metal.px[y as usize * wide + x as usize].a() as f32 / 255.0 };
-    let (fall_x, fall_y) = ((0.8 * scale) as i32, (1.2 * scale) as i32);
+    let top = |x: f32, y: f32| {
+        let (u, v) = cover.find(x, y);
+        let v = v * LONG;
+        let edge = u.min(1.0 - u).min(v).min(LONG - v);
+        // The corners are a little round
+        let (qx, qy) = ((0.05 - u.min(1.0 - u)).max(0.0), (0.05 - v.min(LONG - v)).max(0.0));
+        let mut p = Bit { high: 0.55 * grain(x, y, 40, 71), solid: on(edge.min(0.05 - qx.hypot(qy))), metal: 0.0, own: hide(x, y, 0.75 * (1.0 - step(0.0, 0.05, edge))) };
+        // The spine is round and rubbed pale, and the cover folds beside it
+        if u < 0.15 { p.high += 1.5 * ridge(u, 0.09, 0.13); p.own = hide(x, y, 0.75); }
+        p.high -= 1.1 * near(u - 0.165, 0.022);
+        // Two tooled borders with a braid between them
+        let inset = (u - 0.225).min(0.835 - u).min(v - 0.085).min(LONG - 0.085 - v);
+        for at in [0.0, 0.082] { p.high += 0.62 * near(inset - at, 0.017); }
+        if (0.012..0.07).contains(&inset) {
+            let along = if (u - 0.225).min(0.835 - u) < (v - 0.085).min(LONG - 0.085 - v) { v } else { u };
+            let wave = (along * 46.0).sin() * 0.017;
+            p.high += 0.50 * near(inset - 0.041 - wave, 0.013).max(near(inset - 0.041 + wave, 0.013)) - 0.25;
+        }
+        // A pointed medallion pressed into the middle
+        let (mx, my) = (u - 0.53, v - LONG / 2.0);
+        let t = (my.abs() / 0.335).min(1.0);
+        let half = 0.205 * (1.0 - t * t).max(0.0) * (1.0 - 0.10 * (t * std::f32::consts::TAU).sin().max(0.0) - 0.16 * step(0.45, 0.85, t));
+        let (r, turn) = (mx.hypot(my), my.atan2(mx));
+        let rim = half - mx.abs();
+        if t < 1.0 && rim > -0.02 {
+            p.high += 0.95 * near(rim, 0.026) - 0.35 * step(0.0, 0.03, rim);
+            p.high += 0.75 * near(r - 0.105, 0.017) + 0.55 * near(r - 0.052, 0.045 * (0.55 + 0.45 * (turn * 6.0).cos().abs()));
+            if r > 0.125 && rim > 0.03 { p.high += 0.40 * (my * 62.0).sin().abs() * (mx * 50.0).cos(); }
+            p.own = p.own.map(|c| c * 1.3);
+        }
+        // Straps over the spine, each held by a stud
+        for at in [0.24, 0.65, 1.06] {
+            let d = (0.058 - (v - at).abs()).min(0.215 - u - 6.0 * (v - at).powi(2)).min(u + 0.03);
+            if d > 0.0 {
+                p = Bit { high: 1.2 + 0.7 * step(0.0, 0.016, d) + 1.2 * ridge(u, 0.09, 0.14) + 0.25 * grain(x, y, 40, 73), solid: 1.0, metal: 0.0, own: hide(x, y, 0.0).map(|c| c * 0.62) };
+                let r = (u - 0.150).hypot(v - at);
+                if r < 0.043 { p.metal = 1.0; p.high = 2.6 + 1.5 * near(r, 0.045); }
+            }
+        }
+        // Metal over the corners of the open side
+        let (cx, cy) = (1.0 - u, v.min(LONG - v));
+        let d = 0.245 - cx - cy + 0.05 * near(cx - cy, 0.07);
+        if d > 0.0 && cx > -0.01 && cy > -0.01 {
+            p.metal = on(d);
+            p.high = 1.3 + 0.8 * near(d - 0.022, 0.024) + 0.7 * near(cx.min(cy) - 0.018, 0.022) + 0.9 * near((cx - 0.075).hypot(cy - 0.075), 0.034) + 0.35 * ((cx * 85.0).sin() * (cy * 85.0).sin());
+        }
+        // The clasps start here and go on over the side
+        for at in [0.41, 0.93] {
+            let d = (0.052 - (v - at).abs()).min(u - 0.80);
+            if d > 0.0 { p.metal = 1.0; p.high = 1.5 + clasp(v - at) + 0.8 * near((u - 0.835).hypot((v - at).abs() - 0.026), 0.017); }
+        }
+        p
+    };
+    fn clasp(d: f32) -> f32 { 0.8 * ridge(d.abs(), 0.041, 0.014) + 0.55 * ridge(d, 0.0, 0.026) }
+    // The open side is leather too, bent over the pages
+    let right = |x: f32, y: f32| {
+        let (u, t) = side.find(x, y);
+        let v = (1.0 - u) * LONG;
+        let mut p = Bit { high: 0.45 * grain(x, y, 40, 72) + 1.3 * ridge(t, 0.35, 0.9), solid: on(u.min(1.0 - u).min(0.3 * t.min(1.0 - t))), metal: 0.0, own: hide(x, y, 0.45 * near(t, 0.16)) };
+        p.high -= 0.9 * near(t - 0.76, 0.06);
+        for at in [0.41, 0.93] { if (v - at).abs() < 0.052 && t < 0.88 { p.metal = 1.0; p.high = 1.5 + clasp(v - at) + 1.2 * ridge(t, 0.3, 0.9) + 0.6 * near(((v - at).abs()).hypot((t - 0.45) * 0.25), 0.018); } }
+        p
+    };
+    // The pages, between two boards and the round of the spine
+    let below = |x: f32, y: f32| {
+        let (u, t) = front.find(x, y);
+        let round = 0.05 * (1.0 - (1.0 - ((0.06 - u) / 0.06).clamp(0.0, 1.0).powi(2)).sqrt());
+        let mut p = Bit { high: 0.0, solid: on((u - round * 0.6).min(1.0 - u).min(0.3 * t.min(1.0 - t) - round)), metal: 0.0, own: hide(x, y, 0.3) };
+        let page = (t - 0.13).min(0.85 - t).min((u - 0.055) * 3.0).min((0.975 - u) * 4.0);
+        if page > 0.0 {
+            let line = 0.86 + 0.14 * ((t + 0.02 * (u * 9.0).sin()) * 62.0).sin();
+            // Dark under the cover
+            let l = line * (0.45 + 0.55 * step(0.0, 0.22, t - 0.13)) * (0.86 + 0.28 * grain(x, y * 3.0, 14, 79));
+            p.own = [0.62 * l, 0.47 * l, 0.27 * l];
+        } else { p.high = 0.7 * near(page, 0.1); }
+        p
+    };
+    let brass = |clean: f32| if gold { [0.085 + 0.715 * clean, 0.050 + 0.480 * clean, 0.026 + 0.164 * clean] } else { [0.080 + 0.500 * clean, 0.062 + 0.365 * clean, 0.040 + 0.195 * clean] };
+    // What faces up is brightest
+    let shaded = |of: &dyn Fn(f32, f32) -> Bit, x: f32, y: f32, bright: f32| -> [f32; 4] {
+        const STEP: f32 = 0.22;
+        let p = of(x, y);
+        if p.solid <= 0.0 { return [0.0; 4]; }
+        let (l, r, u, d) = (of(x - STEP, y), of(x + STEP, y), of(x, y - STEP), of(x, y + STEP));
+        // Past an edge there is nothing to slope to
+        let high = |b: Bit| if b.solid > 0.0 { b.high } else { p.high };
+        let (gx, gy) = ((high(r) - high(l)) * 1.15, (high(d) - high(u)) * 1.15);
+        let len = (gx * gx + gy * gy + 1.0).sqrt();
+        let light = ((gx * 0.5 + gy * 0.72 + 0.62) / len).max(0.0);
+        let up = ((p.high - (high(l) + high(r) + high(u) + high(d)) / 4.0) * 3.0).clamp(-1.0, 1.0);
+        let out = if p.metal > 0.5 {
+            let clean = (0.70 + 0.5 * up - 0.25 * step(0.4, 0.7, grain(x, y, 8, 31))).clamp(0.0, 1.0);
+            let (own, white) = (brass(clean), light.powi(16) * 1.1 * clean);
+            [0, 1, 2].map(|k| own[k] * (0.22 + light * 1.35 + light.powi(6) * 0.8) + white * [1.0, 0.82, 0.52][k])
+        } else {
+            // Leather has a dull shine where it is rubbed
+            let shine = light.powi(10) * 0.10 * (1.0 + up);
+            p.own.map(|c| c * (0.30 + 1.45 * light) * (1.0 + 0.35 * up) + shine * 0.8)
+        };
+        let c = out.map(|v| 255.0 * (1.0 - (-1.55 * v * bright).exp()) * p.solid);
+        [c[0], c[1], c[2], 255.0 * p.solid]
+    };
     let px = (0..wide * wide).map(|i| {
-        let (px, py) = (i % wide, i / wide);
-        let (x, y) = (px as f32 / scale + 0.17, py as f32 / scale + 0.17);
-        let (m, under) = (metal.px[i].to_array().map(f32::from), leather(x, y));
-        // The metal throws a small shadow on the leather
-        let dark = 1.0 - 0.55 * solid(px as i32 - fall_x, py as i32 - fall_y);
-        // Each side of the stone takes its own share of the light
-        let (dx, dy) = (x - cx, y - cy);
-        let r = dx.abs() + dy.abs();
-        let cut = if !gold || r > 5.9 { 1.0 } else if r < 2.9 { 0.85 } else { 0.95 - 0.42 * (dx.signum() * 0.4 + dy.signum() * 0.6) };
-        let clear = 1.0 - m[3] / 255.0;
-        [m[0] * cut + under[0] * dark * clear, m[1] * cut + under[1] * dark * clear, m[2] * cut + under[2] * dark * clear, m[3] + under[3] * clear]
+        let (x, y) = ((i % wide) as f32 / scale + 0.17, (i / wide) as f32 / scale + 0.17);
+        let mut out = shaded(&top, x, y, 1.0);
+        for (of, bright) in [(&right as &dyn Fn(f32, f32) -> Bit, 0.62), (&below, 0.80)] {
+            if out[3] >= 255.0 { break; }
+            let (under, clear) = (shaded(of, x, y, bright), 1.0 - out[3] / 255.0);
+            for (o, u) in out.iter_mut().zip(under) { *o += u * clear; }
+        }
+        out
     }).collect::<Vec<_>>();
-    shrunk(&px, n, over, |x, y| { let (dx, dy) = ((left - x).max(x - right - PAGES), (top + 1.2 - y).max(y - low - PAGES - 1.2)); dx.max(0.0).hypot(dy.max(0.0)) + dx.max(dy).min(0.0) + 0.5 })
+    // Clockwise around all of it
+    let around = [a, b, b2, c2, d2, d];
+    shrunk(&px, n, over, |x, y| {
+        let (mut near, mut inside) = (f32::MAX, true);
+        for i in 0..6 {
+            let (p, q) = (around[i], around[(i + 1) % 6]);
+            let (ex, ey, x, y) = (q[0] - p[0], q[1] - p[1], x - p[0], y - 1.2 - p[1]);
+            inside &= x * ey - y * ex <= 0.0;
+            let t = ((x * ex + y * ey) / (ex * ex + ey * ey)).clamp(0.0, 1.0);
+            near = near.min((x - t * ex).hypot(y - t * ey));
+        }
+        // Gone before the picture ends
+        if inside { 0.0 } else { (near + 0.3).max(6.5 - 1.6 * x.min(60.0 - x).min(y).min(60.0 - y)) }
+    })
 }
 
 /// The window's frame: a plaited band between two rims, with a set stone and scrolls at each corner. The gold one

@@ -203,16 +203,16 @@ fn it_stays_on_the_screen() {
 
 #[cfg(test)]
 #[test]
-fn it_is_set_with_a_stone() {
+fn they_are_solid_and_light_up() {
     for (kind, gold, stone) in Kind::ALL.iter().flat_map(|k| [(k.0, true, 8), (k.0, false, 16)]) {
         let (rest, over) = (kind.picture(gold, 60, false), kind.picture(gold, 60, true));
-        // The book is square, and the medallion isn't
-        assert_eq!(rest[9 * 60 + 9] >> 24 == 255, kind == Kind::Book);
         let at = |p: &[u32], x: usize, y: usize| p[y * 60 + x];
         assert_eq!((rest.len(), at(&rest, 0, 0), at(&rest, 59, 0)), (3600, 0, 0));
-        let mid = at(&rest, 30, 29).max(at(&rest, 32, 30));
+        let mid = at(&rest, 30, 29);
         assert_eq!(mid >> 24, 255);
-        assert!((0..24).step_by(8).all(|s| s == stone || mid >> s & 255 < mid >> stone & 255), "{mid:x}");
+        // The medallion has a stone in the middle, and the book is brown there
+        if kind == Kind::Medallion { assert!((0..24).step_by(8).all(|s| s == stone || mid >> s & 255 < mid >> stone & 255), "{mid:x}"); }
+        else { assert!(mid >> 16 & 255 > mid >> 8 & 255 && mid >> 8 & 255 > mid & 255, "{mid:x}"); }
         let sum = |p: &[u32]| p.iter().map(|c| (c >> 16 & 255) + (c >> 8 & 255) + (c & 255)).sum::<u32>();
         assert!(sum(&over) > sum(&rest));
         // Windows wants every color no brighter than how solid it is
