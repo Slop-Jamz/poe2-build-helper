@@ -76,6 +76,8 @@ Nothing in this plan names anything past Act 2, and nothing the program shows ma
 - [x] Open background from the first game at the start: 13 cards. The rest stay closed until the story reaches them.
 - [ ] Find a second source for the details that have only one. The wiki pages saved on 2026-12-30 gave one for 10 of 213, and most of the rest are things only one character says. They are listed in `dist/lore-one-source.md`, on your computer only. The second list there is for later, because it has spoilers.
 - [x] Acts 1 and 2 first, then Acts 3 to 6. Written on 2026-12-30: 138 cards for all six acts.
+- [x] 48 more cards from the texts you can read in the game, on 2026-12-31. A separate checker read them all, and its findings are fixed. That makes 186.
+- [ ] Changes to older cards that those texts suggest. Listed in `dist/proposed-changes.md`, waiting for a yes.
 - [ ] Try the cards while playing, and note below what reads badly or opens at the wrong time.
 - [ ] The very end of the story has no area of its own, so no card tells it yet.
 

@@ -3680,7 +3680,866 @@
      "text": "He sought the power to shape existence itself, and stands behind an earlier cataclysm. He spent three hundred years inside the Beast. The Hooded One says that nothing was left of his body or his soul as they had been."
     }
    ]
+  },
+  {
+   "id": "headservant",
+   "name": "The Head Servant",
+   "kind": "person",
+   "also": [
+    "the head servant"
+   ],
+   "stages": [
+    {
+     "at": [
+      "G1_14"
+     ],
+     "about": "He tried to stop the Count",
+     "text": "The head servant of Ogham Manor, named Lachlann like the Count who died centuries before. When the digging under the manor turned up horrors, he wrote to the village Provost and offered to let the men in at night. He called it a rescue, not a betrayal."
+    }
+   ]
+  },
+  {
+   "id": "connal",
+   "name": "Connal Preas",
+   "kind": "person",
+   "also": [
+    "Connal",
+    "the Provost"
+   ],
+   "stages": [
+    {
+     "at": [
+      "G1_14"
+     ],
+     "about": "Provost of Ogham",
+     "text": "The manor's head servant, Lachlann, wrote to him that he had been right all along, and that the Count had gone too far. Connal was to gather the village men as he had planned, enter the manor in the dead of night and take hold of the Count."
+    },
+    {
+     "at": [
+      "G2_1"
+     ],
+     "about": "Provost of Ogham",
+     "text": "He planned to enter the manor at night with the village men and take hold of the Count. It failed. He spent six hours on the rack and would not name the men who escaped. His torturer trusted his loyalty, and blamed shapechangers."
+    }
+   ]
+  },
+  {
+   "id": "yseld",
+   "name": "Yseld",
+   "kind": "person",
+   "also": [],
+   "stages": [
+    {
+     "at": [
+      "G1_14"
+     ],
+     "about": "One of Ogham's covens",
+     "text": "Count Geonor sentenced her to burn. In a farewell she told her sisters not to come back, whatever they heard, and not to mourn her. The covens had held Ogham's hand through war and famine, she wrote, and now it disgraced them all."
+    }
+   ]
+  },
+  {
+   "id": "grimtangle",
+   "name": "The Grim Tangle",
+   "kind": "place",
+   "also": [
+    "Grim Tangle"
+   ],
+   "stages": [
+    {
+     "at": [
+      "G1_6"
+     ],
+     "about": "The wood that leads in circles",
+     "text": "Old wayfinding stones stand here, carved with runes for ocean, mountain and valley. Lost travelers scratched directions into them, one with bare nails and one in blood. Each stone points to the next, and the last points back to the first."
+    }
+   ]
+  },
+  {
+   "id": "mausoleum",
+   "name": "The Mausoleum of the Praetor",
+   "kind": "place",
+   "also": [
+    "Mausoleum of the Praetor"
+   ],
+   "stages": [
+    {
+     "at": [
+      "G1_8"
+     ],
+     "about": "Tomb of an Eternal praetor",
+     "text": "The tomb of the praetor Draven. His words at the entrance say that the Empire's victory would never be complete while the Ezomytes resisted, and that the graveyard should erase their stain from the land."
+    }
+   ]
+  },
+  {
+   "id": "consorttomb",
+   "name": "The Tomb of the Consort",
+   "kind": "place",
+   "also": [
+    "Tomb of the Consort"
+   ],
+   "stages": [
+    {
+     "at": [
+      "G1_9"
+     ],
+     "about": "Tomb of the praetor's wife",
+     "text": "The tomb of Asinia, wife of the praetor Draven. Her proclamation at the entrance claims this land for the Eternal Empire for all time, in life and in death."
+    }
+   ]
+  },
+  {
+   "id": "village",
+   "name": "Ogham Village",
+   "kind": "place",
+   "also": [],
+   "stages": [
+    {
+     "at": [
+      "G1_14"
+     ],
+     "about": "The Count turned on it",
+     "text": "The Count's decree here accused the villagers of whispering, mocking him and plotting. Every one of them had to report to the manor for questioning, and whoever resisted was a traitor. His soldiers had orders to burn the homes of those who fought back."
+    }
+   ]
+  },
+  {
+   "id": "ramparts",
+   "name": "The Manor Ramparts",
+   "kind": "place",
+   "also": [
+    "Manor Ramparts"
+   ],
+   "stages": [
+    {
+     "at": [
+      "G1_14"
+     ],
+     "about": "Where the Count's orders hung",
+     "text": "The outer grounds of Ogham Manor. The Count's decrees here made every crime punishable by hanging, with the bodies thrown into the pit. The men had to dig through a third shift, and anyone caught resting faced the axe or the noose."
+    }
+   ]
+  },
+  {
+   "id": "hiredkillers",
+   "name": "The Count's hired killers",
+   "kind": "person",
+   "also": [
+    "Bortol",
+    "Moricar"
+   ],
+   "stages": [
+    {
+     "at": [
+      "G2_1"
+     ],
+     "about": "They brought him bodies",
+     "text": "Count Geonor let Bortol do as he pleased with Ogham's hamlets, so long as every corpse went to the manor and no witness lived. He told Moricar not to cut up the dead, because the Beast preferred to eat them whole."
+    }
+   ]
+  },
+  {
+   "id": "vanguard",
+   "name": "The Vanguard of Ogham",
+   "kind": "thing",
+   "also": [
+    "Vanguard of Ogham",
+    "Tormund"
+   ],
+   "stages": [
+    {
+     "at": [
+      "G2_1"
+     ],
+     "about": "The Count's soldiers",
+     "text": "Count Geonor ordered their outposts to send all provisions back to the manor, and said that the disloyal deserved to starve. A man named Tormund reported that some had begun to question the Count, and that whoever dissented would feel the Vanguard's fury."
+    }
+   ]
+  },
+  {
+   "id": "twins",
+   "name": "Trivian and Stenor",
+   "kind": "person",
+   "also": [
+    "Trivian",
+    "Stenor"
+   ],
+   "stages": [
+    {
+     "at": [
+      "G2_1"
+     ],
+     "about": "Twins in an old Ezomyte hymn",
+     "text": "Their mother is called the mother of giants, and she died after Stenor was born. They had no father, and the First Ones claimed them. Trivian beat down the imperial enemy with his fists, and Stenor's mace knew no equal. They have a hymn each, for summer and for winter."
+    }
+   ]
+  },
+  {
+   "id": "skothe",
+   "name": "King Skothe",
+   "kind": "person",
+   "also": [
+    "Skothe"
+   ],
+   "stages": [
+    {
+     "at": [
+      "G1_5"
+     ],
+     "about": "The king that Rigwald killed",
+     "text": "A king of the Ezomytes. Rigwald says that Skothe bowed to the emperor and feasted while his people starved in the streets. He admits that he served the king his last meal, and says that he saw no king at that table, only a dog."
+    }
+   ]
+  },
+  {
+   "id": "sentari",
+   "name": "Gaius Sentari",
+   "kind": "person",
+   "also": [
+    "Sentari"
+   ],
+   "stages": [
+    {
+     "at": [
+      "G1_5"
+     ],
+     "about": "The Empire's governor",
+     "text": "He governed the Ezomytes for the Eternal Empire. Rigwald writes that he counted them like beasts at a market and had those who resisted butchered. He fled when his legion broke. Rigwald claims that he hunted him down with the Greatwolf's help."
+    }
+   ]
+  },
+  {
+   "id": "uhtred",
+   "name": "Uhtred",
+   "kind": "person",
+   "also": [],
+   "stages": [
+    {
+     "at": [
+      "G2_1"
+     ],
+     "about": "A priest of the lost expedition",
+     "text": "A leader of the lost Kalguuran expedition. He came through a mirror to a land farther north than their maps reached, where survivors had gathered. He wanted to give the locals his people's greatest gift, so that something of them would last. Twelve initiates agreed to a rite, and he kept from them what it would entail."
+    }
+   ]
+  },
+  {
+   "id": "outskirts",
+   "name": "The Vastiri Outskirts",
+   "kind": "place",
+   "also": [
+    "Vastiri Outskirts"
+   ],
+   "stages": [
+    {
+     "at": [
+      "G2_1"
+     ],
+     "about": "The road to a green land",
+     "text": "A wayfarer's stone stands here from better days. It tells weary travelers that the breadbowl of the world is close, a green land of seven waters, and that they should have their toll ready at the gates."
+    }
+   ]
+  },
+  {
+   "id": "passage",
+   "name": "Traitor's Passage",
+   "kind": "place",
+   "also": [],
+   "stages": [
+    {
+     "at": [
+      "G2_2"
+     ],
+     "about": "A tunnel that is a prison",
+     "text": "A decree here sentences Balbala to a thousand years of suffering as a djinn, bound to the place of her dishonor. No one of Maraketh blood may enter until her time is served."
+    }
+   ]
+  },
+  {
+   "id": "varashta",
+   "name": "Varashta",
+   "kind": "person",
+   "also": [],
+   "stages": [
+    {
+     "at": [
+      "G2_13"
+     ],
+     "about": "She built the trial",
+     "text": "Zarka calls her one of the earliest Maraketh goddesses, who oversaw the trial of new dekhara in the Winter of the World. Etchings in her name say that building the proving grounds broke many bones. A helper named Zarokh was of great use to her."
+    },
+    {
+     "at": [
+      "G4_town"
+     ],
+     "about": "Betrayed in her own trial",
+     "text": "She built the proving grounds with the help of Zarokh, who had power over time and betrayed her. She bound him there as a djinn. His curse sealed her in too, caught between now and tomorrow. Her last etching tells other Sekhemas not to go on.",
+     "also": [
+      "Zarokh"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lostcity",
+   "name": "The Lost City",
+   "kind": "place",
+   "also": [
+    "Lost City"
+   ],
+   "stages": [
+    {
+     "at": [
+      "G2_4_2"
+     ],
+     "about": "What the sands left of Keth",
+     "text": "Part of the buried city of Keth. Its founding text says that the first stone was laid at the meeting place of seven waters, and that the city should stand eternal, as the heart of peace and prosperity."
+    }
+   ]
+  },
+  {
+   "id": "badlands",
+   "name": "The Mastodon Badlands",
+   "kind": "place",
+   "also": [
+    "Mastodon Badlands"
+   ],
+   "stages": [
+    {
+     "at": [
+      "G2_5_1"
+     ],
+     "about": "Spirits in the bones",
+     "text": "A piece of carved ivory from here says that unhallowed things use the graves of the mastodons to enter the world. Its makers trapped them in the bones, and danced and sang. They called it a testament to chained evil."
+    }
+   ]
+  },
+  {
+   "id": "titanvalley",
+   "name": "The Valley of the Titans",
+   "kind": "place",
+   "also": [
+    "Valley of the Titans"
+   ],
+   "stages": [
+    {
+     "at": [
+      "G2_6"
+     ],
+     "about": "A place of testing",
+     "text": "An old text here says that the Titans are gone but left their gifts. If the members of the Third Pact ever need that power, they may send one champion, to be tested by a servant of stone. The worthy will find what they seek."
+    }
+   ]
+  },
+  {
+   "id": "sanguar",
+   "name": "The Sanguar",
+   "kind": "thing",
+   "also": [
+    "Sanguar",
+    "Silas",
+    "Lord Silas"
+   ],
+   "stages": [
+    {
+     "at": [
+      "G1_8"
+     ],
+     "about": "A cult of blood",
+     "text": "A codex found in the mausoleum is their scripture. In it Silas sends his followers across Wraeclast to take blood from the willing, and to give the rest to the dark. He wants to overcome what he calls the Flaw of Flesh, and promises eternity as a reward."
+    },
+    {
+     "at": [
+      "G2_10_2"
+     ],
+     "about": "A cult of blood",
+     "text": "Silas sends his followers across Wraeclast to take blood. He wants to overcome the Flaw of Flesh, which is that the body decays. Even blood infused with virtue is not enough to stop it, he writes, and the cure may take millennia."
+    },
+    {
+     "at": [
+      "G3_11"
+     ],
+     "about": "Servants of the Pale Sovereigns",
+     "text": "Silas and the other Pale Sovereigns sleep for long ages, and he tells his followers not to complain of it. Others called the Bloodbound serve because they must. When the Sovereigns wake, they are to cure the Flaw of Flesh, the decay of the body."
+    },
+    {
+     "at": [
+      "G4_5_2"
+     ],
+     "about": "Servants of the Pale Sovereigns",
+     "text": "Silas woke for a short while, and shared it with someone named Sevira, who has Bloodbound of her own. He writes that they tasted hope, and that the cure for the body's decay is close. Then she withdrew to her last slumber, and he to his.",
+     "also": [
+      "Sevira"
+     ]
+    },
+    {
+     "at": [
+      "G5_8_1"
+     ],
+     "about": "Sevira's call",
+     "text": "Sevira writes that the day is close, and calls all followers to their duty. Her servants, the Bloodbound, wither day by day and she needs more, willing or not. When she rises, she says, Lord Silas shall finally return.",
+     "also": [
+      "Sevira"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vorana",
+   "name": "Vorana",
+   "kind": "person",
+   "also": [],
+   "stages": [
+    {
+     "at": [
+      "G3_1"
+     ],
+     "about": "Leader of the Black Scythes",
+     "text": "A warrior of the lost Kalguuran expedition. When she reached the valley of the Titans, a third of her men were dead. She studied the weapons there, and came to believe that gems set into the blades themselves would make her people unstoppable. She forged twin axes for the father of her daughter."
+    }
+   ]
+  },
+  {
+   "id": "drakkan",
+   "name": "Drakkan",
+   "kind": "person",
+   "also": [
+    "Rashida"
+   ],
+   "stages": [
+    {
+     "at": [
+      "G3_1"
+     ],
+     "about": "A follower of Jamanra",
+     "text": "A Faridun who blamed the Maraketh for poisoning his king. If Corruption was the path to victory, he wrote, so be it, because no more of his people should be left as babes to die in the sun. He had Rashida, one of the Lost Men, break stone in the quarry with his beasts."
+    }
+   ]
+  },
+  {
+   "id": "azmadi",
+   "name": "Azmadi",
+   "kind": "person",
+   "also": [
+    "the Serpent Clan"
+   ],
+   "stages": [
+    {
+     "at": [
+      "G3_1"
+     ],
+     "about": "A Faridun with his own plans",
+     "text": "He sought out Jamanra and hardly knew him. He feared that Corruption had spoiled the king's mind, and wrote that he would succeed where Jamanra might fail. He asked the Serpent Clan to join the war, and offered them a home among the Faridun."
+    }
+   ]
+  },
+  {
+   "id": "afarud",
+   "name": "The Afarud",
+   "kind": "thing",
+   "also": [
+    "Afarud"
+   ],
+   "stages": [
+    {
+     "at": [
+      "G2_9_2"
+     ],
+     "about": "Masters of locusts",
+     "text": "One of them writes that he was summoned from the ravines of Lelag Leng by the Faridun king. The Afarud once served a master, he says, but the Weeping Black weeps no longer. The dead of Deshar intoxicate his locusts, and they long to feed on the Maraketh."
+    }
+   ]
+  },
+  {
+   "id": "orok",
+   "name": "The Orok",
+   "kind": "thing",
+   "also": [
+    "Orok"
+   ],
+   "stages": [
+    {
+     "at": [
+      "G3_3"
+     ],
+     "about": "A jungle tribe",
+     "text": "Servi's people have fought them for generations. She says that they worship a Three-Headed Snake and poison the jungle. An explorer from Oriath feared them too, but wrote that they knew things about nature and the spirit that his own people had long forgotten."
+    }
+   ]
+  },
+  {
+   "id": "deathjournal",
+   "name": "Oswald's Death Journal",
+   "kind": "thing",
+   "also": [
+    "Death Journal"
+   ],
+   "stages": [
+    {
+     "at": [
+      "G3_town"
+     ],
+     "about": "A list of the lost",
+     "text": "Oswald writes down how members of the expedition died, and how many days each had survived. One fell from a tree, one ate the wrong berries, one was bitten by a snake. Rowland Hayton's entry has one word: ants."
+    }
+   ]
+  },
+  {
+   "id": "architect",
+   "name": "Atziri's Architect",
+   "kind": "person",
+   "also": [
+    "the Queen's Architect"
+   ],
+   "stages": [
+    {
+     "at": [
+      "G4_town"
+     ],
+     "about": "He built a temple for her Ascension",
+     "text": "He once told Atziri to her face that she punished and rewarded at random. He expected to die for it, but she laughed and made him her own Architect. He suspected Doryani of working against her, and designed a temple that could change its own shape."
+    }
+   ]
+  },
+  {
+   "id": "medved",
+   "name": "Medved",
+   "kind": "person",
+   "also": [],
+   "stages": [
+    {
+     "at": [
+      "G4_town"
+     ],
+     "about": "A mystic of the lost expedition",
+     "text": "A leader of the lost Kalguuran expedition, who came following the red skies. Crimson clouded the pool in which he used to see past and future. Some of his mystics would not look away from it, and stopped eating and speaking. He wrote that his people's past was cut off, and that nothing lay ahead of them."
+    }
+   ]
+  },
+  {
+   "id": "lythara",
+   "name": "Lythara",
+   "kind": "person",
+   "also": [],
+   "stages": [
+    {
+     "at": [
+      "G4_town"
+     ],
+     "about": "She killed a whole village",
+     "text": "She wrote that she had killed everyone in a village, even the babes, by the will of the Spirit. She hears a King whisper, and waits for the Mists to part so that she can give herself to him and bear his heir."
+    }
+   ]
+  },
+  {
+   "id": "adrapheme",
+   "name": "Adrapheme",
+   "kind": "person",
+   "also": [],
+   "stages": [
+    {
+     "at": [
+      "G4_3_2"
+     ],
+     "about": "The Voice of Death",
+     "text": "She once shared the deep realm of Tsoatha with the Brine King, and hopes that he rests forever. Then she made the caverns of Whakapanu her own. She told her handmaidens to punish explorers who came near the riches of the ocean."
+    }
+   ]
+  },
+  {
+   "id": "niko",
+   "name": "Niko",
+   "kind": "person",
+   "also": [],
+   "stages": [
+    {
+     "at": [
+      "G4_1_1"
+     ],
+     "about": "A miner in fear of the dark",
+     "text": "The master of a crew that digs for sulphite on the Isle of Kin. In a feverish letter he scolds them for running from a blind beast. Something whispers in the dark, he writes, and licks at their fear, and only more sulphite will help."
+    }
+   ]
+  },
+  {
+   "id": "sabine",
+   "name": "Sabine",
+   "kind": "person",
+   "also": [
+    "Maligaro"
+   ],
+   "stages": [
+    {
+     "at": [
+      "G4_5_1"
+     ],
+     "about": "She made a man who could not die",
+     "text": "An imperial thaumaturgist who worked for Maligaro. With gems of a slumbering Goddess she made a man whose flesh healed from any wound. He broke his chains and fled, screaming for revenge on Izaro, who was long dead. Maligaro went after him by ship."
+    }
+   ]
+  },
+  {
+   "id": "justice",
+   "name": "The Lady of Justice",
+   "kind": "person",
+   "also": [
+    "Lady of Justice"
+   ],
+   "stages": [
+    {
+     "at": [
+      "G4_5_1"
+     ],
+     "about": "She presided over the prison",
+     "text": "She was said to rule within the walls of the Abandoned Prison, weighing the mind in one hand and the heart in the other. A text there tells the prisoners that they were found wanting, and that the Empire is now their father and mother."
+    }
+   ]
+  },
+  {
+   "id": "akoya",
+   "name": "Akoya",
+   "kind": "person",
+   "also": [
+    "the Ngakuramakoi",
+    "Ngakuramakoi"
+   ],
+   "stages": [
+    {
+     "at": [
+      "G4_11_2"
+     ],
+     "about": "On who may call themselves Karui",
+     "text": "Akoya writes that the Ngakuramakoi are those who truly embody the culture of the Karui. Nobody has to be born Karui to become one. They must pass a test, on the Isle of Shrikes or elsewhere, and live by the Way without letting it shift or falter."
+    }
+   ]
+  },
+  {
+   "id": "olroth",
+   "name": "Olroth",
+   "kind": "person",
+   "also": [],
+   "stages": [
+    {
+     "at": [
+      "G5_1"
+     ],
+     "about": "A knight of the lost expedition",
+     "text": "A leader of the lost Kalguuran expedition. The old king had banned the gems, but Olroth believed that his people needed them to survive. The new king sent him to find artifacts of power. He held some islanders overnight to make them talk, and by morning their throats were cut.",
+     "also": [
+      "Cadigan"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "isleofbone",
+   "name": "The Isle of Bone",
+   "kind": "place",
+   "also": [
+    "Isle of Bone"
+   ],
+   "stages": [
+    {
+     "at": [
+      "G5_1"
+     ],
+     "about": "An offering to something below",
+     "text": "A shipwrecked sailor wrote about it. Men dressed in bone and fresh flesh came down from the cliffs, and buried offerings while the ground shook. A voice from beneath the earth drove them into a frenzy. The writer feared to be the next offering."
+    }
+   ]
+  },
+  {
+   "id": "aldur",
+   "name": "Aldur",
+   "kind": "person",
+   "also": [
+    "the Runefathers",
+    "Runefathers",
+    "the Triskelion Flame",
+    "Triskelion Flame"
+   ],
+   "stages": [
+    {
+     "at": [
+      "G5_1"
+     ],
+     "about": "The first King of Kalguur",
+     "text": "He was the first Runefather, and freed his land from the biting frost. After his death it fell apart, until the other Runefathers forged the Triskelion Flame to unite it again. Cadigan, who claimed to be his heir, later took the throne by force, and sent his heroes across the sea with the Flame."
+    }
+   ]
+  },
+  {
+   "id": "faustus",
+   "name": "Faustus",
+   "kind": "person",
+   "also": [],
+   "stages": [
+    {
+     "at": [
+      "G5_1"
+     ],
+     "about": "A man on the run",
+     "text": "For years he got the better of Oriath's officers with wit, coin and talk. In his last letter he fears a conspiracy, and someone across the sea who sees and hears everything. He asks that Ange be told that he kept his distance to protect her."
+    }
+   ]
+  },
+  {
+   "id": "gladiators",
+   "name": "The champions of Oriath",
+   "kind": "person",
+   "also": [
+    "Daresso",
+    "Titus",
+    "Aquila"
+   ],
+   "stages": [
+    {
+     "at": [
+      "G5_5"
+     ],
+     "about": "Heroes of the arena",
+     "text": "Statues in the Plaza of Patrons honor them. Titus, the first champion of Innocence, beat a hundred challengers in one match. Aquila entered with his farm tools and won. Daresso fought twenty men while blindfolded, and beat each with that man's own sword."
+    }
+   ]
+  },
+  {
+   "id": "uprising",
+   "name": "The Slumborn uprising",
+   "kind": "event",
+   "also": [
+    "Slumborn uprising"
+   ],
+   "stages": [
+    {
+     "at": [
+      "G5_6"
+     ],
+     "about": "The slums struck back",
+     "text": "The Slumborn buried too many of their own, and gathered gold and weapons in secret. The idea was Aida's, but she was caught stealing from the arena's stores. When they rose they killed those who had preyed on them, and left notes in the arena with the crimes of each."
+    }
+   ]
+  },
+  {
+   "id": "caelus",
+   "name": "Caelus the Sacred",
+   "kind": "person",
+   "also": [
+    "Caelus"
+   ],
+   "stages": [
+    {
+     "at": [
+      "G5_8_1"
+     ],
+     "about": "A Knight of Innocence",
+     "text": "He is buried in Oriath where he was slain, defending the island against the Vaal. His tomb gives his last cry, that Innocence would return and smite them, and adds that it was so."
+    }
+   ]
+  },
+  {
+   "id": "booksin",
+   "name": "The Book of Sin",
+   "kind": "thing",
+   "also": [
+    "Book of Sin"
+   ],
+   "stages": [
+    {
+     "at": [
+      "G5_7"
+     ],
+     "about": "A scripture for the Thief of Virtue",
+     "text": "It says that Sin was called a killer and a defiler, but that his path was one of true sacrifice. He came so that people could live without persecution and guilt. Its readers are to open their hearts to him, and seek out those who scorned him."
+    }
+   ]
+  },
+  {
+   "id": "mapdevice",
+   "name": "The Map Device",
+   "kind": "thing",
+   "also": [
+    "Map Device"
+   ],
+   "stages": [
+    {
+     "at": [
+      "G5_12"
+     ],
+     "about": "It looked right, but did nothing",
+     "text": "Dominus rebuilt it with Piety's help, after old records. It seemed identical, yet it stayed inert. He often fell asleep beside it and had nightmares, with a voice whose meaning he could not keep. He thought that he might find answers on Wraeclast."
+    }
+   ]
+  },
+  {
+   "id": "ribengard",
+   "name": "The Ribengards",
+   "kind": "person",
+   "also": [
+    "Maxine and Alastair Ribengard"
+   ],
+   "stages": [
+    {
+     "at": [
+      "G5_10"
+     ],
+     "about": "The last of a noble house",
+     "text": "Maxine and Alastair Ribengard left a note in their wine cellar when Oriath fell. Their house was finished and they had no heir. They chose to die together, and asked whoever found them to leave them their rings."
+    }
+   ]
+  },
+  {
+   "id": "valora",
+   "name": "Valora",
+   "kind": "person",
+   "also": [
+    "Armando"
+   ],
+   "stages": [
+    {
+     "at": [
+      "G5_4"
+     ],
+     "about": "She ran the Den of Pleasure",
+     "text": "A patron called the Holy Man told her that Armando, one of her performers, had stolen something from the High Templar, and asked her with a hollow smile to get it back. She took it for a command. She searched, and could not find a thing."
+    }
+   ]
+  },
+  {
+   "id": "shepherds",
+   "name": "The Shepherds of Twilight",
+   "kind": "person",
+   "also": [
+    "Shepherds of Twilight",
+    "Elarus",
+    "Leandor",
+    "Caton"
+   ],
+   "stages": [
+    {
+     "at": [
+      "G5_16"
+     ],
+     "about": "Leaders of the Twilight Order",
+     "text": "Leandor saw through what he called divine lies, and Caton foresaw Utopia. Elarus lent people to Dominus so that the Order would be spared. In his will he named Oriana his heir, because she promised a future without such bargains."
+    }
+   ]
+  },
+  {
+   "id": "pruvius",
+   "name": "Pruvius",
+   "kind": "person",
+   "also": [],
+   "stages": [
+    {
+     "at": [
+      "G6_town"
+     ],
+     "about": "He built an amalgam",
+     "text": "A follower of Oriana, whom he calls the High Mother. The Pontifex gave him a power that he called a beautiful gift. He used it for an amalgamation, and felt the pull of the Beyond, but trusted that his faith would withstand it."
+    }
+   ]
   }
  ],
- "later": "ZSBBYmFuZG9uZWQgUHJpc29uCmEgQWdnb3JhdAphIEFnbmFyCmUgQWxsIFRoYXQgUmVtYWlucwphIEFsdmEKYSBBbHZhIFZhbGFpCmEgQW1uYWFoCmUgQXBleCBvZiBGaWx0aAphIEFyYXN0YXMKYSBBcmFzdGFzLCBsYXRlcgphIEFyZHVyYQphIEFyZHVyYSBDYXJhdmFuCmEgQXNhbGEKYSBBc2FsYSdzIERyZWFtCmEgQXNpbmlhCmEgQXR6aXJpCmEgQXphawphIEF6YWsgQm9nCmEgQXphcmlhbgphIEF6bWVyaQphIEJhbGJhbGEKbSBCZWFzdAplIEJlYXN0J3MgbmlnaHRtYXJlCmUgQmVhc3QncyBuaWdodG1hcmVzCmUgQmxhY2sgQ2hhbWJlcnMKYSBCbGFja2phdwptIEJsaWdodAplIEJsaWdodGVkIENyeXB0CmUgQm9nIFdpdGNoCmUgQm9uZSBQaXRzCmUgQnVyaWVkIFNocmluZXMKYSBDYXB0YWluIEhhcnRsaW4KbSBDYXRhY2x5c20KYSBDZWNpbGlhCmEgQ2VkcnVzCmUgQ2VtZXRlcnkgb2YgdGhlIEV0ZXJuYWxzCmEgQ2hpbWVyYWwKYSBDaGltZXJhbCBXZXRsYW5kcwphIENoaW1lcmFscwptIENpc3Rlcm5zCmEgQ2xlYXJmZWxsCmEgQ2xlYXJmZWxsIEVuY2FtcG1lbnQKbSBDb2xvc3N1cwplIENvcnJ1cHRlZCBFeHBhbnNlCm0gQ29ycnVwdGlvbgphIENvdW50IEdlb25vcgptIENvdW50ZXNzCmEgQ291bnRlc3MgT3JpYW5hCm0gQ3JhZGxlCmUgQ3JhZGxlIG9mIHRoZSBOaW5lCm0gRGVjZWl2ZXIKYSBEZWx3eW4KZSBEZW4gb2YgUGxlYXN1cmUKYSBEZXNoYXIKbSBEZXZvdXJlcgptIERpdmluaXR5CmUgRG9tYWluIG9mIHRoZSBCZWFzdAphIERvbWludXMKZSBEb29tIG9mIHRoZSBEZXNlcnQKYSBEb3J5YW5pCmEgRG9yeWFuaSdzIERyZWFtCmEgRHJhdmVuCm0gRHJlYWRub3VnaHQKZSBEcm93bmVkIENpdHkKYSBFa2JhYgplIEVsCmEgRWx3eW5pYW4KbSBFbXBpcmUKYSBFc3NpZQplIEVzdGF0ZSBvZiB0aGUgSGlnaCBUZW1wbGFyCmUgRXRlcm5hbCBFbXBpcmUKZSBFdGVybmFsIFBhbnRoZW9uCmUgRXRlcm5hbCBQcmFldG9yCm0gRXRlcm5hbHMKbSBFeGNhdmF0aW9uCmEgRXllIG9mIEhpbmVrb3JhCmEgRXpvbXl0ZQphIEV6b215dGVzCmEgRmFsbCBvZiBPcmlhdGgKZSBGYWxsZW4gRXN0YXRlcwphIEZhcmlkdW4KYSBGaW5uCmUgRmlyc3QgT25lcwplIEZvcnNha2VuIFNvbgphIEZyZXlhCmEgRnJleWEgSGFydGxpbgphIEZyZXl0aG9ybgphIEdhcmRlbnMgb2YgQ2VjaWxpYQphIEdhcnVraGFuCm0gR2F0ZXdheQphIEdlb25vcgphIEdvZHNsYXllcgplIEdyYW5kIEFyZW5hCmUgR3JlYXQgV2FzdGluZwphIEdyZWF0d29sZgphIEdyZWx3b29kCmUgR3JpbSBUYW5nbGUKYSBIYWxhbmkgR2F0ZXMKZSBIYWxsb3dlZCBUb21icwplIEhhbGxzIG9mIHRoZSBEZWFkCmEgSGFydGxpbgplIEhlYXJ0IG9mIHRoZSBUcmliZQptIEhpZGVhd2F5CmUgSGlnaCBQcmllc3Qgb2YgdGhlIFN1bgphIEhpZ2ggVGVtcGxhciBEb21pbnVzCmEgSGluZWtvcmEKZSBIb29kZWQgT25lCm0gSG9ybgphIEhvcm4gb2YgdGhlIFZhc3RpcmkKZSBIdW50aW5nIEdyb3VuZHMKYSBJY2hsb3RsCmEgSWduYWdkdWsKZSBJbmZlc3RlZCBCYXJyZW5zCmUgSW5ub2NlbmNlCmUgSXJvbiBDb3VudAplIElzbGUgb2YgS2luCmUgSXNsZSBvZiBTaHJpa2VzCmEgSmFtYW5yYQphIEppcXVhbmkKYSBKaXF1YW5pJ3MgTWFjaGluYXJpdW0KYSBKaXF1YW5pJ3MgU2FuY3R1bQplIEpvdXJuZXkncyBFbmQKZSBKdW5nbGUgUnVpbnMKYSBLYWxndXVyCmEgS2FsZ3V1cmFuCmEgS2FsZ3V1cmFucwphIEthbWFzYQphIEthbnUKYSBLYXJ1aQphIEtlZGdlIEJheQphIEtldGgKYSBLZXR6dWxpCm0gS2luZm9sawplIEtpbmcgaW4gdGhlIE1pc3RzCmEgS2luZ3NtYXJjaAphIEtpdGF2YQphIExhY2hsYW5uCmEgTGFjaGxhbm4gb2YgRW5kbGVzcyBMYW1lbnQKYSBMYWlsdW1hCmEgTGVpdGlzCmUgTG9zdCBDaXR5CmEgTHVtZXJpdXMKYSBMdW1lcml1cyB0aGUgUHVyZQphIE1ha29ydQphIE1hbGFjaGFpCm0gTWFub3IKZSBNYW5vciBSYW1wYXJ0cwphIE1hcmFrZXRoCmUgTWFzdG9kb24gQmFkbGFuZHMKYSBNYXRpa2kKYSBNYXRsYW4gV2F0ZXJ3YXlzCmUgTWF1c29sZXVtIG9mIHRoZSBQcmFldG9yCmEgTWF3ZHVuCmEgTWF3ZHVuIE1pbmUKYSBNYXdkdW4gUXVhcnJ5Cm0gTWlsbGVyCmUgTW9sdGVuIFZhdWx0CmUgTW90aGVyIG9mIERlYXRoCmUgTXVkIEJ1cnJvdwphIE5hcHVhdHppCmEgTmFzaW1hCmEgTmF2YWxpCmUgTmVjcm9tYW5jZXIgb2YgV2VlcGluZyBCbGFjawphIE5lcm8KZSBOZXh1cyBvZiBOaWdodG1hcmUKYSBOZ2FrYW51CmEgTmdha2FudSwgbGF0ZXIKYSBOZ2FtYWthbnVpCm0gTmluZQplIE5vYmxlIFRlcnJhY2VzCmEgT2doYW0KYSBPZ2hhbSBGYXJtbGFuZHMKYSBPZ2hhbSBNYW5vcgphIE9naGFtIFZpbGxhZ2UKYSBPcmJhbGEKYSBPcmlhbmEKYSBPcmlhbmEncyBEcmVhbQphIE9yaWF0aAphIE9yaWF0aCBIYXJib3VyCmEgT3JvawphIE9zd2FsZAplIFBhdGggb2YgTW91cm5pbmcKYSBQYXVsaXVzCmUgUGVyZW5uaWFsIEtpbmcKZSBQbGF6YSBvZiBQYXRyb25zCmEgUG9udGlmZXgKZSBQcmFldG9yJ3MgQ29uc29ydAptIFByZWN1cnNvcgptIFByZWN1cnNvcnMKZSBQcm9jZXNzaW9uIEhhbGwKZSBQdXJpdHkgUmViZWxsaW9uCmEgUXVlZW4gQXR6aXJpCmUgUXVlZW4gb2YgRmlsdGgKYSBSYWZlCmUgUmVkIFZhbGUKYSBSZWQtZXllZCBOYXNpbWEKYSBSZW5seQphIFJpZ3dhbGQKYSBSaWd3YWxkLCB0aGUgV29sdmVuIEtpbmcKZSBSaXNlbiBLaW5nCmEgUmlzdQptIFJpdmVyYmFuawplIFJ1c3QgS2luZwplIFNhbmRzd2VwdCBNYXJzaAphIFNhcmVzaAptIFNlZWQKZSBTZWVkIG9mIENvcnJ1cHRpb24KYSBTZWtoZW1hCmEgU2VraGVtYSBBc2FsYQphIFNla2hlbWFzCmEgU2VydmkKYSBTaGFtYnJpbgplIFNocmlrZSBJc2xhbmQKZSBTaW4KZSBTaW5naW5nIENhdmVybnMKYSBTbHVtYm9ybgphIFNsdW1zIG9mIFRoZW9wb2xpcwplIFNvbGl0YXJ5IENvbmZpbmVtZW50CmUgU291bCBDb3JlCmUgU291bCBDb3JlcwphIFNwaXJlcyBvZiBEZXNoYXIKbSBTcGlyaXQKZSBTcXVhcmUgb2YgdGhlIFNhdmlvdXIKYSBUYXZha2FpCmEgVGF2YWthaSdzIERyZWFtCmEgVGVrYXJ1Cm0gVGVtcGxhcgptIFRlbXBsYXJzCmUgVGVtcGxlIG9mIENoYW9zCmEgVGVtcGxlIG9mIEtvcGVjCmEgVGhlb3BvbGlzCmUgVGl0YW4gR3JvdHRvCm0gVGl0YW5zCmUgVG9tYiBvZiB0aGUgQ29uc29ydAptIFRyYWl0b3IKZSBUcmFpdG9yJ3MgUGFzc2FnZQplIFRyZWUgb2YgU291bHMKZSBUcmlhbCBvZiB0aGUgQW5jZXN0b3JzCmEgVHJpYWwgb2YgdGhlIFNla2hlbWFzCmUgVHJpYWxzIG9mIHRoZSBBbmNlc3RvcnMKYSBUdWtvaGFtYQplIFR3aWxpZ2h0IE9yZGVyCmEgVW5hCm0gVW5kZXJjcm9mdAptIFV0b3BpYQphIFV0emFhbAphIFZhYWwKYSBWYWFsIENhdGFjbHlzbQphIFZhYWwgRW1waXJlCmUgVmFsbGV5IG9mIHRoZSBUaXRhbnMKYSBWYXN0aXJpCmEgVmFzdGlyaSBEZXNlcnQKYSBWYXN0aXJpIE91dHNraXJ0cwphIFZhc3RpcmkgUGxhaW5zCmUgVmVub20gQ3J5cHRzCmEgVmVyb25pY2EKYSBWaXBlciBOYXB1YXR6aQplIFZvbGNhbmljIFdhcnJlbnMKZSBXYXRlciBHb2RkZXNzCm0gV2F5Cm0gV2VhcG9uCmEgV2hha2FwYW51CmEgV2hha2FwYW51IElzbGFuZAplIFdvbHZlbiBLaW5nCmEgWWFtYQphIFphbG1hcmF0aAphIFphcmthCm0gWmlnZ3VyYXQKZSBaaWdndXJhdCBFbmNhbXBtZW50Ci0gYmxpZ2h0CmEgYmxvb2QgZmV2ZXIKLSBjYXJhdmFuCi0gZW5jYW1wbWVudAphIGdlbWxpbmdzCi0gZ29kZGVzcyBvZiB3YXRlcgotIGhhbmdpbmcKLSBoYW5naW5nIGF0IE9naGFtCi0ga2luZm9sawotIG1hZCBDb3VudAotIG1hbm9yCi0gbWFzdG9kb24KYSBtYXN0b2RvbnMKLSBtaWxsZXIKLSBtb3RoZXIgb2YgSW5ub2NlbmNlIGFuZCBTaW4KLSBzaWNrbmVzcwotIHdhdGVyIGdvZGRlc3MKQSBBbmdlCkEgQXVyaWEKQSBBdXJvcmEKQSBBdXN0ZXJ1cwpBIEF3YWtlbmVyCkEgQmVuZWRpY3R1cwpBIEJyYW5vYwpBIEJyYXN0aW51cwpBIENoYXl1bGEKTSBDaGllZnRhaW4KQSBDaGl0dXMKTSBDeWNsb3BzCkEgRGFubmlnCk0gRGVhdGhsb3JkCkEgRGVzaHJldApBIERpYW1vcmEKQSBFYW1vbgpNIEVkaWN0CkEgRW1wZXJvcgpBIEVuc2hyaW5lZApBIEV6b215cgpNIEZhbmcKQSBGb3JnZW1hc3RlcgpBIEdpYW50cwpBIEhhbGFuaQpBIEhvbHRlbgpBIElrdGFiCkEgS2FvbQpBIEtlZGdlCkEgS2lyYWMKQSBLb3BlYwpBIEtydXRvZwpBIExlb25hCkEgTG9yYW5kaXMKQSBNYWNoaW5hcml1bQpBIE1hdGxhbgpBIE1la3R1bApBIE5nYWt1cmFtYWtvaQpBIE5nYW1haHUKQSBPZHlnCkEgT21uaXBob2JpYQpBIE9yaWF0aGFucwpBIE91dGNhc3RzCkEgUGFsc3Rlcm9uCkEgUGhhbm9zCk0gUGlldHkKQSBQcm9kaWdpdW0KQSBSYWthbmEKQSBSYWtpYXRhCkEgUmhvZHJpCkEgUm9vdGRyZWRnZQpBIFJ1bW9yCkEgU2FuZ3VhcgpNIFNhdmlvdXIKQSBTZWFyb3QKTSBTaHJpa2UKQSBTaWNhcml1cwpBIFNpbHZlcmZpc3QKTSBTaXJlbgpBIFNpcm8KQSBTaXJ1cwpBIFRhc2FsaW8KQSBUYXdob2EKTSBUaGF1bWF0dXJnZQpBIFRocmF4CkEgVG9ydmlhbgpBIFRyYXJ0aHVzCkEgVHVqZW4KTSBUd2lsaWdodApBIFVyc2VhCkEgVmFsYWkKQSBWYXJhc2h0YQpBIFZhcnJpYwpNIFZpcGVyCkEgVm9sbApBIFdhcnJpbmcKQSBYeWNsdWNpYW4KQSBZdXJpYW4KQSBaaWNvYXRs"
+ "later": "ZSBBYmFuZG9uZWQgUHJpc29uCmEgQWRyYXBoZW1lCmEgQWZhcnVkCmEgQWdnb3JhdAphIEFnbmFyCmEgQWtveWEKYSBBbGR1cgplIEFsbCBUaGF0IFJlbWFpbnMKYSBBbHZhCmEgQWx2YSBWYWxhaQphIEFtbmFhaAplIEFwZXggb2YgRmlsdGgKYSBBcXVpbGEKYSBBcmFzdGFzCmEgQXJhc3RhcywgbGF0ZXIKYSBBcmR1cmEKYSBBcmR1cmEgQ2FyYXZhbgphIEFybWFuZG8KYSBBc2FsYQphIEFzYWxhJ3MgRHJlYW0KYSBBc2luaWEKYSBBdHppcmkKYSBBdHppcmkncyBBcmNoaXRlY3QKYSBBemFrCmEgQXphayBCb2cKYSBBemFyaWFuCmEgQXptYWRpCmEgQXptZXJpCmEgQmFsYmFsYQptIEJlYXN0CmUgQmVhc3QncyBuaWdodG1hcmUKZSBCZWFzdCdzIG5pZ2h0bWFyZXMKZSBCbGFjayBDaGFtYmVycwphIEJsYWNramF3Cm0gQmxpZ2h0CmUgQmxpZ2h0ZWQgQ3J5cHQKZSBCb2cgV2l0Y2gKZSBCb25lIFBpdHMKYSBCb29rIG9mIFNpbgphIEJvcnRvbAplIEJ1cmllZCBTaHJpbmVzCmEgQ2FkaWdhbgphIENhZWx1cwphIENhZWx1cyB0aGUgU2FjcmVkCmEgQ2FwdGFpbiBIYXJ0bGluCm0gQ2F0YWNseXNtCmEgQ2F0b24KYSBDZWNpbGlhCmEgQ2VkcnVzCmUgQ2VtZXRlcnkgb2YgdGhlIEV0ZXJuYWxzCmEgQ2hpbWVyYWwKYSBDaGltZXJhbCBXZXRsYW5kcwphIENoaW1lcmFscwptIENpc3Rlcm5zCmEgQ2xlYXJmZWxsCmEgQ2xlYXJmZWxsIEVuY2FtcG1lbnQKbSBDb2xvc3N1cwphIENvbm5hbAphIENvbm5hbCBQcmVhcwplIENvcnJ1cHRlZCBFeHBhbnNlCm0gQ29ycnVwdGlvbgphIENvdW50IEdlb25vcgphIENvdW50J3MgaGlyZWQga2lsbGVycwptIENvdW50ZXNzCmEgQ291bnRlc3MgT3JpYW5hCm0gQ3JhZGxlCmUgQ3JhZGxlIG9mIHRoZSBOaW5lCmEgRGFyZXNzbwplIERlYXRoIEpvdXJuYWwKbSBEZWNlaXZlcgphIERlbHd5bgplIERlbiBvZiBQbGVhc3VyZQphIERlc2hhcgptIERldm91cmVyCm0gRGl2aW5pdHkKZSBEb21haW4gb2YgdGhlIEJlYXN0CmEgRG9taW51cwplIERvb20gb2YgdGhlIERlc2VydAphIERvcnlhbmkKYSBEb3J5YW5pJ3MgRHJlYW0KYSBEcmFra2FuCmEgRHJhdmVuCm0gRHJlYWRub3VnaHQKZSBEcm93bmVkIENpdHkKYSBFa2JhYgplIEVsCmEgRWxhcnVzCmEgRWx3eW5pYW4KbSBFbXBpcmUKYSBFc3NpZQplIEVzdGF0ZSBvZiB0aGUgSGlnaCBUZW1wbGFyCmUgRXRlcm5hbCBFbXBpcmUKZSBFdGVybmFsIFBhbnRoZW9uCmUgRXRlcm5hbCBQcmFldG9yCm0gRXRlcm5hbHMKbSBFeGNhdmF0aW9uCmEgRXllIG9mIEhpbmVrb3JhCmEgRXpvbXl0ZQphIEV6b215dGVzCmEgRmFsbCBvZiBPcmlhdGgKZSBGYWxsZW4gRXN0YXRlcwphIEZhcmlkdW4KYSBGYXVzdHVzCmEgRmlubgplIEZpcnN0IE9uZXMKZSBGb3JzYWtlbiBTb24KYSBGcmV5YQphIEZyZXlhIEhhcnRsaW4KYSBGcmV5dGhvcm4KYSBHYWl1cyBTZW50YXJpCmEgR2FyZGVucyBvZiBDZWNpbGlhCmEgR2FydWtoYW4KbSBHYXRld2F5CmEgR2Vvbm9yCmEgR29kc2xheWVyCmUgR3JhbmQgQXJlbmEKZSBHcmVhdCBXYXN0aW5nCmEgR3JlYXR3b2xmCmEgR3JlbHdvb2QKZSBHcmltIFRhbmdsZQphIEhhbGFuaSBHYXRlcwplIEhhbGxvd2VkIFRvbWJzCmUgSGFsbHMgb2YgdGhlIERlYWQKYSBIYXJ0bGluCmUgSGVhZCBTZXJ2YW50CmUgSGVhcnQgb2YgdGhlIFRyaWJlCm0gSGlkZWF3YXkKZSBIaWdoIFByaWVzdCBvZiB0aGUgU3VuCmEgSGlnaCBUZW1wbGFyIERvbWludXMKYSBIaW5la29yYQplIEhvb2RlZCBPbmUKbSBIb3JuCmEgSG9ybiBvZiB0aGUgVmFzdGlyaQplIEh1bnRpbmcgR3JvdW5kcwphIEljaGxvdGwKYSBJZ25hZ2R1awplIEluZmVzdGVkIEJhcnJlbnMKZSBJbm5vY2VuY2UKZSBJcm9uIENvdW50CmUgSXNsZSBvZiBCb25lCmUgSXNsZSBvZiBLaW4KZSBJc2xlIG9mIFNocmlrZXMKYSBKYW1hbnJhCmEgSmlxdWFuaQphIEppcXVhbmkncyBNYWNoaW5hcml1bQphIEppcXVhbmkncyBTYW5jdHVtCmUgSm91cm5leSdzIEVuZAplIEp1bmdsZSBSdWlucwphIEthbGd1dXIKYSBLYWxndXVyYW4KYSBLYWxndXVyYW5zCmEgS2FtYXNhCmEgS2FudQphIEthcnVpCmEgS2VkZ2UgQmF5CmEgS2V0aAphIEtldHp1bGkKbSBLaW5mb2xrCmEgS2luZyBTa290aGUKZSBLaW5nIGluIHRoZSBNaXN0cwphIEtpbmdzbWFyY2gKYSBLaXRhdmEKYSBMYWNobGFubgphIExhY2hsYW5uIG9mIEVuZGxlc3MgTGFtZW50CmUgTGFkeSBvZiBKdXN0aWNlCmEgTGFpbHVtYQphIExlYW5kb3IKYSBMZWl0aXMKYSBMb3JkIFNpbGFzCmUgTG9zdCBDaXR5CmEgTHVtZXJpdXMKYSBMdW1lcml1cyB0aGUgUHVyZQphIEx5dGhhcmEKYSBNYWtvcnUKYSBNYWxhY2hhaQphIE1hbGlnYXJvCm0gTWFub3IKZSBNYW5vciBSYW1wYXJ0cwplIE1hcCBEZXZpY2UKYSBNYXJha2V0aAplIE1hc3RvZG9uIEJhZGxhbmRzCmEgTWF0aWtpCmEgTWF0bGFuIFdhdGVyd2F5cwplIE1hdXNvbGV1bSBvZiB0aGUgUHJhZXRvcgphIE1hd2R1bgphIE1hd2R1biBNaW5lCmEgTWF3ZHVuIFF1YXJyeQphIE1heGluZSBhbmQgQWxhc3RhaXIgUmliZW5nYXJkCmEgTWVkdmVkCm0gTWlsbGVyCmUgTW9sdGVuIFZhdWx0CmEgTW9yaWNhcgplIE1vdGhlciBvZiBEZWF0aAplIE11ZCBCdXJyb3cKYSBOYXB1YXR6aQphIE5hc2ltYQphIE5hdmFsaQplIE5lY3JvbWFuY2VyIG9mIFdlZXBpbmcgQmxhY2sKYSBOZXJvCmUgTmV4dXMgb2YgTmlnaHRtYXJlCmEgTmdha2FudQphIE5nYWthbnUsIGxhdGVyCmEgTmdha3VyYW1ha29pCmEgTmdhbWFrYW51aQphIE5pa28KbSBOaW5lCmUgTm9ibGUgVGVycmFjZXMKYSBPZ2hhbQphIE9naGFtIEZhcm1sYW5kcwphIE9naGFtIE1hbm9yCmEgT2doYW0gVmlsbGFnZQphIE9scm90aAphIE9yYmFsYQphIE9yaWFuYQphIE9yaWFuYSdzIERyZWFtCmEgT3JpYXRoCmEgT3JpYXRoIEhhcmJvdXIKYSBPcm9rCmEgT3N3YWxkCmEgT3N3YWxkJ3MgRGVhdGggSm91cm5hbAplIFBhdGggb2YgTW91cm5pbmcKYSBQYXVsaXVzCmUgUGVyZW5uaWFsIEtpbmcKZSBQbGF6YSBvZiBQYXRyb25zCmEgUG9udGlmZXgKZSBQcmFldG9yJ3MgQ29uc29ydAptIFByZWN1cnNvcgptIFByZWN1cnNvcnMKZSBQcm9jZXNzaW9uIEhhbGwKbSBQcm92b3N0CmEgUHJ1dml1cwplIFB1cml0eSBSZWJlbGxpb24KYSBRdWVlbiBBdHppcmkKZSBRdWVlbiBvZiBGaWx0aAplIFF1ZWVuJ3MgQXJjaGl0ZWN0CmEgUmFmZQphIFJhc2hpZGEKZSBSZWQgVmFsZQphIFJlZC1leWVkIE5hc2ltYQphIFJlbmx5CmEgUmliZW5nYXJkcwphIFJpZ3dhbGQKYSBSaWd3YWxkLCB0aGUgV29sdmVuIEtpbmcKZSBSaXNlbiBLaW5nCmEgUmlzdQptIFJpdmVyYmFuawphIFJ1bmVmYXRoZXJzCmUgUnVzdCBLaW5nCmEgU2FiaW5lCmUgU2FuZHN3ZXB0IE1hcnNoCmEgU2FuZ3VhcgphIFNhcmVzaAptIFNlZWQKZSBTZWVkIG9mIENvcnJ1cHRpb24KYSBTZWtoZW1hCmEgU2VraGVtYSBBc2FsYQphIFNla2hlbWFzCmEgU2VudGFyaQplIFNlcnBlbnQgQ2xhbgphIFNlcnZpCmEgU2V2aXJhCmEgU2hhbWJyaW4KZSBTaGVwaGVyZHMgb2YgVHdpbGlnaHQKZSBTaHJpa2UgSXNsYW5kCmEgU2lsYXMKZSBTaW4KZSBTaW5naW5nIENhdmVybnMKYSBTa290aGUKYSBTbHVtYm9ybgphIFNsdW1ib3JuIHVwcmlzaW5nCmEgU2x1bXMgb2YgVGhlb3BvbGlzCmUgU29saXRhcnkgQ29uZmluZW1lbnQKZSBTb3VsIENvcmUKZSBTb3VsIENvcmVzCmEgU3BpcmVzIG9mIERlc2hhcgptIFNwaXJpdAplIFNxdWFyZSBvZiB0aGUgU2F2aW91cgphIFN0ZW5vcgphIFRhdmFrYWkKYSBUYXZha2FpJ3MgRHJlYW0KYSBUZWthcnUKbSBUZW1wbGFyCm0gVGVtcGxhcnMKZSBUZW1wbGUgb2YgQ2hhb3MKYSBUZW1wbGUgb2YgS29wZWMKYSBUaGVvcG9saXMKZSBUaXRhbiBHcm90dG8KbSBUaXRhbnMKYSBUaXR1cwplIFRvbWIgb2YgdGhlIENvbnNvcnQKYSBUb3JtdW5kCm0gVHJhaXRvcgplIFRyYWl0b3IncyBQYXNzYWdlCmUgVHJlZSBvZiBTb3VscwplIFRyaWFsIG9mIHRoZSBBbmNlc3RvcnMKYSBUcmlhbCBvZiB0aGUgU2VraGVtYXMKZSBUcmlhbHMgb2YgdGhlIEFuY2VzdG9ycwphIFRyaXNrZWxpb24gRmxhbWUKYSBUcml2aWFuCmEgVHJpdmlhbiBhbmQgU3Rlbm9yCmEgVHVrb2hhbWEKZSBUd2lsaWdodCBPcmRlcgphIFVodHJlZAphIFVuYQptIFVuZGVyY3JvZnQKbSBVdG9waWEKYSBVdHphYWwKYSBWYWFsCmEgVmFhbCBDYXRhY2x5c20KYSBWYWFsIEVtcGlyZQplIFZhbGxleSBvZiB0aGUgVGl0YW5zCmEgVmFsb3JhCmEgVmFuZ3VhcmQgb2YgT2doYW0KYSBWYXJhc2h0YQphIFZhc3RpcmkKYSBWYXN0aXJpIERlc2VydAphIFZhc3RpcmkgT3V0c2tpcnRzCmEgVmFzdGlyaSBQbGFpbnMKZSBWZW5vbSBDcnlwdHMKYSBWZXJvbmljYQphIFZpcGVyIE5hcHVhdHppCmUgVm9sY2FuaWMgV2FycmVucwphIFZvcmFuYQplIFdhdGVyIEdvZGRlc3MKbSBXYXkKbSBXZWFwb24KYSBXaGFrYXBhbnUKYSBXaGFrYXBhbnUgSXNsYW5kCmUgV29sdmVuIEtpbmcKYSBZYW1hCmEgWXNlbGQKYSBaYWxtYXJhdGgKYSBaYXJrYQphIFphcm9raAptIFppZ2d1cmF0CmUgWmlnZ3VyYXQgRW5jYW1wbWVudAotIGJsaWdodAphIGJsb29kIGZldmVyCi0gY2FyYXZhbgotIGNoYW1waW9ucyBvZiBPcmlhdGgKLSBlbmNhbXBtZW50CmEgZ2VtbGluZ3MKLSBnb2RkZXNzIG9mIHdhdGVyCi0gaGFuZ2luZwotIGhhbmdpbmcgYXQgT2doYW0KLSBoZWFkIHNlcnZhbnQKLSBraW5mb2xrCi0gbWFkIENvdW50Ci0gbWFub3IKLSBtYXN0b2RvbgphIG1hc3RvZG9ucwotIG1pbGxlcgotIG1vdGhlciBvZiBJbm5vY2VuY2UgYW5kIFNpbgotIHNpY2tuZXNzCi0gd2F0ZXIgZ29kZGVzcwpBIEFpZGEKQSBBbGFzdGFpcgpBIEFuZ2UKQSBBdXJpYQpBIEF1cm9yYQpBIEF1c3RlcnVzCkEgQXdha2VuZXIKQSBCZW5lZGljdHVzCkEgQmxvb2Rib3VuZApBIEJyYW5vYwpBIEJyYXN0aW51cwpBIENoYXl1bGEKTSBDaGllZnRhaW4KQSBDaGl0dXMKTSBDeWNsb3BzCkEgRGFubmlnCk0gRGVhdGhsb3JkCkEgRGVzaHJldApBIERpYW1vcmEKQSBFYW1vbgpNIEVkaWN0CkEgRW1wZXJvcgpBIEVuc2hyaW5lZApBIEV6b215cgpNIEZhbmcKQSBGb3JnZW1hc3RlcgpBIEdhaXVzCkEgR2lhbnRzCkEgSGFsYW5pCkEgSGF5dG9uCkEgSG9sdGVuCkEgSWt0YWIKQSBJemFybwpBIEthb20KQSBLZWRnZQpBIEtpcmFjCkEgS29wZWMKQSBLcnV0b2cKQSBMZWxhZwpBIExlbmcKQSBMZW9uYQpBIExvcmFuZGlzCkEgTWFjaGluYXJpdW0KQSBNYXRsYW4KQSBNYXhpbmUKQSBNZWt0dWwKQSBOZ2FtYWh1CkEgT2R5ZwpBIE9tbmlwaG9iaWEKQSBPcmlhdGhhbnMKQSBPdXRjYXN0cwpBIFBhbHN0ZXJvbgpBIFBoYW5vcwpNIFBpZXR5CkEgUHJlYXMKQSBQcm9kaWdpdW0KQSBSYWthbmEKQSBSYWtpYXRhCkEgUmhvZHJpCkEgUmliZW5nYXJkCkEgUm9vdGRyZWRnZQpBIFJvd2xhbmQKQSBSdW1vcgpBIFJ1bmVmYXRoZXIKTSBTYXZpb3VyCkEgU2Vhcm90Ck0gU2hyaWtlCkEgU2ljYXJpdXMKQSBTaWx2ZXJmaXN0Ck0gU2lyZW4KQSBTaXJvCkEgU2lydXMKQSBUYXNhbGlvCkEgVGF3aG9hCk0gVGhhdW1hdHVyZ2UKQSBUaHJheApBIFRvcnZpYW4KQSBUcmFydGh1cwpBIFRyaXNrZWxpb24KQSBUc29hdGhhCkEgVHVqZW4KTSBUd2lsaWdodApBIFVyc2VhCkEgVmFsYWkKQSBWYXJyaWMKTSBWaXBlcgpBIFZvbGwKQSBXYXJyaW5nCkEgWHljbHVjaWFuCkEgWXVyaWFuCkEgWmljb2F0bA=="
 }
