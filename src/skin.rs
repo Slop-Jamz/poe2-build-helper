@@ -890,7 +890,7 @@ pub fn book(gold: bool, n: usize, over: bool) -> Vec<u32> {
         let c = out.map(|v| 255.0 * (1.0 - (-1.55 * v * bright).exp()) * p.solid);
         [c[0], c[1], c[2], 255.0 * p.solid]
     };
-    let px = (0..wide * wide).map(|i| {
+    let pixel = |i: usize| {
         let (x, y) = ((i % wide) as f32 / scale + 0.17, (i / wide) as f32 / scale + 0.17);
         let mut out = shaded(&top, x, y, 1.0);
         for (of, bright) in [(&right as &dyn Fn(f32, f32) -> Bit, 0.62), (&below, 0.80)] {
@@ -899,7 +899,14 @@ pub fn book(gold: bool, n: usize, over: bool) -> Vec<u32> {
             for (o, u) in out.iter_mut().zip(under) { *o += u * clear; }
         }
         out
-    }).collect::<Vec<_>>();
+    };
+    // In strips at the same time, so that a large one keeps up with its slider
+    let mut px = vec![[0.0f32; 4]; wide * wide];
+    let strip = (wide * wide).div_ceil(6);
+    std::thread::scope(|s| for (k, part) in px.chunks_mut(strip).enumerate() {
+        let pixel = &pixel;
+        s.spawn(move || for (i, p) in part.iter_mut().enumerate() { *p = pixel(k * strip + i); });
+    });
     // Clockwise around all of it
     let around = [a, b, b2, c2, d2, d];
     shrunk(&px, n, over, |x, y| {

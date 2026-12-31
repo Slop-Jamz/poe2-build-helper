@@ -16,6 +16,7 @@ mod quill;
 mod rates;
 mod settings;
 mod shadow;
+mod single;
 mod skin;
 #[cfg(test)]
 mod tests;
@@ -61,6 +62,7 @@ impl<A: ApplicationHandler<UserEvent>> ApplicationHandler<UserEvent> for Quiet<A
 }
 
 fn main() -> eframe::Result {
+    if !single::only() { return Ok(()); }
     let s = settings::load();
     let scale = s.scale as f32 / 100.0;
     let options = eframe::NativeOptions {
@@ -79,6 +81,8 @@ fn main() -> eframe::Result {
     };
     let events = EventLoop::<UserEvent>::with_user_event().build()?;
     let app = eframe::create_native("PoE 2 Build Helper", options, Box::new(|cc| Ok(Box::new(app::App::new(cc)))), &events);
-    events.run_app(&mut Quiet { app, heard: false })?;
+    let end = events.run_app(&mut Quiet { app, heard: false });
+    single::closing();
+    end?;
     Ok(())
 }

@@ -71,6 +71,8 @@ pub struct Settings {
     /// What stands in for the window while it is hidden, one of charm::Kind::ALL. Empty is nothing.
     #[serde(deserialize_with = "widget")]
     pub widget: String,
+    /// How large that is, in percent.
+    pub widget_scale: u16,
     /// Whether the worn skin is lit by the colours on the screen around the window, and by the mouse.
     pub light: bool,
     /// How that light looks.
@@ -102,7 +104,7 @@ fn widget<'a, D: serde::Deserializer<'a>>(d: D) -> Result<String, D::Error> {
 
 impl Default for Settings {
     fn default() -> Self {
-        Settings { who: Default::default(), others: vec![], made: 0, refresh_key: "F7".into(), hide_key: "F8".into(), shot_key: "F9".into(), currency: String::new(), model: String::new(), skin: "exile".into(), font: String::new(), scale: 100, shadow: true, widget: String::new(), light: false, tune: Default::default(), blur: false, glass: Default::default(), fps: 60, pointer: String::new(), pointer_scale: 100, old_pointer_size: None, looks: 10, ticked: BTreeSet::new() }
+        Settings { who: Default::default(), others: vec![], made: 0, refresh_key: "F7".into(), hide_key: "F8".into(), shot_key: "F9".into(), currency: String::new(), model: String::new(), skin: "exile".into(), font: String::new(), scale: 100, shadow: true, widget: String::new(), widget_scale: 100, light: false, tune: Default::default(), blur: false, glass: Default::default(), fps: 60, pointer: String::new(), pointer_scale: 100, old_pointer_size: None, looks: 10, ticked: BTreeSet::new() }
     }
 }
 

@@ -14,7 +14,9 @@ impl Kind {
     fn picture(self, gold: bool, n: usize, over: bool) -> Vec<u32> { match self { Kind::Medallion => crate::skin::medal(gold, n, over), Kind::Book => crate::skin::book(gold, n, over) } }
 }
 
-/// How wide it is at 100% scale, with its shadow.
+/// The least and most size, in percent.
+pub const SIZES: (u16, u16) = (50, 300);
+/// How wide it is at 100%, with its shadow.
 const WIDE: f32 = 60.0;
 
 /// Where it goes so that all of it is on a screen, given as left, top, right and bottom.
@@ -24,7 +26,7 @@ fn kept(at: (i32, i32), wide: i32, screen: [i32; 4]) -> (i32, i32) {
 
 #[cfg(windows)]
 mod imp {
-    use super::{Kind, WIDE, kept};
+    use super::{Kind, SIZES, WIDE, kept};
     use crate::settings;
     use std::cell::{Cell, RefCell};
     use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, RECT, WPARAM};
@@ -44,12 +46,14 @@ mod imp {
         static MAIN: Cell<HWND> = const { Cell::new(HWND(std::ptr::null_mut())) };
         static CHARM: Cell<HWND> = const { Cell::new(HWND(std::ptr::null_mut())) };
         static KIND: Cell<Option<Kind>> = const { Cell::new(None) };
-        /// Gold or bronze, and the scale in percent.
+        /// Gold or bronze, and the size in percent.
         static WORN: Cell<(bool, u16)> = const { Cell::new((false, 100)) };
         /// What it was last drawn as: which one, gold, pixels, and whether the mouse is over it.
         static DRAWN: Cell<(Option<Kind>, bool, i32, bool)> = const { Cell::new((None, false, 0, false)) };
         /// The window has been on the screen. Before that it is only starting.
         static SEEN: Cell<bool> = const { Cell::new(false) };
+        /// Its size is being chosen, so it shows beside the window too.
+        static TRYING: Cell<bool> = const { Cell::new(false) };
         static OVER: Cell<bool> = const { Cell::new(false) };
         /// Where the player put it.
         static PLACE: Cell<Option<(i32, i32)>> = const { Cell::new(None) };
@@ -73,7 +77,9 @@ mod imp {
             let _ = SetWindowSubclass(h, Some(watch), 3, 0);
         }
     }
-    pub fn set(kind: Option<Kind>, gold: bool, scale: u16) { KIND.set(kind); WORN.set((gold, scale)); look(); }
+    pub fn set(kind: Option<Kind>, gold: bool, scale: u16) { if (kind, (gold, scale)) != (KIND.replace(kind), WORN.replace((gold, scale))) { look(); } }
+    /// Shows it while the window is there, to see how large it is.
+    pub fn preview(on: bool) { if TRYING.replace(on) != on { look(); } }
 
     /// Hides or shows it a little later. By then a window that was hidden to be closed is gone.
     fn look() { let c = CHARM.get(); if !c.is_invalid() { unsafe { let _ = PostMessageW(Some(c), LOOK, WPARAM(0), LPARAM(0)); } } }
@@ -100,7 +106,7 @@ mod imp {
         unsafe {
             let hidden = !IsWindowVisible(h).as_bool() || IsIconic(h).as_bool();
             if !hidden { SEEN.set(true); }
-            if !hidden || KIND.get().is_none() || !SEEN.get() {
+            if !hidden && !TRYING.get() || KIND.get().is_none() || !SEEN.get() {
                 HELD.set(None);
                 OVER.set(false);
                 let _ = ShowWindow(c, SW_HIDE);
@@ -123,7 +129,7 @@ mod imp {
     fn draw(c: HWND) {
         let Some(kind) = KIND.get() else { return };
         let (gold, scale) = WORN.get();
-        let wide = (WIDE * scale as f32 / 100.0 * unsafe { GetDpiForWindow(MAIN.get()) }.max(96) as f32 / 96.0).round() as i32;
+        let wide = (WIDE * scale.clamp(SIZES.0, SIZES.1) as f32 / 100.0 * unsafe { GetDpiForWindow(MAIN.get()) }.max(96) as f32 / 96.0).round() as i32;
         let now = (Some(kind), gold, wide, OVER.get());
         if now != DRAWN.get() && unsafe { crate::shadow::blend(c, (wide, wide), &kind.picture(gold, wide as usize, now.3)) } { DRAWN.set(now); }
     }
@@ -187,8 +193,9 @@ mod imp {
 mod imp {
     pub fn start(_: isize, _: impl Fn() + 'static) {}
     pub fn set(_: Option<super::Kind>, _: bool, _: u16) {}
+    pub fn preview(_: bool) {}
 }
-pub use imp::{set, start};
+pub use imp::{preview, set, start};
 
 #[cfg(test)]
 #[test]

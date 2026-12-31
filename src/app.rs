@@ -83,6 +83,8 @@ impl App {
         let lettered = skin::wear(&cc.egui_ctx, Skin::named(&s.skin), &s.font);
         shadow::start(handle(cc), s.shadow);
         let (ctx, l) = (cc.egui_ctx.clone(), light.clone());
+        let (c, k) = (cc.egui_ctx.clone(), light.clone());
+        crate::single::window(handle(cc), move || { k.catch(); c.request_repaint(); });
         crate::charm::start(handle(cc), move || { l.catch(); ctx.request_repaint(); });
         let ctx = cc.egui_ctx.clone();
         let keys = Keys::start(handle(cc), [&s.refresh_key, &s.hide_key, &s.shot_key], { let l = light.clone(); move || l.catch() }, move || ctx.request_repaint());
@@ -101,8 +103,8 @@ impl App {
 
     pub fn say(&mut self, text: impl Into<String>) { self.status = (text.into(), false); }
     pub fn fail(&mut self, text: impl Into<String>) { self.status = (text.into(), true); }
-    /// The widget looks like the skin, and is as large as the scale says.
-    fn dress_widget(&self) { crate::charm::set(crate::charm::Kind::named(&self.s.widget), Skin::named(&self.s.skin) == Skin::Emerald, self.s.scale); }
+    /// The widget looks like the skin.
+    fn dress_widget(&self) { crate::charm::set(crate::charm::Kind::named(&self.s.widget), Skin::named(&self.s.skin) == Skin::Emerald, self.s.widget_scale); }
     pub fn save(&mut self) { if let Err(e) = settings::save(&self.s) { self.fail(e); } }
     fn update_advice(&mut self) {
         self.advice = match (&self.me, &self.goal) { (Some(m), Some(g)) => Some(compare::advise(m, g, self.s.who.pick)), _ => None };
@@ -344,6 +346,7 @@ impl eframe::App for App {
             }
             self.who_is_it(ui);
             ui.rule();
+            if self.tab != Tab::Setup { crate::charm::preview(false); }
             match self.tab {
                 Tab::Ask => self.ask_ui(ui),
                 Tab::Guides => self.guides_ui(ui),
@@ -485,7 +488,7 @@ impl App {
     fn setup_scale(&mut self, ui: &mut Ui) {
         let mut done = false;
         ui.horizontal(|ui| {
-            const ABOUT: &str = "Makes everything in this window larger or smaller, but for the mouse pointer, which has its own size. It changes when you let go of the slider";
+            const ABOUT: &str = "Makes everything in this window larger or smaller, but for the mouse pointer and the widget, which have their own sizes. It changes when you let go of the slider";
             ui.label("Interface scale").on_hover_text(ABOUT);
             let (least, most) = settings::SCALE;
             let r = ui.add(egui::Slider::new(&mut self.scaling, least..=most).step_by(5.0).suffix("%").update_while_editing(false)).on_hover_text(ABOUT);
@@ -529,8 +532,21 @@ impl App {
                 for (_, id, name) in Kind::ALL { ui.selectable_value(&mut self.s.widget, id.to_string(), name); }
             });
         });
-        if self.s.widget != was { self.save(); }
+        let mut done = self.s.widget != was;
+        let mut trying = false;
+        if Kind::named(&self.s.widget).is_some() {
+            ui.horizontal(|ui| {
+                const ABOUT: &str = "It shows while you are here, so you can see how large it is";
+                ui.label("Widget size").on_hover_text(ABOUT);
+                let (least, most) = crate::charm::SIZES;
+                let r = ui.add(egui::Slider::new(&mut self.s.widget_scale, least..=most).step_by(5.0).suffix("%"));
+                done |= r.drag_stopped() || (r.changed() && !r.dragged());
+                trying = r.hovered() || r.dragged() || r.has_focus();
+            });
+        }
+        if done { self.save(); }
         self.dress_widget();
+        crate::charm::preview(trying);
     }
 
     fn setup_look(&mut self, ui: &mut Ui) {

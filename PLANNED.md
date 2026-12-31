@@ -117,7 +117,7 @@ After the review of that day:
 - [x] The list of places in Setup names only areas you have been in, and leaves out those you passed by.
 - [x] A damaged file of yours is kept under another name, and the window says so. One that can't be opened is never written over.
 - [x] The log is looked for again every few seconds if it is missing.
-- [ ] Two windows of this program at once: notes from both are kept, but for the chats, settings and progress the last one to save wins. Allow only one?
+- [x] Only one copy of the program at a time, because two would write over each other's chats, settings and progress. Opening it again brings up the window that is already there, also when it is hidden or minimized. Built on 2026-12-31.
 
 ## 6. Loremaster ideas
 
@@ -172,6 +172,7 @@ A place to jot down ideas for later. Nothing here is being built yet. Add a line
 
 - [x] The **Hide (F8)** button at the top does the same as pressing F8. Asked for on 2026-12-30. It was already there, and was checked again that day by clicking it. F8 brings the window back.
 - [x] A small widget stays on the screen while the window is hidden. **Widget** in Setup, under Look, chooses a medallion, an old tome or none, and none is the default. Click it to open the window, or drag it anywhere. It remembers its place, and never takes the keyboard from the game. Asked for and built on 2026-12-31.
+- [x] **Widget size** under the list, from 50% to 300%. It shows while a widget is chosen, and the widget is on the screen while you point at the slider. It doesn't change with Interface scale. Asked for and built on 2026-12-31.
 - [ ] Try the widget over the running game.
 
 ## 8. Setup
