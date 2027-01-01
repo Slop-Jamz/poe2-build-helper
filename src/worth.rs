@@ -1,16 +1,19 @@
-//! What the stash is worth, and how that changes. Claude counts pictures of the tabs, the player checks the list,
-//! and each saved total is a point on the graph.
+//! What the stash is worth, and how that changes. Tabs with a place for every item are counted here, Claude counts
+//! pictures of the others, the player checks the list, and each saved total is a point on the graph.
 use crate::app::{App, DIM, GOLD, GOOD, TEXT, WARN, now};
 use crate::chat::{Chat, Event, Running, Voice};
 use crate::keys;
 use crate::rates::{self, Rates};
 use crate::settings;
 use crate::skin::Worn;
+use crate::slots::{self, Count};
 use eframe::egui::{self, Align2, Color32, FontId, Pos2, Rect, RichText, Sense, Shape, Stroke, Ui, pos2, vec2};
 use serde::{Deserialize, Serialize};
 
 const FILE: &str = "stash.json";
 const MAX_SHOTS: usize = 12;
+/// What the list says above what Claude counted or the player added, once there are tabs with their own heading.
+const OTHER: &str = "# Other tabs";
 
 const RULES: &str = r#"You count what is in pictures of a Path of Exile 2 player's stash tabs or inventory, for a program that adds up what it is worth.
 
@@ -20,6 +23,7 @@ Answer with one line for each kind of item, and nothing else: the amount, " x ",
 
 - Count only things that stack or trade by name: currency, runes, soul cores, essences, omens, fragments, keys, splinters, catalysts, distilled emotions, artifacts, uncut gems. Leave out gear, jewels, flasks, charms, Waystones and tablets.
 - The number on an icon is its stack. An icon with no number is 1. Empty, greyed out slots in a currency tab hold none, so leave them out.
+- A picture can be only a few slots cut out of a tab.
 - If the same item shows more than once, in one picture or several, add the stacks together into one line. If two pictures show the same tab, count it once.
 - <names> has every name the program can price. Use those spellings. Lesser, Greater and Perfect versions look alike and differ greatly in price, so look at the icon, its place in the tab and any tooltip.
 - Put " ?" at the end of a line if you aren't sure of its name or its amount. Never leave such an item out, and never guess without the mark.
@@ -55,13 +59,15 @@ pub struct Stash {
     pub open: bool,
     kept: Kept,
     shots: Vec<Vec<u8>>,
+    /// The last picture of only the slots of a tab that take anything.
+    free: Vec<u8>,
     running: Option<(Running, Chat)>,
     /// The save whose Delete was pressed once.
     deleting: Option<u64>,
 }
 
 impl Stash {
-    pub fn new() -> Stash { Stash { open: false, kept: settings::open(FILE, |t| serde_json::from_slice(t).ok()).unwrap_or_default(), shots: vec![], running: None, deleting: None } }
+    pub fn new() -> Stash { Stash { open: false, kept: settings::open(FILE, |t| serde_json::from_slice(t).ok()).unwrap_or_default(), shots: vec![], free: vec![], running: None, deleting: None } }
     pub fn busy(&self) -> bool { self.running.is_some() }
 }
 
@@ -85,7 +91,7 @@ fn line(t: &str) -> Option<(f64, String, bool)> {
 /// Names have to match here. A guess at a name could be off by hundreds of Divine.
 pub fn sum(list: &str, prices: &Rates) -> Sum {
     let mut s = Sum::default();
-    for part in list.lines().flat_map(|l| l.split(", ")).map(str::trim).filter(|l| !l.is_empty()) {
+    for part in list.lines().flat_map(|l| l.split(", ")).map(str::trim).filter(|l| !l.is_empty() && !l.starts_with('#')) {
         let Some((n, name, unsure)) = line(part) else { s.unknown.push(part.into()); continue };
         if unsure { s.unsure.push(name.clone()); }
         match prices.exactly(&name) { Some(p) => { s.ex += n * p; s.lines.push((name, n * p)); } None => s.unknown.push(name) }
@@ -119,7 +125,32 @@ pub fn set(list: &str, n: f64, name: &str) -> String {
     for l in list.lines() {
         if line(l).is_some_and(|(_, x, _)| x.eq_ignore_ascii_case(name)) { if !std::mem::replace(&mut done, true) { out.push(new.clone()); } } else { out.push(l.into()); }
     }
-    if !done { out.push(new); }
+    if done { out.join("\n").trim_start().into() } else { append(list, &new) }
+}
+
+/// Adds lines at the end, apart from the tabs that have a heading.
+fn append(list: &str, new: &str) -> String {
+    let under = list.lines().rfind(|l| l.starts_with('#')).is_some_and(|h| h != OTHER);
+    format!("{}\n{}{new}", list.trim_end(), if under { format!("{OTHER}\n") } else { String::new() }).trim_start().to_string()
+}
+
+/// Puts what is on a tab under its heading, in place of what was there. What can't be seen now keeps its line.
+fn place(list: &str, tab: &slots::Read) -> String {
+    let head = format!("# {}", tab.tab);
+    let new: Vec<String> = tab.slots.iter().filter_map(|s| match (s.name?, s.count) {
+        (_, Count::Is(0) | Count::Covered) => None,
+        (n, Count::Is(c)) => Some(format!("{c} x {n}")),
+        (n, Count::Maybe(c)) => Some(format!("{c} x {n} ?")),
+        (n, Count::Unreadable) => Some(format!("1 x {n} ?")),
+    }).collect();
+    let seen = |l: &str| line(l).is_some_and(|(_, n, _)| tab.slots.iter().any(|s| s.count != Count::Covered && s.name.is_some_and(|x| x.eq_ignore_ascii_case(&n))));
+    let all: Vec<&str> = list.lines().collect();
+    let from = all.iter().position(|l| *l == head).unwrap_or(all.len());
+    let to = (from + 1..all.len()).find(|i| all[*i].starts_with('#')).unwrap_or(all.len());
+    let kept = all.get(from + 1..to).unwrap_or_default().iter().filter(|l| !seen(l)).map(|l| l.to_string());
+    let mut part: Vec<String> = new.into_iter().chain(kept).collect();
+    if part.iter().any(|l| !l.trim().is_empty()) { part.insert(0, head); }
+    let out: Vec<String> = all[..from].iter().map(|l| l.to_string()).chain(part).chain(all[to..].iter().map(|l| l.to_string())).collect();
     out.join("\n").trim_start().into()
 }
 
@@ -193,6 +224,25 @@ fn graph(ui: &mut Ui, saves: &[&Save], in_ex: bool) {
 }
 
 impl App {
+    /// A tab the screenshot key read.
+    pub fn take_tab(&mut self, t: keys::Tab) {
+        let Some(r) = t.read else { if let Some(p) = t.picture { self.add_tab(p); } return };
+        self.stash.kept.list = place(&self.stash.kept.list, &r);
+        if !self.keep_stash() { return; }
+        let of = |f: fn(&Count) -> bool| r.slots.iter().filter(|s| s.name.is_some() && f(&s.count)).count();
+        let (kinds, unsure, covered) = (of(|c| !matches!(c, Count::Is(0) | Count::Covered)), of(|c| matches!(c, Count::Maybe(_) | Count::Unreadable)), of(|c| *c == Count::Covered));
+        let mut said = format!("{}: {kinds} kind{} of item counted.", r.tab, if kinds == 1 { "" } else { "s" });
+        if unsure > 0 { said += &format!(" {unsure} had a number that was hard to read, and end{} in a question mark.", if unsure == 1 { "s" } else { "" }); }
+        if covered > 0 { said += &format!(" {covered} slot{} covered. Move the mouse off the tab and press {} again.", if covered == 1 { " was" } else { "s were" }, self.s.shot_key); }
+        if let Some(p) = t.picture && p != self.stash.free && !self.stash.busy() {
+            let old = std::mem::replace(&mut self.stash.free, p.clone());
+            self.stash.shots.retain(|s| *s != old);
+            self.stash.shots.push(p);
+            said += " Press Count to have Claude name what's in the slots that take anything.";
+        }
+        self.say(said);
+    }
+
     /// A picture of one tab.
     pub fn add_tab(&mut self, s: Vec<u8>) {
         if self.stash.busy() { return self.fail("Wait for the count to finish, then add more."); }
@@ -237,7 +287,7 @@ impl App {
                         Ok(new) => {
                             self.stash.shots.clear();
                             let list = &mut self.stash.kept.list;
-                            *list = format!("{}\n{new}", list.trim_end()).trim_start().to_string();
+                            *list = append(list, &new);
                             let n = new.lines().count();
                             self.say(format!("Counted {n} kind{} of item. Check the list against your stash, then save.", if n == 1 { "" } else { "s" }));
                             self.keep_stash();
@@ -266,7 +316,7 @@ impl App {
         let in_ex = self.stash.kept.in_ex;
         let saves: Vec<&Save> = self.stash.kept.saves.iter().filter(|s| s.league == league).collect();
         let Some(last) = saves.last() else {
-            ui.label(format!("See what your stash is worth, and how it grows. Open a tab in game and press {} to take its picture, then the next one. Claude counts what's in them, you check the list, and every save becomes a point on a graph.", self.s.shot_key));
+            ui.label(format!("See what your stash is worth, and how it grows. Open a tab in game and press {} to take its picture, then the next one. Currency, essence, rune and other special tabs are counted right away, and Claude counts the rest. You check the list, and every save becomes a point on a graph.", self.s.shot_key));
             ui.label(RichText::new("Your tabs can stay private. Gear isn't priced, so add your own estimate for it.").color(DIM));
             ui.add_space(6.0);
             return;
@@ -303,7 +353,8 @@ impl App {
             }
         });
         for e in [&self.rates.error, &self.rates.more_error] { if !e.is_empty() { ui.label(RichText::new(e).color(WARN)); } }
-        let mut changed = ui.field(egui::TextEdit::multiline(&mut self.stash.kept.list).id_salt("list").desired_rows(4).desired_width(f32::INFINITY).hint_text(RichText::new("Claude's count goes here, one item to a line. You can change it or type your own, such as 12 x Divine Orb.").color(DIM))).lost_focus();
+        // Not so tall that the total below goes out of sight
+        let mut changed = egui::ScrollArea::vertical().id_salt("listed").max_height(190.0).show(ui, |ui| ui.field(egui::TextEdit::multiline(&mut self.stash.kept.list).id_salt("list").desired_rows(4).desired_width(f32::INFINITY).hint_text(RichText::new("The count goes here, one item to a line. You can change it or type your own, such as 12 x Divine Orb.").color(DIM))).lost_focus()).inner;
         ui.horizontal(|ui| {
             ui.label("Gear and the rest");
             changed |= ui.field(egui::TextEdit::singleline(&mut self.stash.kept.gear).desired_width(f32::INFINITY).hint_text(RichText::new("Your estimate, for example 5 div").color(DIM))).lost_focus();
@@ -318,7 +369,7 @@ impl App {
         let some = |v: &[String]| format!("{}{}", v[..v.len().min(6)].join(", "), if v.len() > 6 { format!(" and {} more", v.len() - 6) } else { String::new() });
         if odd { ui.label(RichText::new("Write the estimate as currency, such as 5 div.").color(WARN)); }
         if !waiting && !list.unknown.is_empty() { ui.label(RichText::new(format!("Not counted, no price for: {}", some(&list.unknown))).color(WARN)); }
-        if !list.unsure.is_empty() { ui.label(RichText::new(format!("Claude wasn't sure of: {}. Check those, and take out the question mark.", some(&list.unsure))).color(WARN)); }
+        if !list.unsure.is_empty() { ui.label(RichText::new(format!("Not sure of: {}. Check those, and take out the question mark.", some(&list.unsure))).color(WARN)); }
         let Some(divine) = prices.ex("divine").filter(|d| *d > 0.0) else { ui.label(RichText::new("Waiting for prices…").color(DIM)); return };
         ui.horizontal_wrapped(|ui| {
             if ui.act_if(all > 0.0 && !listed.is_empty() && !busy && !waiting && !odd, "Save total").on_hover_text("Adds a point to the graph. Count all the same tabs each time, or the points can't be compared.").clicked() {
@@ -401,6 +452,22 @@ mod tests {
         assert_eq!(copied("Item Class: Bows\nRarity: Rare\nHate Song\nWarmonger Bow"), None);
         assert_eq!(set("1 x Chaos Orb\n9 x Divine Orb ?\n2 x Divine Orb", 12.0, "Divine Orb"), "1 x Chaos Orb\n12 x Divine Orb");
         assert_eq!(set("", 12.0, "Divine Orb"), "12 x Divine Orb");
+    }
+
+    #[test]
+    fn a_tab_takes_the_place_of_what_it_had() {
+        let tab = |tab, all: &[(&'static str, Count)]| slots::Read { tab, slots: all.iter().map(|(n, count)| slots::Slot { name: Some(n), count: *count, at: [0; 3], key: String::new() }).collect() };
+        let list = place("1 x Exalted Orb", &tab("Runes", &[("Iron Rune", Count::Is(3)), ("Body Rune", Count::Maybe(2)), ("Mind Rune", Count::Unreadable), ("Storm Rune", Count::Is(0))]));
+        assert_eq!(list, "1 x Exalted Orb\n# Runes\n3 x Iron Rune\n2 x Body Rune ?\n1 x Mind Rune ?");
+        let list = set(&append(&list, "5 x Chaos Orb"), 4.0, "Divine Orb");
+        assert!(list.ends_with("?\n# Other tabs\n5 x Chaos Orb\n4 x Divine Orb"), "{list}");
+        // Typed under the heading, and a slot with something in front of it now
+        let list = list.replace("# Runes", "# Runes\n7 x My Own");
+        let list = place(&list, &tab("Runes", &[("Iron Rune", Count::Covered), ("Body Rune", Count::Is(9)), ("Mind Rune", Count::Is(0))]));
+        assert_eq!(list, "1 x Exalted Orb\n# Runes\n9 x Body Rune\n7 x My Own\n3 x Iron Rune\n# Other tabs\n5 x Chaos Orb\n4 x Divine Orb");
+        let s = sum(&list, &prices());
+        assert_eq!((s.ex, s.unknown.len()), (1.0 + 100.0 + 1600.0, 3));
+        assert_eq!(place("", &tab("Runes", &[("Iron Rune", Count::Is(0))])), "");
     }
 
     #[test]

@@ -13,9 +13,18 @@ pub enum Event {
     /// The screenshot key, with the picture on the clipboard as a JPEG.
     Shot(Option<Vec<u8>>),
     /// The screenshot key on the stash page, with a picture of the left of the game, where the stash is.
-    Tab(Result<Vec<u8>, String>),
+    Tab(Result<Tab, String>),
     /// A key another program already has.
     Taken(String),
+}
+
+/// What a picture of a stash tab gave.
+#[derive(Debug)]
+pub struct Tab {
+    /// What is on it, if everything on that kind of tab has its own place.
+    pub read: Option<crate::slots::Read>,
+    /// What Claude has to look at: the whole tab, or only the slots that take anything.
+    pub picture: Option<Vec<u8>>,
 }
 
 /// Whether the stash page is the one that is open, shown or not.
@@ -34,21 +43,39 @@ pub fn picture() -> Option<Vec<u8>> {
 #[cfg_attr(not(windows), allow(dead_code))]
 fn stash_width(w: i32, h: i32) -> i32 { (w / 2).max(h * 3 / 4).min(w) }
 
-/// Blue, green, red and nothing, as Windows gives it, ready to send.
+/// A picture as Windows gives it: blue, green, red and nothing.
+type Screen = (usize, usize, Vec<u8>);
+
 #[cfg_attr(not(windows), allow(dead_code))]
-fn from_screen(w: usize, h: usize, mut px: Vec<u8>) -> Result<Vec<u8>, String> {
+fn not_black((w, h, px): Screen) -> Result<Screen, String> {
     // What Windows gives for a game that has the screen to itself
     if px.chunks_exact(4).all(|p| p[..3].iter().all(|c| *c < 8)) { return Err("The picture came out black. Set the game's display mode to Windowed Fullscreen, or copy one with Win+Shift+S and press Add copied.".into()); }
+    Ok((w, h, px))
+}
+
+/// Counts what has its own place, and makes a picture of the rest.
+#[cfg_attr(not(windows), allow(dead_code))]
+fn from_screen((w, h, mut px): Screen) -> Result<Tab, String> {
+    let read = crate::slots::read(&crate::slots::Picture { w, h, px: &px });
+    let part = match &read { Some(r) => match r.free() { Some(p) => Some(p), None => return Ok(Tab { read, picture: None }) }, None => None };
     for p in px.chunks_exact_mut(4) { p.swap(0, 2); p[3] = 255; }
-    crate::chat::shot(w, h, px).ok_or_else(|| "Couldn't make a picture of the game.".into())
+    let picture = match part {
+        Some([x, y, pw, ph]) => image::RgbaImage::from_raw(w as u32, h as u32, px).and_then(|i| {
+            let i = image::imageops::crop_imm(&i, x as u32, y as u32, pw as u32, ph as u32).to_image();
+            let i = image::imageops::resize(&i, i.width() * 2, i.height() * 2, image::imageops::FilterType::CatmullRom);
+            crate::chat::shot(i.width() as usize, i.height() as usize, i.into_raw())
+        }),
+        None => crate::chat::shot(w, h, px),
+    };
+    picture.map(|p| Tab { read, picture: Some(p) }).ok_or_else(|| "Couldn't make a picture of the game.".into())
 }
 
 #[cfg(test)]
 #[test]
 fn a_tab_is_cut_out_and_checked() {
     assert_eq!([(2560, 1440), (3440, 1440), (1024, 768), (600, 900)].map(|(w, h)| stash_width(w, h)), [1280, 1720, 576, 600]);
-    assert!(from_screen(20, 20, vec![0; 1600]).unwrap_err().contains("black"));
-    let red = image::load_from_memory(&from_screen(20, 20, [0, 0, 250, 0].repeat(400)).unwrap()).unwrap().to_rgb8();
+    assert!(not_black((20, 20, vec![0; 1600])).unwrap_err().contains("black"));
+    let red = image::load_from_memory(&from_screen(not_black((20, 20, [0, 0, 250, 0].repeat(400))).unwrap()).unwrap().picture.unwrap()).unwrap().to_rgb8();
     assert!(red.get_pixel(5, 5)[0] > 200 && red.get_pixel(5, 5)[2] < 50);
 }
 
@@ -99,7 +126,7 @@ mod imp {
                             if seen { hide(h); std::thread::sleep(std::time::Duration::from_millis(120)); }
                             let r = tab(h);
                             if seen || r.is_err() { show(h); } else { let _ = windows::Win32::System::Diagnostics::Debug::MessageBeep(MB_OK); }
-                            tx.send(Event::Tab(r)).ok();
+                            tx.send(Event::Tab(r.and_then(super::from_screen))).ok();
                         }
                         (WM_HOTKEY, SHOT) => { tx.send(Event::Shot(super::picture())).ok(); show(h); }
                         (WM_HOTKEY, HIDE) => if IsWindowVisible(window(h)).as_bool() { super::imp::hide(h) } else { shown(); show(h) },
@@ -150,7 +177,7 @@ mod imp {
     }
 
     /// The left of the game's window, which is where it shows the stash. Only while the game is what the player sees.
-    fn tab(own: isize) -> Result<Vec<u8>, String> {
+    fn tab(own: isize) -> Result<super::Screen, String> {
         use windows::Win32::Foundation::{POINT, RECT};
         use windows::Win32::Graphics::Gdi::*;
         unsafe {
@@ -178,7 +205,7 @@ mod imp {
             }
             let _ = DeleteDC(dc);
             ReleaseDC(None, screen);
-            super::from_screen(w as usize, h as usize, px.ok_or("Windows didn't allow a picture of the game. Copy one with Win+Shift+S and press Add copied.")?)
+            super::not_black((w as usize, h as usize, px.ok_or("Windows didn't allow a picture of the game. Copy one with Win+Shift+S and press Add copied.")?))
         }
     }
 

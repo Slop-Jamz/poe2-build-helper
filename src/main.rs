@@ -18,6 +18,7 @@ mod settings;
 mod shadow;
 mod single;
 mod skin;
+mod slots;
 #[cfg(test)]
 mod tests;
 mod timeline;

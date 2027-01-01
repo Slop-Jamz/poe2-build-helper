@@ -332,7 +332,7 @@ impl eframe::App for App {
             match e {
                 Event::Refresh(clip) => self.refresh(clip),
                 Event::Shot(s) => self.add_shot(s),
-                Event::Tab(Ok(s)) => self.add_tab(s),
+                Event::Tab(Ok(t)) => self.take_tab(t),
                 Event::Tab(Err(e)) => self.fail(e),
                 Event::Taken(key) => { self.tab = Tab::Setup; self.fail(format!("Another program already uses {key}. Choose a different key.")); }
             }
