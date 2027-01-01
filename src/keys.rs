@@ -49,7 +49,8 @@ mod imp {
     fn window(h: isize) -> HWND { HWND(h as *mut _) }
 
     impl Keys {
-        pub fn start(h: isize, all: [&str; 3], wake: impl Fn() + Send + 'static) -> Keys {
+        /// `shown` is called when the show key is pressed, just before the window appears.
+        pub fn start(h: isize, all: [&str; 3], shown: impl Fn() + Send + 'static, wake: impl Fn() + Send + 'static) -> Keys {
             let (tx, events) = channel();
             let (binds, new_binds) = channel::<[String; 3]>();
             let (id_tx, id_rx) = channel();
@@ -66,7 +67,7 @@ mod imp {
                         (REBIND, _) => bind(&new_binds, &tx),
                         (WM_HOTKEY, REFRESH) => { tx.send(Event::Refresh(clipboard())).ok(); show(h); }
                         (WM_HOTKEY, SHOT) => { tx.send(Event::Shot(super::picture())).ok(); show(h); }
-                        (WM_HOTKEY, HIDE) => if IsWindowVisible(window(h)).as_bool() { super::imp::hide(h) } else { show(h) },
+                        (WM_HOTKEY, HIDE) => if IsWindowVisible(window(h)).as_bool() { super::imp::hide(h) } else { shown(); show(h) },
                         _ => continue,
                     }
                     wake();
@@ -95,13 +96,23 @@ mod imp {
     }
 
     /// Without taking the keyboard away from the game.
-    fn show(h: isize) {
+    pub fn show(h: isize) {
         unsafe {
             let _ = ShowWindow(window(h), SW_SHOWNOACTIVATE);
             let _ = SetWindowPos(window(h), Some(HWND_TOPMOST), 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
         }
     }
     pub fn hide(h: isize) { unsafe { let _ = ShowWindow(window(h), SW_HIDE); } }
+
+    /// Where the window is and where its screen is, but for the taskbar, as left, top, right and bottom in pixels.
+    pub fn place(h: isize) -> Option<([i32; 4], [i32; 4])> {
+        use windows::Win32::Foundation::RECT;
+        use windows::Win32::Graphics::Gdi::{GetMonitorInfoW, MONITOR_DEFAULTTONEAREST, MONITORINFO, MonitorFromWindow};
+        let side = |r: RECT| [r.left, r.top, r.right, r.bottom];
+        let (mut r, mut m) = (RECT::default(), MONITORINFO { cbSize: size_of::<MONITORINFO>() as u32, ..Default::default() });
+        unsafe { GetWindowRect(window(h), &mut r).ok()?; GetMonitorInfoW(MonitorFromWindow(window(h), MONITOR_DEFAULTTONEAREST), &mut m).ok().ok()?; }
+        Some((side(r), side(m.rcWork)))
+    }
 
     fn clipboard() -> Option<String> {
         unsafe {
@@ -133,11 +144,14 @@ mod imp {
     use std::sync::mpsc::{Receiver, channel};
     pub struct Keys { pub events: Receiver<Event> }
     impl Keys {
-        pub fn start(_: isize, _: [&str; 3], _: impl Fn() + Send + 'static) -> Keys { Keys { events: channel().1 } }
+        pub fn start(_: isize, _: [&str; 3], _: impl Fn() + Send + 'static, _: impl Fn() + Send + 'static) -> Keys { Keys { events: channel().1 } }
         pub fn rebind(&self, _: [&str; 3]) {}
         pub fn hide(&self) {}
     }
     pub fn open_page(_: &str) -> bool { false }
+    pub fn place(_: isize) -> Option<([i32; 4], [i32; 4])> { None }
 }
 
-pub use imp::{Keys, open_page};
+pub use imp::{Keys, open_page, place};
+#[cfg(windows)]
+pub use imp::show;

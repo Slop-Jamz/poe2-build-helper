@@ -93,6 +93,13 @@ impl Page {
     pub fn line(&self) -> String { format!("{} {}{}", if self.search { "Searched:" } else { "Read:" }, self.what, if self.failed { " (failed)" } else { "" }) }
 }
 
+/// Who Claude is in a chat: what it is told, the file that goes in, where the chat is kept, and whether it may
+/// use the web.
+pub struct Voice { pub rules: &'static str, pub rules_file: &'static str, pub file: &'static str, pub web: bool,
+    /// Its place in Used.
+    pub who: usize }
+pub const ADVISER: Voice = Voice { rules: INSTRUCTIONS, rules_file: "instructions.txt", file: "chat", web: true, who: 0 };
+
 /// The conversation, kept between runs.
 #[derive(Default, Serialize, Deserialize)]
 #[serde(default)]
@@ -101,9 +108,11 @@ pub struct Chat {
     session: Option<String>,
     /// What Claude was last told, by subject, so each is only sent again when it changes.
     knows: BTreeMap<String, String>,
+    /// What Claude Code had counted for this chat after the last answer. Nothing if that isn't known.
+    counted: Option<Tokens>,
 }
 
-pub enum Event { Session(String), Text(String), Working(&'static str), Looked(Page), Failed(String), Done(Result<String, String>) }
+pub enum Event { Used(Tokens, Option<Tokens>), Limits(Vec<Limit>), Session(String), Text(String), Working(&'static str), Looked(Page), Failed(String), Done(Result<String, String>) }
 
 /// Claude Code and anything it started, so all of it can be stopped.
 struct Proc {
@@ -163,17 +172,53 @@ mod job {
     }
 }
 
-pub struct Running { pub events: Receiver<Event>, proc: Arc<Proc>, answered: Arc<AtomicBool> }
+pub struct Running {
+    pub events: Receiver<Event>,
+    proc: Arc<Proc>,
+    answered: Arc<AtomicBool>,
+    /// What the answer has taken so far, and by whom.
+    far: Far,
+    who: usize,
+    /// The same question once more, which the player didn't ask for.
+    pub again: bool,
+}
 
-impl Drop for Running { fn drop(&mut self) { if !self.answered.load(Ordering::Relaxed) { self.proc.stop(); } } }
+/// The parts of an answer that are finished, and the one that is being written.
+type Far = Arc<Mutex<[Tokens; 2]>>;
+
+/// Questions that ended without a result, and what they had taken by then.
+static STOPPED: Mutex<([u32; 2], [Tokens; 2])> = Mutex::new(([0; 2], [Tokens { read: 0, wrote: 0 }; 2]));
+
+impl Drop for Running {
+    fn drop(&mut self) {
+        if self.answered.load(Ordering::Relaxed) { return; }
+        self.proc.stop();
+        let far = *self.far.lock().unwrap_or_else(|e| e.into_inner());
+        let took = far[0].and(far[1]);
+        if took == Tokens::default() { return; }
+        let mut s = STOPPED.lock().unwrap_or_else(|e| e.into_inner());
+        s.0[self.who] += !self.again as u32;
+        s.1[self.who] = s.1[self.who].and(took);
+    }
+}
 
 impl Chat {
-    pub fn load(id: u32) -> Chat { std::fs::read_to_string(settings::dir().join(settings::file("chat", id))).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_default() }
-    pub fn save(&self, id: u32) -> Result<(), String> { settings::write(&settings::file("chat", id), &serde_json::to_vec(self).unwrap_or_default()).map_err(|e| format!("Couldn't save the chat: {e}")) }
+    /// `id` is the character's.
+    pub fn load(v: &Voice, id: u32) -> Chat { settings::open(&settings::file(v.file, id), |t| serde_json::from_slice(t).ok()).unwrap_or_default() }
+    pub fn save(&self, v: &Voice, id: u32) -> Result<(), String> { settings::write(&settings::file(v.file, id), &serde_json::to_vec(self).unwrap_or_default()).map_err(|e| format!("Couldn't save the chat: {e}")) }
     pub fn set_session(&mut self, id: String) { self.session = Some(id); }
 
+    /// What the last question took, given the answer's own count and Claude Code's count for the whole chat. Only the second
+    /// has what searching the web took, so what it grew by is used if that is known.
+    pub fn count(&mut self, own: Tokens, all: Option<Tokens>) -> Tokens {
+        let before = std::mem::replace(&mut self.counted, all);
+        let grew = before.zip(all).and_then(|(b, a)| Some(Tokens { read: a.read.checked_sub(b.read)?, wrote: a.wrote.checked_sub(b.wrote)? }));
+        grew.filter(|g| g.read >= own.read && g.wrote >= own.wrote).unwrap_or(own)
+    }
+
     /// `aside` goes to Claude with the question but isn't shown in the chat.
-    pub fn ask(&mut self, text: &str, aside: &str, about: &[(&str, String)], shots: &[Vec<u8>], model: &str, wake: impl Fn() + Send + 'static) -> Result<Running, String> {
+    #[allow(clippy::too_many_arguments)]
+    pub fn ask(&mut self, v: &Voice, text: &str, aside: &str, about: &[(&str, String)], shots: &[Vec<u8>], model: &str, wake: impl Fn() + Send + 'static) -> Result<Running, String> {
         let claude = find().ok_or("Claude Code isn't installed. Install it from Setup, then try again.")?;
         let mut full = String::new();
         for (tag, t) in about {
@@ -186,13 +231,14 @@ impl Chat {
         content.push(json!({"type": "text", "text": full}));
         let line = json!({"type": "user", "message": {"role": "user", "content": content}}).to_string();
 
-        settings::write("instructions.txt", INSTRUCTIONS.as_bytes()).map_err(|e| format!("Couldn't write to the settings folder: {e}"))?;
+        settings::write(v.rules_file, v.rules.as_bytes()).map_err(|e| format!("Couldn't write to the settings folder: {e}"))?;
         let mut cmd = Command::new(claude);
         cmd.args(["-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose", "--include-partial-messages",
-            "--system-prompt-file", "instructions.txt",
-            // Only the web: no files, no commands, and none of the user's own tools or settings
-            "--tools", "WebSearch,WebFetch", "--allowedTools", "WebSearch,WebFetch", "--permission-mode", "dontAsk",
+            "--system-prompt-file", v.rules_file,
+            "--permission-mode", "dontAsk",
             "--strict-mcp-config", "--setting-sources", "project", "--disable-slash-commands"]);
+        // At most the web: no files, no commands, and none of the user's own tools or settings
+        if v.web { cmd.args(["--tools", "WebSearch,WebFetch", "--allowedTools", "WebSearch,WebFetch"]); } else { cmd.args(["--tools", ""]); }
         if !model.is_empty() { cmd.args(["--model", model]); }
         if let Some(s) = &self.session { cmd.args(["--resume", s]); }
         // Always the user's Claude plan, never a key that happens to be set and bills separately
@@ -204,9 +250,10 @@ impl Chat {
         let errors = std::thread::spawn(move || { let mut s = String::new(); let _ = stderr.take(64 << 10).read_to_string(&mut s); s });
         let (tx, events) = channel();
         let (proc, answered) = (Arc::new(Proc::new(child)), Arc::new(AtomicBool::new(false)));
-        let (p, a) = (proc.clone(), answered.clone());
+        let far = Far::default();
+        let (p, a, f) = (proc.clone(), answered.clone(), far.clone());
         std::thread::spawn(move || {
-            if !follow(BufReader::new(stdout), &tx, &wake, &a) {
+            if !follow(BufReader::new(stdout), &tx, &wake, &a, &f) {
                 tx.send(Event::Done(Err(explain(&errors.join().unwrap_or_default())))).ok();
             }
             wake();
@@ -214,15 +261,64 @@ impl Chat {
         });
         self.knows = about.iter().map(|(k, t)| (k.to_string(), t.clone())).collect();
         self.messages.push(Message { mine: true, text: text.into(), shots: shots.len(), pages: vec![] });
-        Ok(Running { events, proc, answered })
+        if self.session.is_none() { self.counted = Some(Tokens::default()); }
+        Ok(Running { events, proc, answered, far, who: v.who, again: false })
     }
 
     /// Whatever failed may not have reached Claude, so tell it everything next time.
-    pub fn failed(&mut self) { self.knows.clear(); }
+    pub fn failed(&mut self) { self.knows.clear(); self.counted = None; }
+}
+
+/// What one question took. Claude rereads the whole chat for each, so `read` is the larger by far.
+#[derive(Clone, Copy, Default, PartialEq, Debug, Serialize, Deserialize)]
+pub struct Tokens { pub read: u64, pub wrote: u64 }
+
+impl Tokens {
+    pub fn and(self, t: Tokens) -> Tokens { Tokens { read: self.read + t.read, wrote: self.wrote + t.wrote } }
+}
+
+/// How much of one of the plan's limits is used, by this program and everything else on the plan.
+#[derive(Clone, PartialEq, Debug)]
+pub struct Limit { pub name: &'static str, pub used: f32, pub resets: u64 }
+
+/// What has been used since the program was opened: by Ask, then by the loremaster.
+#[derive(Default)]
+pub struct Used { pub asked: [u32; 2], pub tokens: [Tokens; 2], pub limits: Vec<Limit> }
+
+impl Used {
+    pub fn add(&mut self, who: usize, t: Tokens) { self.tokens[who] = self.tokens[who].and(t); }
+
+    /// Questions and tokens of both, with what was stopped.
+    pub fn all(&self) -> [(u32, Tokens); 2] {
+        let s = STOPPED.lock().unwrap_or_else(|e| e.into_inner());
+        [0, 1].map(|i| (self.asked[i] + s.0[i], self.tokens[i].and(s.1[i])))
+    }
+}
+
+/// `modelUsage` has everything the chat ever took, with what searching the web took beside the answer itself.
+fn counted(v: &Value) -> Option<Tokens> {
+    let models = v["modelUsage"].as_object().filter(|m| !m.is_empty())?;
+    Some(models.values().fold(Tokens::default(), |t, m| {
+        let sum = |keys: &[&str]| keys.iter().filter_map(|k| m[*k].as_u64()).sum();
+        t.and(Tokens { read: sum(&["inputTokens", "cacheReadInputTokens", "cacheCreationInputTokens"]), wrote: sum(&["outputTokens"]) })
+    }))
+}
+
+/// The `usage` of an answer, or of one part of it.
+fn tokens(u: &Value) -> Tokens {
+    let sum = |keys: &[&str]| keys.iter().filter_map(|k| u[*k].as_u64()).sum();
+    Tokens { read: sum(&["input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens"]), wrote: sum(&["output_tokens"]) }
+}
+
+fn limits(v: &Value) -> Vec<Limit> {
+    [("five_hour", "5-hour limit"), ("seven_day", "Weekly limit")].into_iter().filter_map(|(k, name)| {
+        let w = &v["rate_limit_info"]["unifiedWindows"][k];
+        Some(Limit { name, used: w["utilization"].as_f64()? as f32, resets: w["resetsAt"].as_u64()? })
+    }).collect()
 }
 
 /// Reads Claude Code's stream. False if it ended without a result.
-pub fn follow(out: impl BufRead, tx: &Sender<Event>, wake: &impl Fn(), answered: &AtomicBool) -> bool {
+pub fn follow(out: impl BufRead, tx: &Sender<Event>, wake: &impl Fn(), answered: &AtomicBool, far: &Mutex<[Tokens; 2]>) -> bool {
     let mut after_tool = false;
     let mut any = false;
     for line in out.lines() {
@@ -233,6 +329,14 @@ pub fn follow(out: impl BufRead, tx: &Sender<Event>, wake: &impl Fn(), answered:
             Some("system") if v["subtype"] == "init" => v["session_id"].as_str().map(|s| Event::Session(s.into())),
             Some("stream_event") => {
                 let e = &v["event"];
+                if e["type"] == "message_start" {
+                    let mut f = far.lock().unwrap_or_else(|e| e.into_inner());
+                    *f = [f[0].and(f[1]), tokens(&e["message"]["usage"])];
+                } else if e["type"] == "message_delta" {
+                    // It has the part's whole count again
+                    let (mut f, t) = (far.lock().unwrap_or_else(|e| e.into_inner()), tokens(&e["usage"]));
+                    f[1] = Tokens { read: f[1].read.max(t.read), wrote: f[1].wrote.max(t.wrote) };
+                }
                 if e["type"] == "content_block_start" && e["content_block"]["type"] == "tool_use" {
                     after_tool = any;
                     Some(Event::Working(if e["content_block"]["name"] == "WebFetch" { "Reading a page…" } else { "Searching the web…" }))
@@ -257,7 +361,9 @@ pub fn follow(out: impl BufRead, tx: &Sender<Event>, wake: &impl Fn(), answered:
                 }
                 None
             }
+            Some("rate_limit_event") => Some(limits(&v)).filter(|l| !l.is_empty()).map(Event::Limits),
             Some("result") => {
+                tx.send(Event::Used(tokens(&v["usage"]), counted(&v))).ok();
                 let text = v["result"].as_str().unwrap_or("").to_string();
                 let bad = v["is_error"] == true || v["subtype"] != "success";
                 answered.store(true, Ordering::Relaxed);
