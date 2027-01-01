@@ -19,7 +19,7 @@ A small window over Path of Exile 2 where you ask Claude about your own characte
 
 - **Ask:** type a question or press one of the quick ones. Claude is told your gear, skills, totals and what changed since the last read, passives, currency, notes and guide progress. It can search the web and nothing else on your computer.
 - **Characters:** the list beside the title switches between characters or adds one. Each has its own chat, link, notes, build guide and build. Currency, keys and guide ticks are shared, since the stash and Atlas are too.
-- **Guides:** the endgame trees come with it. Paste your own, or press **Save as guide** under an answer.
+- **Guides:** the endgame trees come with it. Press **Update** or **Add a section** there and tell Claude what to change, such as another tree to farm. It looks up the nodes, and a button under the answer puts them in the guide. Ticks carry over, and **Undo last change** brings the old version back. You can also save any answer or paste a guide of your own.
 - **Pages used:** under each answer, what Claude read for it. **This is wrong** makes it check those pages again, and any rule it learns can be added to your notes. Setup has the whole log.
 - **Rates:** what each currency is worth, from [poe2scout.com](https://poe2scout.com), and a converter. Fetched at most once an hour while you use the program.
 - **Build:** optional. Load a build from a Path of Building code, a `.build` file, or a Maxroll, pobb.in or pob.codes link to see what separates your character from it.

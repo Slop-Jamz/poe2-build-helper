@@ -202,9 +202,47 @@ mod chatting {
         let g = guides::read(include_str!("../guides/endgame-trees.md"), "", None);
         assert_eq!(g.title, "Endgame trees");
         let steps = |s: &str| g.sections.iter().find(|x| x.title == s).unwrap().parts.iter().filter_map(|p| match p { Part::Step(t) => Some(t.clone()), _ => None }).collect::<Vec<_>>();
-        assert_eq!((steps("Atlas").len(), steps("Breach").len(), steps("Genesis").len(), steps("Delirium").len()), (19, 16, 5, 14));
+        assert_eq!((steps("Atlas").len(), steps("Breach").len(), steps("Genesis").len(), steps("Delirium").len()), (75, 16, 5, 14));
         assert_eq!(steps("Delirium")[0], "The mirrors... the mirrors!");
         assert_eq!(steps("Others").len(), 12);
+    }
+
+    #[test]
+    fn an_answer_can_change_a_guide() {
+        let a = "It now runs to the end.\n\n**GUIDE: Endgame trees / Abyss**\n\n## Abyss\nStart low.\n- [ ] From Below\n### Then\n- [ ] Dark Depths: pick Two\nEND GUIDE\nDone.";
+        let o = guides::offers(a);
+        assert_eq!((o.len(), o[0].guide.as_str(), o[0].section.as_str()), (1, "Endgame trees", "Abyss"));
+        assert!(o[0].text.starts_with("Start low.\n- [ ] From Below"));
+        assert!(!guides::shown(a).contains("END GUIDE"));
+        assert!(guides::offers("GUIDE: Endgame trees / Abyss\n- [ ] cut off").is_empty());
+        assert!(guides::offers("Just an answer about a guide.").is_empty());
+    }
+
+    #[test]
+    fn a_guide_writes_back_as_it_was() {
+        let g = guides::read(include_str!("../guides/endgame-trees.md"), "", None);
+        let again = guides::read(&g.text(), "", None);
+        assert_eq!(g.sections.len(), again.sections.len());
+        for (a, b) in g.sections.iter().zip(&again.sections) { assert_eq!((&a.title, a.steps().collect::<Vec<_>>()), (&b.title, b.steps().collect::<Vec<_>>())); }
+        assert_eq!(again.text(), g.text());
+    }
+
+    #[test]
+    fn ticks_follow_their_steps() {
+        let g = [guides::read(include_str!("../guides/endgame-trees.md"), "", None)];
+        let old = ["Edict's Aftermath (essences)", "Water Adept (more Waystones and tablets)", "Evolving Throngs: pick Pack size", "Essence and strongbox nodes"];
+        let mut t: std::collections::BTreeSet<String> = old.iter().map(|s| guides::key("Endgame trees", "Atlas", s)).collect();
+        assert!(guides::carry(&g, &mut t));
+        let has = |t: &std::collections::BTreeSet<String>, s: &str| t.contains(&guides::key("Endgame trees", "Atlas", s));
+        assert!(has(&t, "Edict's Aftermath (essences)") && has(&t, "Water Adept (magic monsters and shrines in Water maps)"));
+        assert!(has(&t, "Evolving Throngs: pick Swarm, the pack size option (needs a Gateway)") && has(&t, "Essence and strongbox nodes"));
+        assert_eq!(t.len(), 4);
+        assert!(!guides::carry(&g, &mut t), "only once");
+        // One line that named three nodes becomes three
+        let g = [guides::read("# G\n## S\n- [ ] Steady Development (x)\n- [ ] Sown Seeds\n- [ ] Face the Past\n", "", None)];
+        let mut t = [guides::key("G", "S", "First: Steady Development, Expanding Territory, Sown Seeds")].into();
+        guides::carry(&g, &mut t);
+        assert_eq!(t.into_iter().collect::<Vec<_>>(), ["G / S / Sown Seeds", "G / S / Steady Development (x)"]);
     }
 
     #[test]

@@ -62,6 +62,8 @@ impl App {
             paste: String::new(), waiting: false, odd: String::new(), removing: false, download: None,
         };
         app.update_advice();
+        // The guide that comes with the program may have changed since the last run
+        app.reshelve();
         app
     }
 

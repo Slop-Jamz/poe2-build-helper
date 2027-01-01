@@ -23,6 +23,8 @@ const COMPARE: &str = "Which of these is best for my character, and is it worth 
 pub struct Ask {
     pub chat: Chat,
     pub draft: String,
+    /// Put the keyboard in the question box, at its end.
+    focus: bool,
     shots: Vec<Vec<u8>>,
     running: Option<Running>,
     /// What Claude has looked up for the answer so far.
@@ -37,7 +39,7 @@ pub struct Ask {
 
 impl Ask {
     pub fn busy(&self) -> bool { self.running.is_some() }
-    pub fn new(id: u32) -> Ask { Ask { chat: Chat::load(id), draft: String::new(), shots: vec![], running: None, pages: vec![], wrong: false, answer: String::new(), doing: "", md: CommonMarkCache::default() } }
+    pub fn new(id: u32) -> Ask { Ask { chat: Chat::load(id), draft: String::new(), focus: false, shots: vec![], running: None, pages: vec![], wrong: false, answer: String::new(), doing: "", md: CommonMarkCache::default() } }
 }
 
 /// The rule an answer ends with, if it does.
@@ -52,18 +54,30 @@ fn record(when: &str, asked: &str, pages: &[Page], answer: &str) -> String {
 }
 
 /// The guides, and which one is open.
-pub struct Shelf { guides: Vec<Guide>, open: usize, section: usize, paste: Option<String>, removing: bool }
+pub struct Shelf { guides: Vec<Guide>, open: usize, section: usize, paste: Option<String>, removing: bool, /// The change to this section is to go
+    dropping: bool }
 
 impl Shelf {
-    pub fn new() -> Shelf { Shelf { guides: guides::all(), open: 0, section: 0, paste: None, removing: false } }
+    pub fn new() -> Shelf { Shelf { guides: guides::all(), open: 0, section: 0, paste: None, removing: false, dropping: false } }
+    /// The guide of that name, or the one that comes with the program.
+    fn at(&self, title: &str) -> &Guide { self.guides.iter().find(|g| g.title.eq_ignore_ascii_case(title.trim())).unwrap_or(&self.guides[0]) }
+    /// A short section name for an answer, one the guide doesn't have yet.
+    fn fresh(&self, g: &Guide, text: &str) -> String {
+        let first = text.lines().map(|l| l.trim_start_matches(['#', '*', '-', ' ']).replace("**", "")).find(|l| !l.trim().is_empty()).unwrap_or_default();
+        let mut name = String::new();
+        for w in first.split_whitespace() { if !name.is_empty() && name.len() + w.len() > 24 { break; } if !name.is_empty() { name.push(' '); } name.extend(w.chars().take(24)); }
+        let name = name.trim_end_matches(['.', ',', ':']).to_string();
+        let name = if name.is_empty() { "Notes".to_string() } else { name };
+        (1..).map(|n| if n == 1 { name.clone() } else { format!("{name} {n}") }).find(|n| g.find(n).is_none()).unwrap_or(name)
+    }
     /// Done and next steps, for Claude.
     pub fn progress(&self, s: &Settings) -> String {
         let mut o = String::new();
         for g in &self.guides {
             for x in &g.sections {
-                let steps: Vec<&String> = x.parts.iter().filter_map(|p| match p { Part::Step(t) => Some(t), _ => None }).collect();
+                let steps: Vec<&String> = x.steps().collect();
                 if steps.is_empty() { continue; }
-                let (done, left): (Vec<_>, Vec<_>) = steps.into_iter().partition(|t| s.ticked.contains(&key(g, &x.title, t)));
+                let (done, left): (Vec<_>, Vec<_>) = steps.into_iter().partition(|t| s.ticked.contains(&guides::key(&g.title, &x.title, t)));
                 let list = |v: &[&String]| v.iter().map(|t| t.as_str()).collect::<Vec<_>>().join(" | ");
                 o += &format!("{} / {}: done: {}. Next: {}\n", g.title, x.title, if done.is_empty() { "nothing ticked".into() } else { list(&done) }, list(&left[..left.len().min(3)]));
             }
@@ -71,8 +85,6 @@ impl Shelf {
         o
     }
 }
-
-fn key(g: &Guide, section: &str, step: &str) -> String { format!("{} / {section} / {step}", g.title) }
 
 impl App {
     /// Takes in whatever Claude has said since the last frame.
@@ -129,7 +141,7 @@ impl App {
             Some(m) if self.ask.wrong => format!("\n\n(This is about your last answer, which was wrong. For it you used:\n{})", if m.pages.is_empty() { "nothing, so it came from memory or the game state".into() } else { m.pages.iter().map(Page::line).collect::<Vec<_>>().join("\n") }),
             _ => String::new(),
         };
-        let about = [("game_state", self.state()), ("build_guide", self.written.describe(&self.s.who.guide_url)), ("exchange_rates", self.rates.rates.describe())];
+        let about = [("game_state", self.state()), ("build_guide", self.written.describe(&self.s.who.guide_url)), ("exchange_rates", self.rates.rates.describe()), ("guides", guides::describe(&self.shelf.guides))];
         // A few frames a second are plenty, and every one costs the game a little
         let wake = { let ctx = ctx.clone(); move || ctx.request_repaint_after(std::time::Duration::from_millis(200)) };
         match self.ask.chat.ask(&text, &aside, &about, &self.ask.shots, &self.s.model, wake) {
@@ -174,8 +186,14 @@ impl App {
             }
             let enter = ui.input(|i| i.key_pressed(Key::Enter) && !i.modifiers.shift);
             let hint = if self.ask.wrong { "What was wrong with it? Enter sends." } else { "Ask anything. Enter sends." };
-            let edit = ui.add(egui::TextEdit::multiline(&mut self.ask.draft).desired_rows(2).desired_width(f32::INFINITY).hint_text(hint)
+            let edit = ui.add(egui::TextEdit::multiline(&mut self.ask.draft).id_salt("question").desired_rows(2).desired_width(f32::INFINITY).hint_text(hint)
                 .return_key(egui::KeyboardShortcut::new(egui::Modifiers::SHIFT, Key::Enter)));
+            if std::mem::take(&mut self.ask.focus) {
+                edit.request_focus();
+                let mut state = egui::TextEdit::load_state(ui.ctx(), edit.id).unwrap_or_default();
+                state.cursor.set_char_range(Some(egui::text::CCursorRange::one(egui::text::CCursor::new(self.ask.draft.chars().count()))));
+                state.store(ui.ctx(), edit.id);
+            }
             if enter && edit.has_focus() { let t = std::mem::take(&mut self.ask.draft); self.send(&ctx, t); }
             ui.horizontal(|ui| {
                 if busy {
@@ -194,7 +212,7 @@ impl App {
                 }
             });
         });
-        let (mut keep, mut wrong, mut rule) = (None, false, None);
+        let (mut keep, mut put, mut wrong, mut rule) = (None, None, false, None);
         let last = self.ask.chat.messages.len().saturating_sub(1);
         egui::ScrollArea::vertical().auto_shrink(false).stick_to_bottom(true).show(ui, |ui| {
             if self.ask.chat.messages.is_empty() && !busy {
@@ -213,9 +231,25 @@ impl App {
                     });
                 } else {
                     ui.push_id(i, |ui| {
-                        CommonMarkViewer::new().show(ui, &mut self.ask.md, &m.text);
+                        CommonMarkViewer::new().show(ui, &mut self.ask.md, &guides::shown(&m.text));
                         ui.horizontal_wrapped(|ui| {
-                            if ui.small_button("Save as guide").on_hover_text("Keeps this answer under Guides").clicked() { keep = Some(m.text.clone()); }
+                            let offers = guides::offers(&m.text);
+                            for o in &offers {
+                                let g = self.shelf.at(&o.guide);
+                                let (now, new) = (g.find(&o.section).map(|s| s.steps().count()), o.text.lines().filter(|l| l.trim_start().starts_with("- [")).count());
+                                let (name, hover) = match now {
+                                    Some(n) => (format!("Update {} in {}", o.section, g.title), format!("Replaces that section: {n} steps now, {new} after. Ticks carry over, and Guides can undo it.")),
+                                    None => (format!("Add {} to {}", o.section, g.title), format!("A new section with {new} steps")),
+                                };
+                                if ui.add(egui::Button::new(RichText::new(name).color(GOOD)).small()).on_hover_text(hover).clicked() { put = Some(o.clone()); }
+                            }
+                            if offers.is_empty() {
+                                egui::containers::menu::MenuButton::from_button(egui::Button::new("Save to guides").small()).ui(ui, |ui| {
+                                    for g in &self.shelf.guides { if ui.button(format!("Add to {}", g.title)).clicked() { put = Some(guides::Offer { guide: g.title.clone(), section: self.shelf.fresh(g, &m.text), text: m.text.clone() }); ui.close(); } }
+                                    ui.separator();
+                                    if ui.button("As a new guide").clicked() { keep = Some(m.text.clone()); ui.close(); }
+                                });
+                            }
                             if i == last && !busy && ui.small_button("This is wrong").on_hover_text("Say what's wrong, and Claude checks its pages again").clicked() { wrong = true; }
                             if let Some(t) = rule_in(&m.text).filter(|t| !self.s.who.notes.contains(t)) && ui.small_button("Remember the rule").on_hover_text(format!("Adds to the notes Claude always sees:\n{t}")).clicked() { rule = Some(t.to_string()); }
                         });
@@ -230,11 +264,12 @@ impl App {
                 ui.add_space(6.0);
             }
             if busy {
-                if !self.ask.answer.is_empty() { CommonMarkViewer::new().show(ui, &mut self.ask.md, &self.ask.answer); }
+                if !self.ask.answer.is_empty() { CommonMarkViewer::new().show(ui, &mut self.ask.md, &guides::shown(&self.ask.answer)); }
                 if !self.ask.doing.is_empty() { ui.label(RichText::new(self.ask.doing).color(GOLD)); }
             }
         });
         if let Some(t) = keep { self.keep(&t); }
+        if let Some(o) = put { self.put(&o); }
         if wrong { self.ask.wrong = true; self.say("Type what was wrong below. Claude will check the pages it used again."); }
         if let Some(t) = rule {
             if !self.s.who.notes.is_empty() && !self.s.who.notes.ends_with('\n') { self.s.who.notes.push('\n'); }
@@ -305,6 +340,25 @@ impl App {
         ui.add_space(8.0);
     }
 
+    /// Puts a section into a guide and shows it there.
+    fn put(&mut self, o: &guides::Offer) {
+        let g = self.shelf.at(&o.guide);
+        let (title, new) = (g.title.clone(), g.find(&o.section).is_none());
+        if let Err(e) = g.update(&o.section, &o.text) { return self.fail(e); }
+        self.reshelve();
+        self.shelf.open = self.shelf.guides.iter().position(|g| g.title == title).unwrap_or(0);
+        self.shelf.section = self.shelf.guides[self.shelf.open].sections.iter().position(|s| s.title.eq_ignore_ascii_case(&o.section)).unwrap_or(0);
+        self.tab = Tab::Guides;
+        self.say(if new { format!("Added {} to {title}.", o.section) } else { format!("Updated {} in {title}. Your ticks carried over where the steps still match.", o.section) });
+    }
+
+    /// After a guide changed on disk.
+    pub fn reshelve(&mut self) {
+        self.shelf.guides = guides::all();
+        self.shelf.dropping = false;
+        if guides::carry(&self.shelf.guides, &mut self.s.ticked) { self.save(); }
+    }
+
     fn keep(&mut self, text: &str) {
         match guides::add(text) {
             Ok(title) => { self.shelf.guides = guides::all(); self.say(format!("Saved to Guides as “{title}”.")); }
@@ -320,7 +374,7 @@ impl App {
             egui::ComboBox::from_id_salt("guide").width(220.0).selected_text(titles.get(before).cloned().unwrap_or_default()).show_ui(ui, |ui| {
                 for (i, t) in titles.iter().enumerate() { ui.selectable_value(&mut self.shelf.open, i, t); }
             });
-            if before != self.shelf.open { self.shelf.section = 0; self.shelf.removing = false; }
+            if before != self.shelf.open { self.shelf.section = 0; self.shelf.removing = false; self.shelf.dropping = false; }
             if ui.button("Add").on_hover_text("Paste a guide of your own").clicked() { self.shelf.paste = if self.shelf.paste.is_some() { None } else { Some(String::new()) }; }
             if self.shelf.guides.get(self.shelf.open).is_some_and(|g| g.file.is_some()) {
                 if self.shelf.removing {
@@ -339,17 +393,29 @@ impl App {
         }
         let Some(g) = self.shelf.guides.get(self.shelf.open) else { return };
         if g.sections.len() > 1 {
-            ui.horizontal_wrapped(|ui| for (i, s) in g.sections.iter().enumerate() { ui.selectable_value(&mut self.shelf.section, i, &s.title); });
+            ui.horizontal_wrapped(|ui| for (i, s) in g.sections.iter().enumerate() { if ui.selectable_value(&mut self.shelf.section, i, &s.title).changed() { self.shelf.dropping = false; } });
             ui.separator();
         }
         let Some(s) = g.sections.get(self.shelf.section) else { return };
+        // Changing it is a question for Claude, which the player finishes and sends
+        let (mut ask, mut act) = (None, None);
+        ui.horizontal_wrapped(|ui| {
+            if ui.small_button(format!("Update {}", s.title)).on_hover_text("Ask Claude to change this section").clicked() { ask = Some(format!("Update the {} section of my {} guide: ", s.title, g.title)); }
+            if ui.small_button("Add a section").on_hover_text("Ask Claude for another tree or farm, such as Abyss").clicked() { ask = Some(format!("Add a section to my {} guide for ", g.title)); }
+            if g.changed.contains(&s.title) {
+                let name = if Guide::original(&s.title) { "Back to the original" } else { "Remove section" };
+                if !self.shelf.dropping { if ui.small_button(name).clicked() { self.shelf.dropping = true; } }
+                else if ui.small_button(RichText::new(format!("{name}?")).color(WARN)).clicked() { act = Some(g.drop_change(&s.title)); }
+            }
+            if g.can_undo() && ui.small_button("Undo last change").on_hover_text("Press again to bring it back").clicked() { act = Some(g.undo()); }
+        });
         egui::ScrollArea::vertical().auto_shrink(false).id_salt((self.shelf.open, self.shelf.section)).show(ui, |ui| {
             let mut next = true;
             for (i, p) in s.parts.iter().enumerate() {
                 match p {
                     Part::Text(t) => { ui.push_id(i, |ui| CommonMarkViewer::new().show(ui, &mut self.ask.md, t)); }
                     Part::Step(t) => {
-                        let k = key(g, &s.title, t);
+                        let k = guides::key(&g.title, &s.title, t);
                         let mut on = self.s.ticked.contains(&k);
                         // The first open step is the one to do now
                         let colour = if on { DIM } else if std::mem::take(&mut next) { GOLD } else { TEXT };
@@ -363,6 +429,12 @@ impl App {
             }
         });
         if changed { self.save(); }
+        if let Some(t) = ask { self.ask.draft = t; self.ask.focus = true; self.tab = Tab::Ask; self.say("Finish the question below and press Enter."); }
+        if let Some(r) = act {
+            self.reshelve();
+            self.shelf.section = self.shelf.section.min(self.shelf.guides[self.shelf.open].sections.len().saturating_sub(1));
+            match r { Ok(()) => self.say("Guide changed."), Err(e) => self.fail(e) }
+        }
     }
 
     pub fn setup_claude(&mut self, ui: &mut Ui) {

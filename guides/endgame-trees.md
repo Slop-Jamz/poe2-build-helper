@@ -3,7 +3,7 @@
 ## What first
 Work through the main atlas and Breach trees first, then Delirium. Each mechanic has its own points, so progress in one never costs you points in another.
 
-1. **Main atlas:** follow the 16-point route.
+1. **Main atlas:** take the first 16 points in order, then carry on down the list.
 2. **Breach and Genesis:** run these alongside the main atlas. Breach points add Genesis Tree points.
 3. **Delirium:** start after upgrading body armour, once rares die quickly in red maps.
 4. **Everything else:** pick one when you want a change of farm.
@@ -20,27 +20,106 @@ On nodes that offer a choice, you can switch the option for free at any time. On
 **Before you spend a point:** read the node's text in game, since patches can change it. Check that the path doesn't pass through a node marked Skip or Late. Set Genesis nodes before placing the Wombgift.
 
 ## Atlas
-Shrines first, then rare monsters, then bosses. If a node is locked, take the next open one.
+All 75 points, one node each. The first 16 raise Waystones, tablets and rare monsters. If a node is locked, take the next open one and come back.
+
+**Points 1 to 16**
 
 - [ ] Scattered Relics (shrines)
-- [ ] Seasonal Blessing (shrines)
+- [ ] Seasonal Blessing (stronger shrine buffs)
 - [ ] Eons of Contamination (more magic monsters)
 - [ ] Edict's Aftermath (essences)
 - [ ] Multi-Dimensional Lattice (essences)
 - [ ] Eons of Escalation (more rare monsters)
-- [ ] Fellow Outcasts (more Waystones)
-- [ ] Dressed in Fineries (more Waystones)
+- [ ] Fellow Outcasts (Rogue Exiles can drop a Waystone)
+- [ ] Dressed in Fineries (better Rogue Exile loot)
 - [ ] Eons of Domination (boss loot)
-- [ ] Water Adept (more Waystones and tablets)
-- [ ] Forest Adept (more Waystones and tablets)
-- [ ] Adaptive Biology (needs a Gateway cleared, tier 5+ Waystone)
-- [ ] Mutating Monsters (needs a Gateway cleared, tier 5+ Waystone)
-- [ ] The Journey Ahead: pick Item rarity (Monster effectiveness once maps feel easy)
-- [ ] Evolving Throngs: pick Pack size
-- [ ] Nemesis Rising: pick Additional rare monster (Effectiveness once maps feel easy)
-- [ ] Essence and strongbox nodes
-- [ ] Environment of the Exceptional (needs the Burning Monolith)
-- [ ] Last: Summoning Circles, Azmeri Spirits, Rogue Exiles (harder fights)
+- [ ] Water Adept (magic monsters and shrines in Water maps)
+- [ ] Forest Adept (rare monsters in Forest maps)
+- [ ] Adaptive Biology (needs a Gateway)
+- [ ] Mutating Monsters (needs a Gateway)
+- [ ] The Journey Ahead: pick Item rarity (needs a Gateway; Effectiveness once maps feel easy)
+- [ ] Evolving Throngs: pick Swarm, the pack size option (needs a Gateway)
+- [ ] Nemesis Rising: pick Additional Rare Monster (needs a Gateway; Effectiveness once maps feel easy)
+
+**Essences, strongboxes and the rest that opens early**
+
+- [ ] Serle's Legacy (Summoning Circles can make a nearby boss Powerful)
+- [ ] Energised Runes (Summoning Circles)
+- [ ] Desert Adept (essences and rare monsters in Desert maps)
+- [ ] Grass Adept (bigger packs in Grass maps)
+- [ ] Treasured Caches (far more strongboxes)
+- [ ] Bardiyan Craftsmanship (rare strongboxes get another prefix and suffix)
+- [ ] Mountain Adept (strongboxes and chests in Mountain maps)
+- [ ] Essence Dowsing: pick Ruin
+- [ ] Divined Blessing: pick Seeking Shrine
+- [ ] Swamp Adept (rare monsters can become bosses in Swamp maps)
+
+**After an Eastern or Western Gateway**
+
+- [ ] Curious Spirits (shrines get another pack)
+- [ ] Fabled Showdown: pick Favour the Hero
+- [ ] Symbiotic Strongboxes (strongboxes can open twice)
+- [ ] Crystalline Overgrowth (bigger packs around essences)
+
+**After an Enigma Chamber**
+
+- [ ] Overlord's Domain: pick Essence (Western chamber)
+- [ ] Overlord's Influence: pick Strongbox (Eastern chamber)
+- [ ] The Chosen Path: pick Essences (either chamber)
+
+**After the Burning Monolith**
+
+- [ ] Healing the Land (more packs in cleansed maps)
+- [ ] Mountain Mastery: pick Rarity
+- [ ] Civil Turmoil (rare monsters and bigger packs in cities)
+- [ ] Spires of the Precursors (towers add Ancient Modifiers to 3 more maps)
+- [ ] History of the Precursors: pick Outskirts
+- [ ] Civil Contentment (cities can be invaded)
+- [ ] Precursor Influence (Ancient Modifier maps can make another)
+- [ ] Environment of the Exceptional (most Waystones of any node)
+- [ ] Water Mastery: pick Currency
+- [ ] Grass Mastery: pick Greater Currency
+- [ ] Adversary's Hoard (strongboxes get another suffix)
+- [ ] Matriarch's Power (boss loot and rarity; needs the Matriarch Halls)
+- [ ] Forest Mastery: pick Rare Monsters
+- [ ] Intensifying Energies (more essences on juiced maps)
+- [ ] Patriarch's Power (rarity per map modifier; needs the Patriarch Halls)
+- [ ] Divine Power (saves tablet uses; needs the last Fortress boss)
+- [ ] Swamp Mastery: pick Pack Size*
+- [ ] Desert Mastery: pick Effectiveness
+- [ ] Cataclysm's Wake (adds Corruption, so wait until you're strong)
+- [ ] Heart of Corruption: pick Essences or Strongboxes, whichever you farm
+
+**The last 22, which only pay off if you farm that content**
+
+- [ ] Crystalline Patterns: pick Battle (essences)
+- [ ] Corrupted Lattices: pick Stable Prison (corrupting essences)
+- [ ] Gathered Masses (shrines in cities)
+- [ ] Gift of the Cleansed: pick Shrines*
+- [ ] Lord of the Runes (Summoning Circles in cities can bring a Citadel Boss)
+- [ ] Irregular Stones (Summoning Circles with essences)
+- [ ] Blood on the Stones: pick Guardians* (Bosses is harder)
+- [ ] Craftsman's Creed: pick your main attribute* (strongboxes)
+- [ ] History of the Ezomytes: pick Eastern Phaaryl*
+- [ ] History of the Vaal: pick Grand Waterways*
+- [ ] History of the Faridun: pick Vastiri Woes for essences, or Mutewind Alliance for strongboxes
+- [ ] Well-equipped Opponents: pick your main attribute* (Rogue Exiles)
+- [ ] Uncommon Alliances (Rogue Exiles in pairs)
+- [ ] Legendary Duels: pick Jewellery* (Rogue Exiles)
+- [ ] Famous Locals (Rogue Exiles in cities)
+- [ ] Delwyn's Tracking (Azmeri Spirits)
+- [ ] Light of the Draíocht (Azmeri Spirits)
+- [ ] Unseen Rivers: pick any Spirit type* (Azmeri Spirits)
+- [ ] Viridi's Sacrifice (Azmeri Spirits)
+- [ ] On the Wind: pick Stability* (Azmeri Spirits)
+- [ ] Spirit-Touched Spoils (Azmeri Spirits)
+- [ ] Sacred Sap: pick Purified* (Azmeri Spirits)
+
+**Free nodes, no point needed:** enter the map once. Mysteries of Silence (The Silent Cave), Shattered Questions (The Fractured Lake), Verdant Growth (an Untainted Paradise), Greater Gifts (a Moment of Zen) and Distant Origins (The Ezomyte Megaliths).
+
+**Picks marked \*** are a judgement call, since the guides leave them to you. You can switch any pick for free.
+
+**What opens what:** a Gateway needs a tier 5+ Waystone, an Enigma Chamber tier 10+, and the Halls tier 15+. Gateway nodes only work in maps of area level 70 or higher, and Burning Monolith nodes from 75.
 
 **Earning points:** run fortress maps marked with an icon. Each Arbiter win gives 3. Points only count in maps you open yourself.
 
@@ -135,4 +214,4 @@ Expedition is the best next pick. Check each node's text before spending.
 - [ ] Later: Offerings to the Queen, Patrolling Legions, Military Reinforcements, then the Architect and Atziri nodes
 
 ## Sources
-Patch 1.0, written December 28, 2026. Routes from [OnlyFarms](https://onlyfarms.gg/guides/path-of-exile-2-atlas-tree-guide/), [Fubgun](https://mobalytics.gg/poe-2/atlas-trees/fubgun-atlas-tree-strats), [ConquestCapped](https://conquestcapped.com/guides/path-of-exile-2/breach-farming/), [Metabot](https://metabot.gg/en/path-of-exile-2/guides/atlas-guide), [RankedBoost](https://rankedboost.com/path-of-exile-2/genesis-tree/) and [Raiddex](https://raiddex.com/en/path-of-exile-2/guides/atlas-passive-tree).
+Patch 1.0, written December 28, 2026, with the Atlas route completed January 1, 2027. From point 17 the Atlas order follows [RankedBoost](https://rankedboost.com/path-of-exile-2/atlas-tree/), which says the exact order is its own choice. Routes from [OnlyFarms](https://onlyfarms.gg/guides/path-of-exile-2-atlas-tree-guide/), [Fubgun](https://mobalytics.gg/poe-2/atlas-trees/fubgun-atlas-tree-strats), [ConquestCapped](https://conquestcapped.com/guides/path-of-exile-2/breach-farming/), [Metabot](https://metabot.gg/en/path-of-exile-2/guides/atlas-guide), [RankedBoost](https://rankedboost.com/path-of-exile-2/genesis-tree/) and [Raiddex](https://raiddex.com/en/path-of-exile-2/guides/atlas-passive-tree).
