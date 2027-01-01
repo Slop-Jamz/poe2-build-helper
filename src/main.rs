@@ -22,6 +22,7 @@ mod skin;
 mod tests;
 mod timeline;
 mod tome;
+mod worth;
 mod written;
 
 use eframe::{UserEvent, egui};

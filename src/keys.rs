@@ -1,7 +1,7 @@
 //! Hotkeys that work while the game has the keyboard, the clipboard, and the window itself.
 //!
 //! The clipboard is read once for each press of the refresh or screenshot key and at no other time, which is
-//! what the game's rules for tools ask. Nothing here touches the game or sends it any input.
+//! what the game's rules for tools ask. On the stash page the screenshot key reads the screen once instead. Nothing here touches the game or sends it any input.
 
 pub const KEYS: [&str; 16] = ["F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "Ctrl+F5", "Ctrl+F6", "Ctrl+F7", "Ctrl+F8", "Ctrl+F9"];
 
@@ -12,9 +12,14 @@ pub enum Event {
     Refresh(Option<String>),
     /// The screenshot key, with the picture on the clipboard as a JPEG.
     Shot(Option<Vec<u8>>),
+    /// The screenshot key on the stash page, with a picture of the left of the game, where the stash is.
+    Tab(Result<Vec<u8>, String>),
     /// A key another program already has.
     Taken(String),
 }
+
+/// Whether the stash page is the one that is open, shown or not.
+pub static STASH: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
 /// The text on the clipboard.
 pub fn text() -> Option<String> { arboard::Clipboard::new().ok()?.get_text().ok() }
@@ -23,6 +28,28 @@ pub fn text() -> Option<String> { arboard::Clipboard::new().ok()?.get_text().ok(
 pub fn picture() -> Option<Vec<u8>> {
     let i = arboard::Clipboard::new().ok()?.get_image().ok()?;
     crate::chat::shot(i.width, i.height, i.bytes.into_owned())
+}
+
+/// How much of the game's width to keep: half, which has all of the stash and none of the inventory, or more if it is narrow.
+#[cfg_attr(not(windows), allow(dead_code))]
+fn stash_width(w: i32, h: i32) -> i32 { (w / 2).max(h * 3 / 4).min(w) }
+
+/// Blue, green, red and nothing, as Windows gives it, ready to send.
+#[cfg_attr(not(windows), allow(dead_code))]
+fn from_screen(w: usize, h: usize, mut px: Vec<u8>) -> Result<Vec<u8>, String> {
+    // What Windows gives for a game that has the screen to itself
+    if px.chunks_exact(4).all(|p| p[..3].iter().all(|c| *c < 8)) { return Err("The picture came out black. Set the game's display mode to Windowed Fullscreen, or copy one with Win+Shift+S and press Add copied.".into()); }
+    for p in px.chunks_exact_mut(4) { p.swap(0, 2); p[3] = 255; }
+    crate::chat::shot(w, h, px).ok_or_else(|| "Couldn't make a picture of the game.".into())
+}
+
+#[cfg(test)]
+#[test]
+fn a_tab_is_cut_out_and_checked() {
+    assert_eq!([(2560, 1440), (3440, 1440), (1024, 768), (600, 900)].map(|(w, h)| stash_width(w, h)), [1280, 1720, 576, 600]);
+    assert!(from_screen(20, 20, vec![0; 1600]).unwrap_err().contains("black"));
+    let red = image::load_from_memory(&from_screen(20, 20, [0, 0, 250, 0].repeat(400)).unwrap()).unwrap().to_rgb8();
+    assert!(red.get_pixel(5, 5)[0] > 200 && red.get_pixel(5, 5)[2] < 50);
 }
 
 #[cfg(windows)]
@@ -66,6 +93,14 @@ mod imp {
                     match (msg.message, msg.wParam.0 as i32) {
                         (REBIND, _) => bind(&new_binds, &tx),
                         (WM_HOTKEY, REFRESH) => { tx.send(Event::Refresh(clipboard())).ok(); show(h); }
+                        (WM_HOTKEY, SHOT) if super::STASH.load(std::sync::atomic::Ordering::Relaxed) => {
+                            // Out of the picture for a moment, unless it was hidden. Then it stays so, and a sound says it worked
+                            let seen = IsWindowVisible(window(h)).as_bool();
+                            if seen { hide(h); std::thread::sleep(std::time::Duration::from_millis(120)); }
+                            let r = tab(h);
+                            if seen || r.is_err() { show(h); } else { let _ = windows::Win32::System::Diagnostics::Debug::MessageBeep(MB_OK); }
+                            tx.send(Event::Tab(r)).ok();
+                        }
                         (WM_HOTKEY, SHOT) => { tx.send(Event::Shot(super::picture())).ok(); show(h); }
                         (WM_HOTKEY, HIDE) => if IsWindowVisible(window(h)).as_bool() { super::imp::hide(h) } else { shown(); show(h) },
                         _ => continue,
@@ -112,6 +147,39 @@ mod imp {
         let (mut r, mut m) = (RECT::default(), MONITORINFO { cbSize: size_of::<MONITORINFO>() as u32, ..Default::default() });
         unsafe { GetWindowRect(window(h), &mut r).ok()?; GetMonitorInfoW(MonitorFromWindow(window(h), MONITOR_DEFAULTTONEAREST), &mut m).ok().ok()?; }
         Some((side(r), side(m.rcWork)))
+    }
+
+    /// The left of the game's window, which is where it shows the stash. Only while the game is what the player sees.
+    fn tab(own: isize) -> Result<Vec<u8>, String> {
+        use windows::Win32::Foundation::{POINT, RECT};
+        use windows::Win32::Graphics::Gdi::*;
+        unsafe {
+            let game = FindWindowW(None, w!("Path of Exile 2")).map_err(|_| "Couldn't find the game. Start it, open your stash and try again.".to_string())?;
+            let front = GetForegroundWindow();
+            // Right after this window hides there can be no window in front at all
+            if IsIconic(game).as_bool() || (front != game && front != window(own) && !front.is_invalid()) { return Err("Another window is in front of the game. Click into the game and try again.".into()); }
+            let (mut r, mut at) = (RECT::default(), POINT::default());
+            let _ = GetClientRect(game, &mut r);
+            let _ = ClientToScreen(game, &mut at);
+            let (w, h) = (super::stash_width(r.right, r.bottom), r.bottom);
+            if w < 100 || h < 100 { return Err("The game's window is too small to take a picture of.".into()); }
+            let screen = GetDC(None);
+            let dc = CreateCompatibleDC(Some(screen));
+            let info = BITMAPINFO { bmiHeader: BITMAPINFOHEADER { biSize: size_of::<BITMAPINFOHEADER>() as u32, biWidth: w, biHeight: -h, biPlanes: 1, biBitCount: 32, ..Default::default() }, ..Default::default() };
+            let (mut bits, mut px) = (std::ptr::null_mut(), None);
+            if let Ok(map) = CreateDIBSection(Some(dc), &info, DIB_RGB_COLORS, &mut bits, None, 0) {
+                let old = SelectObject(dc, map.into());
+                if BitBlt(dc, 0, 0, w, h, Some(screen), at.x, at.y, SRCCOPY).is_ok() {
+                    let _ = GdiFlush();
+                    px = Some(std::slice::from_raw_parts(bits as *const u8, (w * h * 4) as usize).to_vec());
+                }
+                SelectObject(dc, old);
+                let _ = DeleteObject(map.into());
+            }
+            let _ = DeleteDC(dc);
+            ReleaseDC(None, screen);
+            super::from_screen(w as usize, h as usize, px.ok_or("Windows didn't allow a picture of the game. Copy one with Win+Shift+S and press Add copied.")?)
+        }
     }
 
     fn clipboard() -> Option<String> {

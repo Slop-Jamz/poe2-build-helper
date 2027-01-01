@@ -11,6 +11,7 @@ use crate::settings::{self, Settings};
 use crate::shadow;
 use crate::skin::{self, Skin, Worn};
 use crate::tome::Lore;
+use crate::worth::Stash;
 use crate::written::Written;
 use eframe::egui::{self, Color32, RichText, Ui};
 use std::sync::mpsc::{Receiver, channel};
@@ -46,6 +47,7 @@ pub struct App {
     pub rates: Keeper,
     /// What to convert under Rates.
     pub convert: String,
+    pub stash: Stash,
     pub written: Written,
     keys: Keys,
     window: isize,
@@ -89,7 +91,7 @@ impl App {
         let ctx = cc.egui_ctx.clone();
         let keys = Keys::start(handle(cc), [&s.refresh_key, &s.hide_key, &s.shot_key], { let l = light.clone(); move || l.catch() }, move || ctx.request_repaint());
         let mut app = App {
-            goal: read(&s.who.goal), me: read(&s.who.me), ask: Ask::new(s.who.id), written: Written::load(s.who.id), lore: Lore::new(&cc.egui_ctx, s.who.id), s, advice: None, tab: Tab::Ask, page: Page::Worn, used: Default::default(), ctx: cc.egui_ctx.clone(), shelf: Shelf::new(), rates: Keeper::new(), convert: String::new(), keys, window: handle(cc), light, scaling: 0, trimmed: None, fitted: false, status: Default::default(),
+            goal: read(&s.who.goal), me: read(&s.who.me), ask: Ask::new(s.who.id), written: Written::load(s.who.id), lore: Lore::new(&cc.egui_ctx, s.who.id), s, advice: None, tab: Tab::Ask, page: Page::Worn, used: Default::default(), ctx: cc.egui_ctx.clone(), shelf: Shelf::new(), rates: Keeper::new(), convert: String::new(), stash: Stash::new(), keys, window: handle(cc), light, scaling: 0, trimmed: None, fitted: false, status: Default::default(),
             paste: String::new(), waiting: false, odd: String::new(), removing: false, download: None,
         };
         app.scaling = app.s.scale;
@@ -213,7 +215,7 @@ impl App {
     fn switcher(&mut self, ui: &mut Ui) -> egui::Rect {
         let now = self.title();
         let mut to = None;
-        let place = ui.add_enabled_ui(!self.ask.busy() && !self.lore.busy(), |ui| {
+        let place = ui.add_enabled_ui(!self.ask.busy() && !self.lore.busy() && !self.stash.busy(), |ui| {
             ui.pick(egui::ComboBox::from_id_salt("character").width(ui.available_width().min(170.0)).truncate().selected_text(&now), |ui| {
                 let mut all: Vec<(u32, String)> = self.s.others.iter().map(|c| (c.id, c.title(None))).collect();
                 all.push((self.s.who.id, now.clone()));
@@ -330,11 +332,14 @@ impl eframe::App for App {
             match e {
                 Event::Refresh(clip) => self.refresh(clip),
                 Event::Shot(s) => self.add_shot(s),
+                Event::Tab(Ok(s)) => self.add_tab(s),
+                Event::Tab(Err(e)) => self.fail(e),
                 Event::Taken(key) => { self.tab = Tab::Setup; self.fail(format!("Another program already uses {key}. Choose a different key.")); }
             }
         }
         self.hear();
         self.hear_lore();
+        self.hear_count();
         if let Some((name, result)) = self.download.as_ref().and_then(|(n, rx)| Some((n.clone(), rx.try_recv().ok()?))) {
             self.download = None;
             match result { Ok(code) => self.set_goal(code, name), Err(e) => self.fail(e) }
@@ -358,6 +363,7 @@ impl eframe::App for App {
                 Tab::Setup => { egui::ScrollArea::vertical().id_salt(("setup", self.s.who.id)).auto_shrink(false).show(ui, |ui| { ui.push_id(self.s.who.id, |ui| self.setup(ui)); }); }
             }
         });
+        keys::STASH.store(self.tab == Tab::Rates && self.stash.open, std::sync::atomic::Ordering::Relaxed);
         skin::front(ctx);
         resize_grip(ctx);
         crate::cursor::show(ctx, crate::cursor::Kind::named(&self.s.pointer), self.s.pointer_scale);

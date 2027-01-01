@@ -342,6 +342,7 @@ fn currency_adds_up() {
     assert_eq!(r.total("nothing"), None);
     assert_eq!((r.worth(3392.0), r.worth(50.0), r.worth(3.0)), ("8.48 Divine".into(), "2.5 Chaos".into(), "3 Exalted".into()));
     assert_eq!(rates::num(1367731.2), "1,367,731");
+    assert_eq!(rates::kinds(r#"{"UniqueCategories":[{"ApiId":"map"}],"CurrencyCategories":[{"ApiId":"currency"},{"ApiId":"runes"},{"ApiId":"a/../b"},{"ApiId":"ritual"}]}"#), ["runes", "ritual"]);
 }
 
 #[test]

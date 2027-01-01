@@ -69,12 +69,19 @@ impl Rates {
         any.then_some((sum, unknown))
     }
 
+    /// The price of exactly that item, by its name or what players call it.
+    pub fn exactly(&self, name: &str) -> Option<f64> {
+        let low = name.to_lowercase();
+        if let Some(id) = nick(&low) { return self.ex(id); }
+        let bare = |n: &str| plain(n).trim_end_matches('s').to_string();
+        let n = bare(&low);
+        self.prices.iter().find(|p| !n.is_empty() && bare(&p.name) == n).map(|p| p.ex)
+    }
+
     fn find(&self, name: &str) -> Option<f64> {
         let id = match name.trim_end_matches(" orbs").trim_end_matches(" orb").trim_end_matches('s') {
             "" => return None,
-            "d" | "div" | "divine" => "divine",
-            "c" | "chao" => "chaos",
-            "e" | "ex" | "exa" | "exalt" | "exalted" => "exalted",
+            _ if nick(name).is_some() => nick(name)?,
             n => return self.prices.iter().find(|p| p.id == n || p.name.to_lowercase().trim_end_matches('s') == n)
                 .or_else(|| (n.len() > 3).then(|| self.prices.iter().filter(|p| p.name.to_lowercase().contains(n)).min_by_key(|p| p.name.len())).flatten()).map(|p| p.ex),
         };
@@ -87,6 +94,16 @@ impl Rates {
         format!("League {}. {}. Value of one, in Exalted: {}\n", self.league, self.headline().unwrap_or_default(),
             self.prices.iter().map(|p| format!("{} {}", p.name, num(p.ex))).collect::<Vec<_>>().join(", "))
     }
+}
+
+/// What players call the three that prices are given in.
+fn nick(low: &str) -> Option<&'static str> {
+    Some(match low.trim_end_matches(" orbs").trim_end_matches(" orb").trim_end_matches('s') {
+        "d" | "div" | "divine" => "divine",
+        "c" | "chao" => "chaos",
+        "e" | "ex" | "exa" | "exalt" | "exalted" => "exalted",
+        _ => return None,
+    })
 }
 
 /// Short, and as exact as a price needs to be.
@@ -103,11 +120,40 @@ pub fn num(v: f64) -> String {
 
 /// Keeps the prices fresh in the background.
 pub struct Keeper { pub rates: Rates, pub error: String, coming: Option<Receiver<Result<Rates, String>>>, tried: u64, /// Of other leagues, so switching characters doesn't ask again
-    other: Vec<Rates> }
+    other: Vec<Rates>,
+    /// Everything else that stacks: runes, essences, omens and so on. Only the stash needs these.
+    more: Rates, pub more_error: String, more_coming: Option<Receiver<Result<Rates, String>>>, more_tried: u64 }
 
 impl Keeper {
-    pub fn new() -> Keeper { Keeper { rates: Rates::load(), error: String::new(), coming: None, tried: 0, other: vec![] } }
+    pub fn new() -> Keeper { Keeper { rates: Rates::load(), error: String::new(), coming: None, tried: 0, other: vec![],
+        more: settings::open("prices.json", |t| serde_json::from_slice(t).ok()).unwrap_or_default(), more_error: String::new(), more_coming: None, more_tried: 0 } }
     pub fn busy(&self) -> bool { self.coming.is_some() }
+    pub fn more_busy(&self) -> bool { self.more_coming.is_some() }
+
+    /// Everything with a price in this league.
+    pub fn all(&self) -> Rates {
+        let mut r = self.rates.clone();
+        if self.more.league == r.league { r.prices.extend(self.more.prices.iter().cloned()); }
+        r
+    }
+
+    /// Like `freshen`, for the rest of what stacks, in the league that has currency prices by now.
+    pub fn freshen_more(&mut self, wake: impl Fn() + Send + 'static) {
+        if let Some(r) = self.more_coming.as_ref().and_then(|c| c.try_recv().ok()) {
+            self.more_coming = None;
+            match r {
+                Ok(r) => { self.more_error.clear(); self.more_tried = 0; settings::write("prices.json", &serde_json::to_vec(&r).unwrap_or_default()).ok(); self.more = r; }
+                Err(e) => self.more_error = e,
+            }
+        }
+        let league = self.rates.league.clone();
+        let fresh = self.more.league == league && clock().abs_diff(self.more.at) < HOUR;
+        if league.is_empty() || self.more_coming.is_some() || self.coming.is_some() || fresh || clock().saturating_sub(self.more_tried) < 300 { return; }
+        self.more_tried = clock();
+        let (tx, rx) = channel();
+        self.more_coming = Some(rx);
+        std::thread::spawn(move || { tx.send(fetch_more(league)).ok(); wake(); });
+    }
 
     fn swap(&mut self, new: Rates) {
         let old = std::mem::replace(&mut self.rates, new);
@@ -134,13 +180,41 @@ impl Keeper {
     }
 }
 
+/// Asks poe2scout.com, one page at a time.
+fn getter() -> impl Fn(&str) -> Result<String, String> {
+    let agent: ureq::Agent = ureq::Agent::config_builder().timeout_global(Some(Duration::from_secs(20))).user_agent("poe2-build-helper (github.com/Slop-Jamz/poe2-build-helper)").build().into();
+    move |url| agent.get(url).call().and_then(|mut r| r.body_mut().with_config().limit(8 << 20).read_to_string()).map_err(|e| format!("Couldn't get prices from poe2scout.com: {e}"))
+}
+
+fn of(league: &str, category: &str) -> String { format!("{API}/{}/Currencies/ByCategory?category={category}&perPage=250&referenceCurrency=exalted", league.replace(' ', "%20")) }
+
 fn fetch(profile: &str) -> Result<Rates, String> {
-    let agent: ureq::Agent = ureq::Agent::config_builder().timeout_global(Some(Duration::from_secs(20))).user_agent("poe2-build-helper").build().into();
-    let get = |url: &str| agent.get(url).call().and_then(|mut r| r.body_mut().with_config().limit(8 << 20).read_to_string()).map_err(|e| format!("Couldn't get prices from poe2scout.com: {e}"));
+    let get = getter();
     let league = league(&get(API)?, profile).ok_or("poe2scout.com has no prices for this league.")?;
-    let prices = prices(&get(&format!("{API}/{}/Currencies/ByCategory?category=currency&perPage=250&referenceCurrency=exalted", league.replace(' ', "%20")))?);
+    let prices = prices(&get(&of(&league, "currency"))?);
     if prices.len() < 2 { return Err("poe2scout.com sent no prices.".into()); }
     Ok(Rates { league, prices, profile: profile.into(), at: clock() })
+}
+
+/// All of the other kinds or none, so a total can't drop because one was missing.
+fn fetch_more(league: String) -> Result<Rates, String> {
+    let get = getter();
+    let kinds = kinds(&get(&format!("{API}/{}/Items/Categories", league.replace(' ', "%20")))?);
+    if kinds.is_empty() { return Err("poe2scout.com sent no list of what it has prices for.".into()); }
+    let mut all = vec![];
+    for k in kinds {
+        // About three a second, well under what the site allows
+        std::thread::sleep(Duration::from_millis(300));
+        all.extend(prices(&get(&of(&league, &k))?).into_iter().filter(|p| p.id != "exalted"));
+    }
+    Ok(Rates { league, prices: all, profile: String::new(), at: clock() })
+}
+
+/// The kinds of stackable items besides plain currency.
+pub fn kinds(json: &str) -> Vec<String> {
+    let v: serde_json::Value = serde_json::from_str(json).unwrap_or_default();
+    v["CurrencyCategories"].as_array().into_iter().flatten().filter_map(|c| c["ApiId"].as_str())
+        .filter(|k| *k != "currency" && !k.is_empty() && k.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')).take(40).map(String::from).collect()
 }
 
 fn plain(s: &str) -> String { s.chars().filter(|c| c.is_ascii_alphanumeric()).collect::<String>().to_lowercase() }

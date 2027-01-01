@@ -195,7 +195,7 @@ impl App {
             self.rates.freshen(&self.s.who.profile, { let ctx = ctx.clone(); move || ctx.request_repaint() });
             if let Some(h) = self.rates.rates.headline() {
                 let mine = self.rates.rates.total(&self.s.currency).map(|(ex, unknown)| format!("You have about {}{}. ", self.rates.rates.worth(ex), if unknown.is_empty() { String::new() } else { format!(", without {}", unknown.join(", ")) })).unwrap_or_default();
-                if ui.add(egui::Label::new(RichText::new(format!("{mine}{h}")).color(DIM).small()).sense(egui::Sense::click())).on_hover_text("Show all rates").clicked() { self.tab = Tab::Rates; }
+                if ui.add(egui::Label::new(RichText::new(format!("{mine}{h}")).color(DIM).small()).sense(egui::Sense::click())).on_hover_text("Show all rates").clicked() { self.tab = Tab::Rates; self.stash.open = false; }
             }
             if !self.ask.shots.is_empty() {
                 ui.horizontal(|ui| {
@@ -301,6 +301,8 @@ impl App {
 
     pub fn rates_ui(&mut self, ui: &mut Ui) {
         self.rates.freshen(&self.s.who.profile, { let ctx = ui.ctx().clone(); move || ctx.request_repaint() });
+        ui.horizontal(|ui| { ui.tab(&mut self.stash.open, false, "Prices"); ui.tab(&mut self.stash.open, true, "Stash value"); });
+        if self.stash.open { return self.stash_ui(ui); }
         let r = &self.rates.rates;
         if !self.rates.error.is_empty() { ui.label(RichText::new(&self.rates.error).color(WARN)); }
         if r.prices.is_empty() { if self.rates.busy() { ui.label("Getting prices…"); } return; }
