@@ -401,10 +401,13 @@ pub fn find() -> Option<PathBuf> {
     names.iter().flat_map(|n| dirs.iter().filter(|d| d.is_absolute()).map(move |d| d.join(n))).find(|p| p.is_file())
 }
 
-/// Claude Code in a window of its own, to sign in.
+/// Claude Code's sign-in, in a window of its own. It runs in this program's folder, since the one it was started from can
+/// be anything, such as System32, and Claude Code would ask to trust it.
 pub fn open_terminal() -> bool {
     let Some(p) = find() else { return false };
+    std::fs::create_dir_all(settings::dir()).ok();
     let mut c = Command::new(p);
+    c.args(["auth", "login"]).current_dir(settings::dir());
     #[cfg(windows)]
     { use std::os::windows::process::CommandExt; c.creation_flags(0x10); } // CREATE_NEW_CONSOLE
     c.spawn().is_ok()
